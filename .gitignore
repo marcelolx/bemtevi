@@ -15,4 +15,5 @@ build/
 runs/
 data/
 exports/
+phase2/
 hf_staging/
