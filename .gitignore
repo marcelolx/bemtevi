@@ -16,4 +16,7 @@ runs/
 data/
 exports/
 phase2/
+phase4/runs/
+phase4/exports/
+phase4/scratch/
 hf_staging/
