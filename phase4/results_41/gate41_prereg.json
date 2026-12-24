@@ -1,0 +1,101 @@
+{
+  "gate": "Gate 4.1A - bemtevi v2 40h Controlled Architecture + True-Case Mini-Gate",
+  "branch": "v2-phase4",
+  "created_before_gpu_runs": true,
+  "hardware": {
+    "gpu": "NVIDIA GeForce GTX 1650 (4 GB VRAM)",
+    "precision": "fp32",
+    "cuda_memory_fraction": 0.78
+  },
+  "datasets": {
+    "train_jsonl": "phase2/subsets/train_16a_40h.jsonl",
+    "val_clean_jsonl": "data/val.jsonl",
+    "dev_multidomain_jsonl": "phase2/subsets/dev_multidomain_16a.jsonl",
+    "strictly_untouched_test_sets": [
+      "data/fleurs_test.jsonl",
+      "data/cv_test.jsonl"
+    ]
+  },
+  "model_pilot": {
+    "stem_channels": 128,
+    "d_model": 256,
+    "n_layers": 8,
+    "n_heads": 4,
+    "ffn_hidden": 640,
+    "stu_k": 16,
+    "pred_dim": 256,
+    "joint_dim": 256,
+    "g6_init_bias": 2.0,
+    "fold_half_width": 31
+  },
+  "training": {
+    "epochs": 4,
+    "max_batch_sec": 96.0,
+    "max_batch_size": 20,
+    "grad_accum": 2,
+    "max_joint_elems": 28000,
+    "lr_muon": 0.01,
+    "lr_adamw": 0.0015,
+    "min_lr_mult": 0.05,
+    "wd": 0.01,
+    "warmup_frac": 0.08,
+    "dropout": 0.05,
+    "ctc_weight": 0.3,
+    "aug_prob": 0.4,
+    "freq_width": 27,
+    "time_masks": 5,
+    "ema_decay": 0.996,
+    "grad_checkpoint": false,
+    "num_workers": 2
+  },
+  "seeds": [42, 43],
+  "arms": [
+    {
+      "name": "41a_v1_norm1024",
+      "description": "Exact v1.0 arch + 1024-tok lowercase anchor",
+      "use_g6_attn_gate": false,
+      "use_direct_ag": false,
+      "tokenizer": "phase2/tokenizer/ptbr_unigram_1024.model",
+      "target_mode": "eval"
+    },
+    {
+      "name": "41a_truecase1536",
+      "description": "Exact v1.0 arch + 1536-tok true-case + punctuation + digits",
+      "use_g6_attn_gate": false,
+      "use_direct_ag": false,
+      "tokenizer": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "target_mode": "truecase"
+    },
+    {
+      "name": "41a_g6",
+      "description": "True-case 1536 + G6 per-head sigmoid attention output gate",
+      "use_g6_attn_gate": true,
+      "use_direct_ag": false,
+      "tokenizer": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "target_mode": "truecase"
+    },
+    {
+      "name": "41a_direct_ag",
+      "description": "True-case 1536 + algebraically foldable R=1 direct_ag (0 extra MACs)",
+      "use_g6_attn_gate": false,
+      "use_direct_ag": true,
+      "tokenizer": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "target_mode": "truecase"
+    },
+    {
+      "name": "41a_g6_plus_ag",
+      "description": "True-case 1536 + G6 attention gate + algebraically foldable direct_ag",
+      "use_g6_attn_gate": true,
+      "use_direct_ag": true,
+      "tokenizer": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "target_mode": "truecase"
+    }
+  ],
+  "evaluation": {
+    "precisions": ["fp32", "fold_k63_w4a8"],
+    "splits": ["val_clean", "val_spk", "dev_multidomain"],
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 2026,
+    "winner_selection_rule": "Lowest 2-seed mean 3-split folded-k63 W4A8 normalized WER among true-case arms (tie-break: FP32 3-split mean normalized WER); verify no statistically significant degradation on W4A8 gap or true-case metrics."
+  }
+}

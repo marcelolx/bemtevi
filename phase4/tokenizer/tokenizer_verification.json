@@ -1,0 +1,43 @@
+{
+  "train": {
+    "model_path": "C:\\Users\\marce\\projects\\bemtevi\\phase4\\tokenizer\\ptbr_truecase_1536.model",
+    "vocab_size": 1536,
+    "train_lines_used": 269270,
+    "audio_overlap_dropped": 0,
+    "text_overlap_dropped": 3,
+    "empty_dropped": 0,
+    "heldout_text_overlap_after": 0
+  },
+  "verification": {
+    "train_16a_40h": {
+      "n_clips": 18299,
+      "hours": 40.01,
+      "tok_per_sec": 4.312,
+      "max_frame_rate": 12.5,
+      "max_u_over_t": 0.971,
+      "t_lt_u_violations": 0,
+      "blank_emitted": 0,
+      "unk_emitted": 0
+    },
+    "val": {
+      "n_clips": 385,
+      "hours": 1.28,
+      "tok_per_sec": 3.979,
+      "max_frame_rate": 12.5,
+      "max_u_over_t": 0.475,
+      "t_lt_u_violations": 0,
+      "blank_emitted": 0,
+      "unk_emitted": 0
+    },
+    "dev_multidomain_16a": {
+      "n_clips": 300,
+      "hours": 0.5,
+      "tok_per_sec": 4.373,
+      "max_frame_rate": 12.5,
+      "max_u_over_t": 0.658,
+      "t_lt_u_violations": 0,
+      "blank_emitted": 0,
+      "unk_emitted": 0
+    }
+  }
+}
