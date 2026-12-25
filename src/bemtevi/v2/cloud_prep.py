@@ -374,16 +374,17 @@ class WebDatasetShardWriter:
         self.prefix = prefix
         self.delete_after_upload = bool(delete_after_upload)
         self.api = HfApi() if self.hf_repo else None
-        self.state_path = out_dir / "prep_state.json"
+        self.state_filename = "prep_state.json" if prefix == "ptbr_v2" else f"prep_state_{prefix}.json"
+        self.state_path = out_dir / self.state_filename
 
         if self.api is not None and self.hf_repo:
             self.api.create_repo(repo_id=self.hf_repo, repo_type="dataset", private=True, exist_ok=True)
-            # Pull remote prep_state.json if local state is missing (seamless Pod resume!)
+            # Pull remote state json if local state is missing (seamless Pod resume!)
             if not self.state_path.exists():
                 try:
-                    dl = hf_hub_download(repo_id=self.hf_repo, filename="prep_state.json", repo_type="dataset")
+                    dl = hf_hub_download(repo_id=self.hf_repo, filename=self.state_filename, repo_type="dataset")
                     shutil.copy2(dl, self.state_path)
-                    print(f"[prep] Resumed prep_state.json from hf://{self.hf_repo}", flush=True)
+                    print(f"[prep] Resumed {self.state_filename} from hf://{self.hf_repo}", flush=True)
                 except Exception:
                     pass
 
@@ -431,7 +432,7 @@ class WebDatasetShardWriter:
                 try:
                     self.api.upload_file(
                         path_or_fileobj=str(self.state_path),
-                        path_in_repo="prep_state.json",
+                        path_in_repo=self.state_filename,
                         repo_id=self.hf_repo,
                         repo_type="dataset",
                     )
@@ -594,6 +595,8 @@ def iter_hf_parquet_raw_batches(
     tmp_dir: Path | None = None,
     max_shards: int = 0,
     prefetch_shards: int = 2,
+    shard_start: int = 0,
+    shard_end: int = 0,
 ) -> Iterator[tuple[list[tuple[str, str, bytes, str]], str | None]]:
     """Yield `(raw_batch, completed_shard_key)` streaming 1 upstream parquet at a time with 2-shard prefetch."""
     api = HfApi()
@@ -606,9 +609,15 @@ def iter_hf_parquet_raw_batches(
         and all(tok in f.lower() for tok in inc)
         and not any(bad in f.lower() for bad in exc)
     )
+    if shard_start > 0 or shard_end > 0:
+        all_files = all_files[shard_start : (shard_end if shard_end > 0 else None)]
     if max_shards > 0:
         all_files = all_files[:max_shards]
-    print(f"[prep] Source '{source_name}' ({repo_id}): {len(all_files)} upstream parquet shards queued", flush=True)
+    print(
+        f"[prep] Source '{source_name}' ({repo_id}): {len(all_files)} upstream parquet shards queued "
+        f"(slice={shard_start}:{shard_end if shard_end > 0 else 'end'})",
+        flush=True,
+    )
 
     yielded = 0
     work_dir = tmp_dir or Path(tempfile.mkdtemp(prefix=f"{source_name}_stream_"))
@@ -785,6 +794,9 @@ def run_cloud_prep(
     delete_after_upload: bool = True,
     max_shards_per_source: int = 0,
     codec: str = "vorbis",
+    prefix: str = "ptbr_v2",
+    shard_start: int = 0,
+    shard_end: int = 0,
 ) -> dict:
     for s in sources:
         sl = s.strip().lower()
@@ -800,6 +812,7 @@ def run_cloud_prep(
         out_dir=out_dir,
         shard_max_bytes=shard_max_mb * 1024 * 1024,
         hf_repo=hf_repo,
+        prefix=prefix,
         delete_after_upload=delete_after_upload,
     )
 
@@ -879,6 +892,8 @@ def run_cloud_prep(
                         tmp_dir=tmp_dir,
                         max_shards=max_shards_per_source,
                         prefetch_shards=2,
+                        shard_start=shard_start,
+                        shard_end=shard_end,
                     )
                     try:
                         for raw_batch, done_sk in gen:
@@ -1034,12 +1049,13 @@ def run_cloud_prep(
     stats["elapsed_sec"] = round(time.perf_counter() - t0, 2)
     stats["kept_hours"] = round(float(stats["kept_sec"]) / 3600.0, 4)
     stats["shards"] = writer.completed_shards
-    report_p = out_dir / "prep_report.json"
+    report_name = "prep_report.json" if prefix == "ptbr_v2" else f"prep_report_{prefix}.json"
+    report_p = out_dir / report_name
     report_p.write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
     if writer.api is not None and writer.hf_repo:
         writer.api.upload_file(
             path_or_fileobj=str(report_p),
-            path_in_repo="prep_report.json",
+            path_in_repo=report_name,
             repo_id=writer.hf_repo,
             repo_type="dataset",
         )
@@ -1067,6 +1083,9 @@ def main() -> None:
     ap.add_argument("--codec", choices=("vorbis", "opus", "flac"), default="vorbis")
     ap.add_argument("--keep-local-shards", action="store_true")
     ap.add_argument("--max-shards-per-source", type=int, default=0)
+    ap.add_argument("--prefix", type=str, default="ptbr_v2")
+    ap.add_argument("--shard-start", type=int, default=0)
+    ap.add_argument("--shard-end", type=int, default=0)
     ap.add_argument("--runpod-terminate-on-exit", action="store_true")
     args = ap.parse_args()
 
@@ -1086,6 +1105,9 @@ def main() -> None:
             delete_after_upload=not args.keep_local_shards,
             max_shards_per_source=args.max_shards_per_source,
             codec=args.codec,
+            prefix=args.prefix,
+            shard_start=args.shard_start,
+            shard_end=args.shard_end,
         )
         print(json.dumps({k: v for k, v in stats.items() if k != "shards"}, indent=2, ensure_ascii=False))
     finally:
