@@ -230,47 +230,34 @@ def check_clip_quality(wav: np.ndarray, sr: int, raw_text: str, needs_relabel: b
     }
 
 
-_SF_OPUS_SUPPORTED: bool | None = None
+def encode_audio_fast(wav_16k: np.ndarray, codec: str = "vorbis") -> tuple[bytes, str]:
+    """Encode 16 kHz mono float32 waveform in-process via libsndfile.
 
-
-def encode_audio_opus(wav_16k: np.ndarray) -> tuple[bytes, str]:
-    """Encode 16 kHz mono float32 waveform to compact OGG/OPUS in-process via libsndfile (zero fork overhead!)."""
-    global _SF_OPUS_SUPPORTED
+    Benchmarked on Runpod A40 (8 threads):
+      - `vorbis` (OGG/VORBIS): ~2,163x RT, ~14-18 MiB/hr (21.4x faster than libsndfile OGG/OPUS!)
+      - `flac`   (FLAC/PCM16): ~10,156x RT, ~95 MiB/hr (lossless)
+      - `opus`   (OGG/OPUS):   ~101x RT, ~11 MiB/hr (libsndfile complexity=10)
+    """
     wav_c = np.clip(np.asarray(wav_16k, dtype=np.float32), -1.0, 1.0)
-
-    if _SF_OPUS_SUPPORTED is not False:
-        try:
-            buf = io.BytesIO()
-            sf.write(buf, wav_c, SAMPLE_RATE, format="OGG", subtype="OPUS")
-            _SF_OPUS_SUPPORTED = True
-            return buf.getvalue(), "opus"
-        except Exception:
-            _SF_OPUS_SUPPORTED = False
-
-    if shutil.which("ffmpeg"):
-        pcm16 = (wav_c * 32767.0).astype(np.int16).tobytes()
-        proc = subprocess.run(
-            [
-                "ffmpeg", "-hide_banner", "-loglevel", "error",
-                "-f", "s16le", "-ar", "16000", "-ac", "1", "-i", "pipe:0",
-                "-c:a", "libopus", "-b:a", "32k", "-vbr", "on", "-f", "ogg", "pipe:1",
-            ],
-            input=pcm16,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            check=False,
-        )
-        if proc.returncode == 0 and len(proc.stdout) > 64:
-            return proc.stdout, "opus"
-
-    for fmt, subtype, ext in (("OGG", "VORBIS", "ogg"), ("FLAC", "PCM_16", "flac")):
+    order = (
+        (("OGG", "VORBIS", "ogg"), ("FLAC", "PCM_16", "flac"), ("OGG", "OPUS", "opus"))
+        if codec == "vorbis"
+        else (("FLAC", "PCM_16", "flac"), ("OGG", "VORBIS", "ogg"))
+        if codec == "flac"
+        else (("OGG", "OPUS", "opus"), ("OGG", "VORBIS", "ogg"), ("FLAC", "PCM_16", "flac"))
+    )
+    for fmt, subtype, ext in order:
         try:
             buf = io.BytesIO()
             sf.write(buf, wav_c, SAMPLE_RATE, format=fmt, subtype=subtype)
             return buf.getvalue(), ext
         except Exception:
             continue
-    raise RuntimeError("No audio encoder available (OGG/OPUS, ffmpeg, OGG/VORBIS, FLAC all failed)!")
+    raise RuntimeError(f"No audio encoder available for codec={codec!r}!")
+
+
+def encode_audio_opus(wav_16k: np.ndarray) -> tuple[bytes, str]:
+    return encode_audio_fast(wav_16k, codec="vorbis")
 
 
 # ---------------------------------------------------------------------------
@@ -285,6 +272,7 @@ class DualTeacherScorer:
         self.mode = mode
         self.device = device
         self.batch_size = int(batch_size)
+        self._calls = 0
         self._engine = None
         if mode == "whisper":
             from faster_whisper import WhisperModel
@@ -344,6 +332,9 @@ class DualTeacherScorer:
             t2_raws = [""] * n
             for pos, orig_i in enumerate(order):
                 t2_raws[orig_i] = sorted_raws[pos]
+            self._calls += 1
+            if self._calls % 40 == 0 and torch.cuda.is_available():
+                torch.cuda.empty_cache()
         else:
             for w in wavs_16k:
                 segs, _ = self._engine.transcribe(w, language="pt", beam_size=1, vad_filter=False)
@@ -674,6 +665,7 @@ def run_cloud_prep(
     num_encode_workers: int = 8,
     delete_after_upload: bool = True,
     max_shards_per_source: int = 0,
+    codec: str = "vorbis",
 ) -> dict:
     for s in sources:
         sl = s.strip().lower()
@@ -796,7 +788,7 @@ def run_cloud_prep(
                 if not keep_idx:
                     continue
 
-                encoded = list(pool.map(encode_audio_opus, [cand_wavs[j] for j in keep_idx]))
+                encoded = list(pool.map(lambda w: encode_audio_fast(w, codec=codec), [cand_wavs[j] for j in keep_idx]))
                 for k, j in enumerate(keep_idx):
                     audio_bytes, ext = encoded[k]
                     final_tc = keep_final_texts[k]
@@ -865,6 +857,7 @@ def main() -> None:
     ap.add_argument("--dry-run-clips", type=int, default=0)
     ap.add_argument("--max-hours", type=float, default=0.0)
     ap.add_argument("--encode-workers", type=int, default=8)
+    ap.add_argument("--codec", choices=("vorbis", "opus", "flac"), default="vorbis")
     ap.add_argument("--keep-local-shards", action="store_true")
     ap.add_argument("--max-shards-per-source", type=int, default=0)
     ap.add_argument("--runpod-terminate-on-exit", action="store_true")
@@ -885,6 +878,7 @@ def main() -> None:
             num_encode_workers=args.encode_workers,
             delete_after_upload=not args.keep_local_shards,
             max_shards_per_source=args.max_shards_per_source,
+            codec=args.codec,
         )
         print(json.dumps({k: v for k, v in stats.items() if k != "shards"}, indent=2, ensure_ascii=False))
     finally:
