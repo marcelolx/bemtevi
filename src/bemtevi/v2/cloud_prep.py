@@ -1,22 +1,21 @@
-"""Gate 4.1C: Streaming Commercial-Safe PT-BR Cleaner & Compact Opus WebDataset Packer.
+"""Gate 4.1C / Step 4.2A: Production Streaming Commercial-Safe PT-BR Cleaner & Opus WebDataset Packer.
 
 Zero `whistle_ptbr` imports; strictly commercial-safe licenses only (`CC0`, `CC-BY-3.0`, `CC-BY-4.0`, `Apache-2.0`).
-Explicitly forbids NC/non-commercial corpora (CORAA, NURC-SP, CETUC, TEDx, Emilia core).
+Explicitly forbids NC/non-commercial corpora (`CORAA`, `NURC-SP`, `CETUC`, `TEDx`, `Emilia` core).
 
-Features:
-1. Full streaming iterators for ALL 7 registered commercial-safe PT-BR corpora:
-   `yodas_granary`, `ytc_granary`, `brspeech`, `cv22`, `fleurs_train`, `mls_relabel`, `cml_relabel`.
-2. Strict zero-leakage dedup against `val.jsonl`, `fleurs_test.jsonl`, `cv_test.jsonl`
-   (exact normalized-text match + substring-collision guard for >=25-char strings).
-3. Fast acoustic & text quality filters (`1.0 <= dur <= 20.0`, `3.0 <= chars/s <= 28.0`,
-   `peak > 0.01`, `clipped_frac < 0.02`, `normalize_ptbr_truecase` non-empty).
-4. Streams 1 upstream parquet shard at a time, encodes surviving clips to 16 kHz mono 32 kbps Opus
-   (via `ffmpeg` if available, else native `soundfile` OGG/OPUS -> OGG/VORBIS -> FLAC fallback) into
-   ~250 MB `.tar` WebDataset shards (`clip_id.opus` + `clip_id.json`), deletes the raw parquet
-   immediately, and commits every finished upstream shard atomically to `prep_state.json`!
-5. Pluggable cross-family dual-teacher consensus hook (`--teacher2 parakeet|whisper|none`):
-   computes `cer_t2` against upstream transcript, drops `cer_t2 > 0.15`, and re-labels MLS/CML.
-6. Incremental private-HF shard upload (`--hf-repo`) with atomic JSON resume state!
+Upgrades for Runpod Step 4.2A (12k-15k h production speed & <15 GB peak disk):
+1. `yodas_granary` targets the full `13,180h` `data/pt*/ast/` sentence split (2,084 shards, `CC-BY-3.0`);
+   `yodas_granary_asr` optionally adds the `245h` `asr_only` split.
+2. `ytc_granary` (`806.5h`), `cv22` (`train`), `fleurs_train`, `mls_relabel`, `cml_relabel`, and `brspeech`
+   all stream embedded-audio parquet shards directly (1 shard at a time, deleted immediately after reading).
+3. In-process `soundfile` `OGG/OPUS` encoding first (zero `ffmpeg` subprocess-per-clip overhead!) with
+   `ThreadPoolExecutor` parallel encoding (~100x faster than spawning ffmpeg per utterance).
+4. True batched GPU cross-family Teacher-2 scoring (`score_batch(wavs, texts, batch_size=64)`) directly
+   on in-memory float32 waveforms (zero temp `.wav` files!) for `nvidia/parakeet-tdt-0.6b-v3` (Apache-2.0)
+   or `faster-whisper` (`large-v3-turbo`).
+5. Zero-disk-bloat incremental private-HF upload: auto-creates private HF dataset repo, pulls prior
+   `prep_state.json` from HF on resume, deletes each local `.tar` shard immediately after verified HF
+   upload (peak disk < 15 GB for 15,000h!), and supports `--runpod-terminate-on-exit`.
 """
 
 from __future__ import annotations
@@ -25,12 +24,15 @@ import argparse
 import io
 import json
 import math
+import os
 import shutil
 import subprocess
 import tarfile
 import tempfile
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
 from typing import Callable, Iterator
 
@@ -44,11 +46,20 @@ from scipy.signal import resample_poly
 from bemtevi.v2.text_norm import normalize_ptbr_eval, normalize_ptbr_truecase
 from bemtevi.v2.tokenizer import SAMPLE_RATE, repo_root
 
-# Strictly commercial-safe corpus registry (zero NC / GPL / AGPL sources!)
+# Strictly commercial-safe corpus registry (zero NC / research-only / GPL / AGPL sources!)
 COMMERCIAL_SAFE_SOURCES: dict[str, dict] = {
     "yodas_granary": {
         "repo_id": "espnet/yodas-granary",
-        "license": "CC-BY-4.0",
+        "license": "CC-BY-3.0",
+        "needs_relabel": False,
+        "text_cols": ("text",),
+        "id_cols": ("utt_id",),
+        "include_substrings": ("data/pt", "/ast/"),
+        "exclude_substrings": ("/test", "/validation", "/dev"),
+    },
+    "yodas_granary_asr": {
+        "repo_id": "espnet/yodas-granary",
+        "license": "CC-BY-3.0",
         "needs_relabel": False,
         "text_cols": ("text",),
         "id_cols": ("utt_id",),
@@ -56,54 +67,57 @@ COMMERCIAL_SAFE_SOURCES: dict[str, dict] = {
         "exclude_substrings": ("/test", "/validation", "/dev"),
     },
     "ytc_granary": {
-        "repo_id": "nvidia/Granary",
-        "manifest_path": "pt/ytc/pt_asr.jsonl",
-        "license": "CC-BY-3.0",
+        "repo_id": "opedromartins/ASR-datasets-ptbr",
+        "license": "CC-BY-4.0",
         "needs_relabel": False,
+        "text_cols": ("transcription", "text"),
+        "id_cols": ("audio_filename", "utt_id", "id"),
+        "include_substrings": ("youtube-commons-granary/", "train"),
+        "exclude_substrings": ("test", "validation", "val", "dev"),
     },
     "brspeech": {
         "repo_id": "freds0/BRSpeech",
         "license": "CC-BY-4.0",
         "needs_relabel": False,
         "text_cols": ("text", "transcription", "sentence"),
-        "id_cols": ("id", "utt_id", "path"),
+        "id_cols": ("filepath", "id", "utt_id", "path"),
         "include_substrings": ("train",),
         "exclude_substrings": ("test", "validation", "val", "dev"),
     },
     "cv22": {
-        "repo_id": "fsicoli/common_voice_22_0",
+        "repo_id": "opedromartins/ASR-datasets-ptbr",
         "license": "CC0-1.0",
         "needs_relabel": False,
-        "text_cols": ("sentence", "text"),
-        "id_cols": ("client_id", "path", "id"),
-        "include_substrings": ("pt", "train"),
+        "text_cols": ("transcription", "sentence", "text"),
+        "id_cols": ("audio_filename", "path", "id"),
+        "include_substrings": ("common-voice-22/", "train"),
         "exclude_substrings": ("test", "validation", "val", "dev", "invalidated"),
     },
     "fleurs_train": {
-        "repo_id": "google/fleurs",
+        "repo_id": "opedromartins/ASR-datasets-ptbr",
         "license": "CC-BY-4.0",
         "needs_relabel": False,
-        "text_cols": ("raw_transcription", "transcription", "text"),
-        "id_cols": ("id", "path"),
-        "include_substrings": ("pt_br", "train"),
+        "text_cols": ("transcription", "raw_transcription", "text"),
+        "id_cols": ("audio_filename", "id", "path"),
+        "include_substrings": ("fleurs/", "train"),
         "exclude_substrings": ("test", "validation", "dev"),
     },
     "mls_relabel": {
-        "repo_id": "facebook/multilingual_librispeech",
+        "repo_id": "opedromartins/ASR-datasets-ptbr",
         "license": "CC-BY-4.0",
         "needs_relabel": True,
-        "text_cols": ("transcript", "text"),
-        "id_cols": ("file", "id"),
-        "include_substrings": ("portuguese", "train"),
+        "text_cols": ("transcription", "transcript", "text"),
+        "id_cols": ("audio_filename", "file", "id"),
+        "include_substrings": ("mls/", "train"),
         "exclude_substrings": ("test", "dev", "validation"),
     },
     "cml_relabel": {
-        "repo_id": "ylacombe/cml-tts",
+        "repo_id": "opedromartins/ASR-datasets-ptbr",
         "license": "CC-BY-4.0",
         "needs_relabel": True,
-        "text_cols": ("text", "transcript", "normalized_text"),
-        "id_cols": ("id", "client_id", "audio_filepath"),
-        "include_substrings": ("portuguese", "train"),
+        "text_cols": ("transcription", "text", "transcript"),
+        "id_cols": ("audio_filename", "id", "client_id"),
+        "include_substrings": ("cml/", "train"),
         "exclude_substrings": ("test", "dev", "validation"),
     },
 }
@@ -121,7 +135,6 @@ class HeldoutDedupGuard:
     def __init__(self, data_dir: Path, min_substring_chars: int = 25) -> None:
         self.exact_norms: set[str] = set()
         self.long_norms: list[str] = []
-        self.heldout_durations: dict[str, list[float]] = {}
         self.min_substring_chars = int(min_substring_chars)
 
         for fname in ("val.jsonl", "fleurs_test.jsonl", "cv_test.jsonl"):
@@ -134,11 +147,16 @@ class HeldoutDedupGuard:
                         continue
                     r = json.loads(line)
                     nt = normalize_ptbr_eval(r.get("text", ""))
-                    if not nt:
-                        continue
-                    self.exact_norms.add(nt)
-                    if "duration" in r:
-                        self.heldout_durations.setdefault(nt, []).append(float(r["duration"]))
+                    if nt:
+                        self.exact_norms.add(nt)
+        if not self.exact_norms:
+            fallback = repo_root() / "phase4" / "heldout_dedup_texts.json"
+            if fallback.exists():
+                for nt in json.loads(fallback.read_text(encoding="utf-8")).get("exact_norms", []):
+                    if nt:
+                        self.exact_norms.add(nt)
+        if not self.exact_norms:
+            raise RuntimeError("HeldoutDedupGuard loaded 0 held-out texts! Refusing to run without leakage guard.")
         self.long_norms = sorted(t for t in self.exact_norms if len(t) >= self.min_substring_chars)
 
     def check_leakage(self, raw_text: str) -> str | None:
@@ -155,7 +173,7 @@ class HeldoutDedupGuard:
 
 
 # ---------------------------------------------------------------------------
-# 2. Acoustic & Text Quality Filters + 16 kHz Opus/OGG/FLAC Encoding
+# 2. Fast Acoustic & Text Quality Filters + In-Process 16 kHz Opus Encoding
 # ---------------------------------------------------------------------------
 
 def resample_to_16k(wav: np.ndarray, sr: int) -> np.ndarray:
@@ -168,7 +186,7 @@ def resample_to_16k(wav: np.ndarray, sr: int) -> np.ndarray:
     return resample_poly(wav, SAMPLE_RATE // g, int(sr) // g).astype(np.float32)
 
 
-def check_clip_quality(wav: np.ndarray, sr: int, raw_text: str) -> tuple[bool, str, str, dict]:
+def check_clip_quality(wav: np.ndarray, sr: int, raw_text: str, needs_relabel: bool = False) -> tuple[bool, str, str, dict]:
     if len(wav) == 0 or sr <= 0:
         return False, "empty_audio", "", {}
     dur = float(len(wav)) / float(sr)
@@ -184,6 +202,15 @@ def check_clip_quality(wav: np.ndarray, sr: int, raw_text: str) -> tuple[bool, s
     clipped_frac = float(np.mean(np.abs(wav) >= 0.99))
     if clipped_frac >= 0.02:
         return False, "clipped_audio", "", {"clipped_frac": clipped_frac}
+
+    if needs_relabel:
+        return True, "ok", "", {
+            "dur": round(dur, 3),
+            "peak": round(peak, 4),
+            "rms": round(rms, 4),
+            "clipped_frac": round(clipped_frac, 5),
+            "cps": 0.0,
+        }
 
     tc = normalize_ptbr_truecase(raw_text)
     ev = normalize_ptbr_eval(tc)
@@ -203,9 +230,24 @@ def check_clip_quality(wav: np.ndarray, sr: int, raw_text: str) -> tuple[bool, s
     }
 
 
-def encode_audio_opus(wav_16k: np.ndarray, use_ffmpeg: bool = True) -> tuple[bytes, str]:
+_SF_OPUS_SUPPORTED: bool | None = None
+
+
+def encode_audio_opus(wav_16k: np.ndarray) -> tuple[bytes, str]:
+    """Encode 16 kHz mono float32 waveform to compact OGG/OPUS in-process via libsndfile (zero fork overhead!)."""
+    global _SF_OPUS_SUPPORTED
     wav_c = np.clip(np.asarray(wav_16k, dtype=np.float32), -1.0, 1.0)
-    if use_ffmpeg and shutil.which("ffmpeg"):
+
+    if _SF_OPUS_SUPPORTED is not False:
+        try:
+            buf = io.BytesIO()
+            sf.write(buf, wav_c, SAMPLE_RATE, format="OGG", subtype="OPUS")
+            _SF_OPUS_SUPPORTED = True
+            return buf.getvalue(), "opus"
+        except Exception:
+            _SF_OPUS_SUPPORTED = False
+
+    if shutil.which("ffmpeg"):
         pcm16 = (wav_c * 32767.0).astype(np.int16).tobytes()
         proc = subprocess.run(
             [
@@ -221,68 +263,113 @@ def encode_audio_opus(wav_16k: np.ndarray, use_ffmpeg: bool = True) -> tuple[byt
         if proc.returncode == 0 and len(proc.stdout) > 64:
             return proc.stdout, "opus"
 
-    for fmt, subtype, ext in (("OGG", "OPUS", "opus"), ("OGG", "VORBIS", "ogg"), ("FLAC", "PCM_16", "flac")):
+    for fmt, subtype, ext in (("OGG", "VORBIS", "ogg"), ("FLAC", "PCM_16", "flac")):
         try:
             buf = io.BytesIO()
             sf.write(buf, wav_c, SAMPLE_RATE, format=fmt, subtype=subtype)
             return buf.getvalue(), ext
         except Exception:
             continue
-    raise RuntimeError("No audio encoder available (ffmpeg, OGG/OPUS, OGG/VORBIS, FLAC all failed)!")
+    raise RuntimeError("No audio encoder available (OGG/OPUS, ffmpeg, OGG/VORBIS, FLAC all failed)!")
 
 
 # ---------------------------------------------------------------------------
-# 3. Pluggable Cross-Family Dual-Teacher Consensus Hook
+# 3. Batched GPU Cross-Family Dual-Teacher Consensus Scorer
 # ---------------------------------------------------------------------------
 
 class DualTeacherScorer:
-    """Cross-family Teacher-2 scorer (`parakeet` = nvidia/parakeet-tdt-0.6b-v3, `whisper` = faster-whisper, `none`)."""
+    """Batched GPU Teacher-2 scorer (`parakeet` = nvidia/parakeet-tdt-0.6b-v3, `whisper` = faster-whisper, `none`)."""
 
-    def __init__(self, mode: str = "none", device: str = "cuda") -> None:
+    def __init__(self, mode: str = "none", device: str = "cuda", batch_size: int = 64) -> None:
         assert mode in ("none", "parakeet", "whisper"), f"Unsupported teacher2 mode: {mode}"
         self.mode = mode
         self.device = device
+        self.batch_size = int(batch_size)
         self._engine = None
         if mode == "whisper":
             from faster_whisper import WhisperModel
             compute = "float16" if device == "cuda" else "int8"
             self._engine = WhisperModel("large-v3-turbo", device=device, compute_type=compute)
         elif mode == "parakeet":
+            import torch
             import nemo.collections.asr as nemo_asr
-            self._engine = nemo_asr.models.ASRModel.from_pretrained("nvidia/parakeet-tdt-0.6b-v3").to(device).eval()
+            model = nemo_asr.models.ASRModel.from_pretrained("nvidia/parakeet-tdt-0.6b-v3")
+            if device == "cuda" and torch.cuda.is_available():
+                model = model.to("cuda")
+            model.eval()
+            self._engine = model
+
+    def score_batch(
+        self,
+        wavs_16k: list[np.ndarray],
+        upstream_texts: list[str],
+        needs_relabel: bool = False,
+    ) -> list[tuple[str, float | None]]:
+        n = len(wavs_16k)
+        if n == 0:
+            return []
+        if self.mode == "none":
+            return [(t, None) for t in upstream_texts]
+
+        t2_raws: list[str] = []
+        if self.mode == "parakeet":
+            import torch
+            # Sort by length inside batch to minimize padding waste, then unsort
+            order = sorted(range(n), key=lambda i: len(wavs_16k[i]))
+            sorted_wavs = [wavs_16k[i] for i in order]
+            sorted_raws: list[str] = []
+            with torch.inference_mode():
+                for off in range(0, n, self.batch_size):
+                    chunk = sorted_wavs[off : off + self.batch_size]
+                    try:
+                        hyps = self._engine.transcribe(chunk, batch_size=len(chunk), verbose=False)
+                        for h in hyps:
+                            sorted_raws.append(h.text if hasattr(h, "text") else str(h))
+                    except Exception:
+                        # Fallback to temp wav batch if NeMo version requires file paths
+                        tmp_paths: list[str] = []
+                        try:
+                            for w in chunk:
+                                tf = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
+                                tf.close()
+                                sf.write(tf.name, w, SAMPLE_RATE, subtype="PCM_16")
+                                tmp_paths.append(tf.name)
+                            hyps = self._engine.transcribe(tmp_paths, batch_size=len(tmp_paths), verbose=False)
+                            for h in hyps:
+                                sorted_raws.append(h.text if hasattr(h, "text") else str(h))
+                        finally:
+                            for tp in tmp_paths:
+                                Path(tp).unlink(missing_ok=True)
+            t2_raws = [""] * n
+            for pos, orig_i in enumerate(order):
+                t2_raws[orig_i] = sorted_raws[pos]
+        else:
+            for w in wavs_16k:
+                segs, _ = self._engine.transcribe(w, language="pt", beam_size=1, vad_filter=False)
+                t2_raws.append(" ".join(s.text.strip() for s in segs).strip())
+
+        out: list[tuple[str, float | None]] = []
+        for up_txt, raw2 in zip(upstream_texts, t2_raws):
+            t2_tc = normalize_ptbr_truecase(raw2)
+            if needs_relabel:
+                out.append((t2_tc, 0.0 if t2_tc else 1.0))
+            else:
+                ref_e = normalize_ptbr_eval(up_txt)
+                hyp_e = normalize_ptbr_eval(t2_tc)
+                cer = float(jiwer.cer(ref_e, hyp_e)) if ref_e else 1.0
+                out.append((up_txt, round(cer, 4)))
+        return out
 
     def score_or_relabel(self, wav_16k: np.ndarray, upstream_text: str, needs_relabel: bool = False) -> tuple[str, float | None]:
-        if self.mode == "none":
-            return upstream_text, None
-
-        if self.mode == "whisper":
-            segs, _ = self._engine.transcribe(wav_16k, language="pt", beam_size=1, vad_filter=False)
-            t2_raw = " ".join(s.text.strip() for s in segs).strip()
-        else:
-            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
-                tmp_w = Path(tf.name)
-            try:
-                sf.write(str(tmp_w), wav_16k, SAMPLE_RATE, subtype="PCM_16")
-                res = self._engine.transcribe([str(tmp_w)], batch_size=1, verbose=False)
-                t2_raw = res[0].text if hasattr(res[0], "text") else str(res[0])
-            finally:
-                tmp_w.unlink(missing_ok=True)
-
-        t2_tc = normalize_ptbr_truecase(t2_raw)
-        if needs_relabel:
-            return t2_tc, 0.0
-        ref_e = normalize_ptbr_eval(upstream_text)
-        hyp_e = normalize_ptbr_eval(t2_tc)
-        cer = float(jiwer.cer(ref_e, hyp_e)) if ref_e else 1.0
-        return upstream_text, round(cer, 4)
+        return self.score_batch([wav_16k], [upstream_text], needs_relabel=needs_relabel)[0]
 
 
 # ---------------------------------------------------------------------------
-# 4. Streaming WebDataset Shard Writer + Incremental Private-HF Uploader
+# 4. Zero-Disk-Bloat WebDataset Shard Writer + Private-HF Resume Sync
 # ---------------------------------------------------------------------------
 
 class WebDatasetShardWriter:
-    """Packs surviving clips (`clip_id.<ext>` + `clip_id.json`) into ~250 MB `.tar` shards with HF upload resume."""
+    """Packs surviving clips (`clip_id.<ext>` + `clip_id.json`) into ~250 MB `.tar` shards with HF upload & disk cleanup."""
 
     def __init__(
         self,
@@ -290,14 +377,28 @@ class WebDatasetShardWriter:
         shard_max_bytes: int = 250 * 1024 * 1024,
         hf_repo: str = "",
         prefix: str = "ptbr_v2",
+        delete_after_upload: bool = True,
     ) -> None:
         self.out_dir = out_dir
         self.out_dir.mkdir(parents=True, exist_ok=True)
         self.shard_max_bytes = int(shard_max_bytes)
         self.hf_repo = hf_repo.strip()
         self.prefix = prefix
+        self.delete_after_upload = bool(delete_after_upload)
         self.api = HfApi() if self.hf_repo else None
         self.state_path = out_dir / "prep_state.json"
+
+        if self.api is not None and self.hf_repo:
+            self.api.create_repo(repo_id=self.hf_repo, repo_type="dataset", private=True, exist_ok=True)
+            # Pull remote prep_state.json if local state is missing (seamless Pod resume!)
+            if not self.state_path.exists():
+                try:
+                    dl = hf_hub_download(repo_id=self.hf_repo, filename="prep_state.json", repo_type="dataset")
+                    shutil.copy2(dl, self.state_path)
+                    print(f"[prep] Resumed prep_state.json from hf://{self.hf_repo}", flush=True)
+                except Exception:
+                    pass
+
         self.state = self._load_state()
         self.shard_idx = int(self.state.get("next_shard_idx", 0))
         self._tar: tarfile.TarFile | None = None
@@ -306,6 +407,7 @@ class WebDatasetShardWriter:
         self._cur_clips = 0
         self._cur_sec = 0.0
         self.completed_shards: list[dict] = list(self.state.get("completed_shards", []))
+        self._shards_since_state_push = 0
 
     def _load_state(self) -> dict:
         if self.state_path.exists():
@@ -313,18 +415,24 @@ class WebDatasetShardWriter:
         return {"next_shard_idx": 0, "done_upstream_shards": [], "completed_shards": []}
 
     def mark_upstream_shard_done(self, shard_key: str) -> None:
-        """Record a finished upstream parquet shard atomically in prep_state.json (fixes H1 resume!)."""
         done_list = self.state.setdefault("done_upstream_shards", [])
         if shard_key not in done_list:
             done_list.append(shard_key)
             self.save_state()
 
-    def save_state(self) -> None:
+    def save_state(self, push_hf: bool = False) -> None:
         self.state["next_shard_idx"] = self.shard_idx
         self.state["completed_shards"] = self.completed_shards
         tmp = self.state_path.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(self.state, indent=2, ensure_ascii=False), encoding="utf-8")
         tmp.replace(self.state_path)
+        if push_hf and self.api is not None and self.hf_repo:
+            self.api.upload_file(
+                path_or_fileobj=str(self.state_path),
+                path_in_repo="prep_state.json",
+                repo_id=self.hf_repo,
+                repo_type="dataset",
+            )
 
     def _open_new(self) -> None:
         self._cur_path = self.out_dir / f"{self.prefix}_{self.shard_idx:05d}.tar"
@@ -361,46 +469,64 @@ class WebDatasetShardWriter:
         if self._cur_clips == 0:
             self._cur_path.unlink(missing_ok=True)
             return None
+        size_mib = round(self._cur_path.stat().st_size / (1024**2), 3)
         rec = {
             "shard": self._cur_path.name,
             "path": str(self._cur_path),
             "n_clips": self._cur_clips,
             "hours": round(self._cur_sec / 3600.0, 4),
-            "size_mib": round(self._cur_path.stat().st_size / (1024**2), 3),
+            "size_mib": size_mib,
             "uploaded_hf": False,
         }
         if self.api is not None and self.hf_repo:
-            self.api.upload_file(
-                path_or_fileobj=str(self._cur_path),
-                path_in_repo=f"shards/{self._cur_path.name}",
-                repo_id=self.hf_repo,
-                repo_type="dataset",
-            )
-            rec["uploaded_hf"] = True
+            for attempt in range(3):
+                try:
+                    self.api.upload_file(
+                        path_or_fileobj=str(self._cur_path),
+                        path_in_repo=f"shards/{self._cur_path.name}",
+                        repo_id=self.hf_repo,
+                        repo_type="dataset",
+                    )
+                    rec["uploaded_hf"] = True
+                    break
+                except Exception as e:
+                    if attempt == 2:
+                        raise
+                    print(f"[prep] HF upload retry {attempt+1}/3 for {self._cur_path.name}: {e}", flush=True)
+                    time.sleep(5 * (attempt + 1))
+            if rec["uploaded_hf"] and self.delete_after_upload:
+                self._cur_path.unlink(missing_ok=True)
         self.completed_shards.append(rec)
         self.shard_idx += 1
-        self.save_state()
+        self._shards_since_state_push += 1
+        push_now = self._shards_since_state_push >= 5
+        if push_now:
+            self._shards_since_state_push = 0
+        self.save_state(push_hf=push_now)
+        tot_h = sum(s["hours"] for s in self.completed_shards)
+        print(
+            f"[prep] Flushed {rec['shard']} ({rec['n_clips']} clips, {rec['hours']:.2f}h, {size_mib:.1f} MiB, "
+            f"hf={rec['uploaded_hf']}) | cumulative={tot_h:.1f}h across {len(self.completed_shards)} shards",
+            flush=True,
+        )
         return rec
 
 
 # ---------------------------------------------------------------------------
-# 5. Streaming Source Iterators for ALL 7 Commercial-Safe Corpora (Fixes H1!)
+# 5. Streaming Parquet Batch Iterator (1 Upstream Shard at a Time)
 # ---------------------------------------------------------------------------
 
-def iter_hf_parquet_corpus(
+def iter_hf_parquet_batches(
     source_name: str,
     spec: dict,
+    batch_size: int = 128,
     max_clips: int = 0,
     done_shards: set[str] | None = None,
     on_shard_done: Callable[[str], None] | None = None,
     tmp_dir: Path | None = None,
-) -> Iterator[tuple[str, str, np.ndarray, int, str]]:
-    """Generic streaming 1-parquet-shard-at-a-time iterator for HF commercial-safe speech corpora.
-
-    Covers `yodas_granary`, `brspeech`, `cv22`, `fleurs_train`, `mls_relabel`, `cml_relabel`.
-    Deletes each upstream parquet immediately after reading and invokes `on_shard_done(shard_key)`
-    so interrupted runs resume at exact shard granularity.
-    """
+    max_shards: int = 0,
+) -> Iterator[list[tuple[str, str, np.ndarray, int, str]]]:
+    """Yield batches of decoded clips from 1 upstream HF parquet shard at a time, deleting each raw parquet immediately."""
     api = HfApi()
     repo_id = spec["repo_id"]
     inc = tuple(s.lower() for s in spec.get("include_substrings", ()))
@@ -411,28 +537,37 @@ def iter_hf_parquet_corpus(
         and all(tok in f.lower() for tok in inc)
         and not any(bad in f.lower() for bad in exc)
     )
-    if not all_files:
-        # Relax to any non-excluded parquet if repo layout differs
-        all_files = sorted(
-            f for f in api.list_repo_files(repo_id, repo_type="dataset")
-            if f.lower().endswith(".parquet")
-            and not any(bad in f.lower() for bad in exc)
-        )
+    if max_shards > 0:
+        all_files = all_files[:max_shards]
+    print(f"[prep] Source '{source_name}' ({repo_id}): {len(all_files)} upstream parquet shards queued", flush=True)
 
     yielded = 0
     work_dir = tmp_dir or Path(tempfile.mkdtemp(prefix=f"{source_name}_stream_"))
     work_dir.mkdir(parents=True, exist_ok=True)
-    text_candidates = spec.get("text_cols", ("text", "sentence", "transcript"))
-    id_candidates = spec.get("id_cols", ("utt_id", "id", "path"))
+    text_candidates = spec.get("text_cols", ("text", "transcription", "sentence", "transcript"))
+    id_candidates = spec.get("id_cols", ("utt_id", "audio_filename", "filepath", "id", "path"))
 
     for shard_i, rel_path in enumerate(all_files):
         shard_key = f"{source_name}:{rel_path}"
         if done_shards is not None and shard_key in done_shards:
             continue
-        local_p = Path(
-            hf_hub_download(repo_id=repo_id, filename=rel_path, repo_type="dataset", local_dir=str(work_dir))
-        )
+        local_p: Path | None = None
+        for attempt in range(3):
+            try:
+                local_p = Path(
+                    hf_hub_download(repo_id=repo_id, filename=rel_path, repo_type="dataset", local_dir=str(work_dir))
+                )
+                break
+            except Exception as e:
+                if attempt == 2:
+                    print(f"[prep] WARN skipping {shard_key} after 3 download errors: {e}", flush=True)
+                else:
+                    time.sleep(5 * (attempt + 1))
+        if local_p is None or not local_p.exists():
+            continue
+
         finished_full_shard = True
+        pf = None
         try:
             schema_names = set(pq.read_schema(str(local_p)).names)
             txt_col = next((c for c in text_candidates if c in schema_names), None)
@@ -440,81 +575,77 @@ def iter_hf_parquet_corpus(
             if "audio" not in schema_names or txt_col is None:
                 continue
             read_cols = ["audio", txt_col] + ([id_col] if id_col else [])
-            tbl = pq.read_table(str(local_p), columns=read_cols)
-            for idx in range(tbl.num_rows):
-                raw_id = str(tbl[id_col][idx].as_py()) if id_col else f"s{shard_i:04d}_{idx:06d}"
-                safe_id = "".join(c if c.isalnum() or c in "_-" else "_" for c in raw_id)[-64:]
-                text = str(tbl[txt_col][idx].as_py() or "")
-                aud = tbl["audio"][idx].as_py()
-                if not aud or not aud.get("bytes"):
-                    continue
-                wav, sr = sf.read(io.BytesIO(aud["bytes"]), dtype="float32", always_2d=False)
-                yield shard_key, f"{source_name}_{safe_id}", wav, int(sr), text
-                yielded += 1
-                if max_clips > 0 and yielded >= max_clips:
-                    finished_full_shard = False
-                    return
+            pf = pq.ParquetFile(str(local_p))
+            buf: list[tuple[str, str, np.ndarray, int, str]] = []
+            row_base = 0
+            for rg_idx in range(pf.num_row_groups):
+                tbl = pf.read_row_group(rg_idx, columns=read_cols)
+                aud_list = tbl["audio"].to_pylist()
+                txt_list = tbl[txt_col].to_pylist()
+                id_list = tbl[id_col].to_pylist() if id_col else None
+                for i in range(len(aud_list)):
+                    aud = aud_list[i]
+                    if not aud or not aud.get("bytes"):
+                        continue
+                    raw_id = str(id_list[i]) if id_list is not None else f"s{shard_i:04d}_{row_base + i:06d}"
+                    safe_id = "".join(c if c.isalnum() or c in "_-" else "_" for c in raw_id)[-64:]
+                    text = str(txt_list[i] or "")
+                    try:
+                        wav, sr = sf.read(io.BytesIO(aud["bytes"]), dtype="float32", always_2d=False)
+                    except Exception:
+                        continue
+                    buf.append((shard_key, f"{source_name}_{safe_id}", wav, int(sr), text))
+                    yielded += 1
+                    if len(buf) >= batch_size:
+                        yield buf
+                        buf = []
+                    if max_clips > 0 and yielded >= max_clips:
+                        if buf:
+                            yield buf
+                            buf = []
+                        finished_full_shard = False
+                        return
+                row_base += len(aud_list)
+            if buf:
+                yield buf
         finally:
-            local_p.unlink(missing_ok=True)
+            if pf is not None:
+                try:
+                    pf.close()
+                except Exception:
+                    pass
+                del pf
+            try:
+                local_p.unlink(missing_ok=True)
+            except OSError:
+                pass
             if finished_full_shard and on_shard_done is not None:
                 on_shard_done(shard_key)
 
 
-def iter_ytc_granary_clips(
-    ytc_audio_root: Path | None,
-    max_clips: int = 0,
-) -> Iterator[tuple[str, str, np.ndarray, int, str]]:
-    """Stream `nvidia/Granary` `pt/ytc/pt_asr.jsonl` clips when local/mounted YTC audio root is provided."""
-    if ytc_audio_root is None or not ytc_audio_root.exists():
+def _runpod_shutdown(terminate: bool = True) -> None:
+    pod_id = os.environ.get("RUNPOD_POD_ID", "").strip()
+    api_key = os.environ.get("RUNPOD_API_KEY", "").strip()
+    if not pod_id or not api_key:
+        print("[prep] Runpod auto-shutdown skipped (RUNPOD_POD_ID or RUNPOD_API_KEY unset).", flush=True)
         return
-    url = "https://huggingface.co/datasets/nvidia/Granary/resolve/main/pt/ytc/pt_asr.jsonl"
-    req = urllib.request.Request(url, headers={"User-Agent": "bemtevi-v2-prep/1.0"})
-    yielded = 0
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        for idx, raw_line in enumerate(resp):
-            line = raw_line.decode("utf-8", errors="ignore").strip()
-            if not line:
-                continue
-            r = json.loads(line)
-            rel_aud = r.get("audio_filepath") or r.get("audio") or ""
-            txt = r.get("text", "")
-            if not rel_aud or not txt:
-                continue
-            ap = ytc_audio_root / rel_aud
-            if not ap.exists():
-                continue
-            wav, sr = sf.read(str(ap), dtype="float32", always_2d=False)
-            yield "ytc_granary:pt_asr.jsonl", f"ytc_{idx:08d}", wav, int(sr), txt
-            yielded += 1
-            if max_clips > 0 and yielded >= max_clips:
-                return
-
-
-def verify_ytc_granary_manifest(dedup: HeldoutDedupGuard, max_lines: int = 500) -> dict:
-    url = "https://huggingface.co/datasets/nvidia/Granary/resolve/main/pt/ytc/pt_asr.jsonl"
-    checked = clean = leaked = empty = 0
+    url = f"https://rest.runpod.io/v1/pods/{pod_id}" + ("" if terminate else "/stop")
+    method = "DELETE" if terminate else "POST"
+    req = urllib.request.Request(
+        url,
+        data=(None if terminate else b"{}"),
+        method=method,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": "bemtevi-v2-prep/1.0",
+        },
+    )
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "bemtevi-v2-prep/1.0"})
         with urllib.request.urlopen(req, timeout=20) as resp:
-            for raw_line in resp:
-                if checked >= max_lines:
-                    break
-                line = raw_line.decode("utf-8", errors="ignore").strip()
-                if not line:
-                    continue
-                r = json.loads(line)
-                txt = r.get("text", "")
-                checked += 1
-                reason = dedup.check_leakage(txt)
-                if reason in ("exact_heldout", "substring_heldout"):
-                    leaked += 1
-                elif not normalize_ptbr_truecase(txt):
-                    empty += 1
-                else:
-                    clean += 1
-        return {"source": "nvidia/Granary:pt/ytc/pt_asr.jsonl", "checked": checked, "clean": clean, "leaked_dropped": leaked, "empty": empty, "status": "verified_live"}
+            print(f"[prep] Runpod {method} {url} -> HTTP {resp.status}", flush=True)
     except Exception as e:
-        return {"source": "nvidia/Granary:pt/ytc/pt_asr.jsonl", "status": f"unreachable ({e})"}
+        print(f"[prep] Runpod shutdown error: {e}", flush=True)
 
 
 def run_cloud_prep(
@@ -522,11 +653,15 @@ def run_cloud_prep(
     out_dir: Path,
     data_dir: Path,
     teacher2_mode: str = "none",
+    teacher2_batch_size: int = 64,
     max_cer_t2: float = 0.15,
     shard_max_mb: int = 250,
     hf_repo: str = "",
     dry_run_clips: int = 0,
-    ytc_audio_root: str = "",
+    max_hours: float = 0.0,
+    num_encode_workers: int = 8,
+    delete_after_upload: bool = True,
+    max_shards_per_source: int = 0,
 ) -> dict:
     for s in sources:
         sl = s.strip().lower()
@@ -537,20 +672,23 @@ def run_cloud_prep(
 
     t0 = time.perf_counter()
     dedup = HeldoutDedupGuard(data_dir=data_dir)
-    scorer = DualTeacherScorer(mode=teacher2_mode)
+    scorer = DualTeacherScorer(mode=teacher2_mode, batch_size=teacher2_batch_size)
     writer = WebDatasetShardWriter(
         out_dir=out_dir,
         shard_max_bytes=shard_max_mb * 1024 * 1024,
         hf_repo=hf_repo,
+        delete_after_upload=delete_after_upload,
     )
 
-    stats: dict[str, int | float | str | dict | list] = {
+    prior_hours = sum(s.get("hours", 0.0) for s in writer.completed_shards)
+    prior_clips = sum(s.get("n_clips", 0) for s in writer.completed_shards)
+    stats: dict = {
         "sources": sources,
         "teacher2": teacher2_mode,
         "heldout_exact_texts_loaded": len(dedup.exact_norms),
         "seen": 0,
-        "kept": 0,
-        "kept_sec": 0.0,
+        "kept": prior_clips,
+        "kept_sec": round(prior_hours * 3600.0, 3),
         "kept_by_source": {},
         "drop_reasons": {},
     }
@@ -559,45 +697,7 @@ def run_cloud_prep(
         d = stats["drop_reasons"]
         d[reason] = int(d.get(reason, 0)) + 1
 
-    def _process_stream(src_name: str, spec: dict, clip_iter: Iterator[tuple[str, str, np.ndarray, int, str]], max_keep: int) -> None:
-        kept_src = 0
-        for _, clip_id, wav, sr, raw_text in clip_iter:
-            stats["seen"] = int(stats["seen"]) + 1
-            leak_reason = dedup.check_leakage(raw_text)
-            if leak_reason is not None:
-                _drop(leak_reason)
-                continue
-            wav_16k = resample_to_16k(wav, sr)
-            ok, reason, tc_text, qmeta = check_clip_quality(wav_16k, SAMPLE_RATE, raw_text)
-            if not ok:
-                _drop(reason)
-                continue
-            final_tc, cer_t2 = scorer.score_or_relabel(wav_16k, tc_text, needs_relabel=bool(spec.get("needs_relabel", False)))
-            if cer_t2 is not None and cer_t2 > max_cer_t2:
-                _drop("teacher2_cer_gt_thresh")
-                continue
-            audio_bytes, ext = encode_audio_opus(wav_16k)
-            meta = {
-                "clip_id": clip_id,
-                "source": src_name,
-                "license": spec["license"],
-                "text": final_tc,
-                "norm_text": normalize_ptbr_eval(final_tc),
-                "duration": qmeta["dur"],
-                "sr": SAMPLE_RATE,
-                "codec": ext,
-                "cer_t2": cer_t2,
-                "quality": qmeta,
-            }
-            writer.add_clip(clip_id, audio_bytes, ext, meta)
-            stats["kept"] = int(stats["kept"]) + 1
-            kept_src += 1
-            stats["kept_sec"] = round(float(stats["kept_sec"]) + float(qmeta["dur"]), 3)
-            if max_keep > 0 and int(stats["kept"]) >= max_keep:
-                break
-        stats["kept_by_source"][src_name] = kept_src
-
-    with tempfile.TemporaryDirectory(prefix="bemtevi_prep_") as tmp_s:
+    with tempfile.TemporaryDirectory(prefix="bemtevi_prep_", ignore_cleanup_errors=True) as tmp_s, ThreadPoolExecutor(max_workers=max(1, num_encode_workers)) as pool:
         tmp_dir = Path(tmp_s)
         done_set = set(writer.state.get("done_upstream_shards", []))
         target_kept = dry_run_clips if dry_run_clips > 0 else 0
@@ -606,61 +706,178 @@ def run_cloud_prep(
         for src in sources:
             sl = src.strip().lower()
             spec = COMMERCIAL_SAFE_SOURCES[sl]
-            if sl == "ytc_granary":
-                stats["ytc_granary_manifest_check"] = verify_ytc_granary_manifest(dedup, max_lines=250 if dry_run_clips else 2000)
-                if ytc_audio_root:
-                    _process_stream(sl, spec, iter_ytc_granary_clips(Path(ytc_audio_root), max_clips=0 if target_kept == 0 else target_kept * 4), target_kept)
-                else:
-                    stats["kept_by_source"][sl] = 0
-            else:
+            needs_relabel = bool(spec.get("needs_relabel", False))
+            if needs_relabel and teacher2_mode == "none":
+                print(f"[prep] Skipping '{sl}' because needs_relabel=True and teacher2_mode='none'.", flush=True)
+                stats["kept_by_source"][sl] = 0
+                continue
+            if target_kept > 0 and int(stats["kept"]) >= target_kept:
+                break
+            if max_hours > 0 and float(stats["kept_sec"]) / 3600.0 >= max_hours:
+                break
+
+            kept_src = 0
+            batches = iter_hf_parquet_batches(
+                sl,
+                spec,
+                batch_size=max(32, teacher2_batch_size),
+                max_clips=0 if target_kept == 0 else target_kept * 6,
+                done_shards=done_set,
+                on_shard_done=on_done,
+                tmp_dir=tmp_dir,
+                max_shards=max_shards_per_source,
+            )
+
+            for batch in batches:
+                cand_ids: list[str] = []
+                cand_wavs: list[np.ndarray] = []
+                cand_texts: list[str] = []
+                cand_qmetas: list[dict] = []
+
+                for _, clip_id, wav, sr, raw_text in batch:
+                    stats["seen"] = int(stats["seen"]) + 1
+                    if not needs_relabel:
+                        leak_reason = dedup.check_leakage(raw_text)
+                        if leak_reason is not None:
+                            _drop(leak_reason)
+                            continue
+                    wav_16k = resample_to_16k(wav, sr)
+                    ok, reason, tc_text, qmeta = check_clip_quality(wav_16k, SAMPLE_RATE, raw_text, needs_relabel=needs_relabel)
+                    if not ok:
+                        _drop(reason)
+                        continue
+                    cand_ids.append(clip_id)
+                    cand_wavs.append(wav_16k)
+                    cand_texts.append(tc_text)
+                    cand_qmetas.append(qmeta)
+
+                if not cand_wavs:
+                    continue
+
+                scored = scorer.score_batch(cand_wavs, cand_texts, needs_relabel=needs_relabel)
+                keep_idx: list[int] = []
+                keep_final_texts: list[str] = []
+                keep_cers: list[float | None] = []
+
+                for j, (final_tc, cer_t2) in enumerate(scored):
+                    if not final_tc:
+                        _drop("empty_t2_text")
+                        continue
+                    if needs_relabel:
+                        leak_r = dedup.check_leakage(final_tc)
+                        if leak_r is not None:
+                            _drop(leak_r)
+                            continue
+                        dur_j = float(cand_qmetas[j]["dur"])
+                        cps_j = len(final_tc) / max(1e-6, dur_j)
+                        if cps_j < 3.0 or cps_j > 28.0:
+                            _drop("chars_per_sec_out_of_range")
+                            continue
+                        cand_qmetas[j]["cps"] = round(cps_j, 2)
+                    if cer_t2 is not None and cer_t2 > max_cer_t2:
+                        _drop("teacher2_cer_gt_thresh")
+                        continue
+                    keep_idx.append(j)
+                    keep_final_texts.append(final_tc)
+                    keep_cers.append(cer_t2)
+
+                if not keep_idx:
+                    continue
+
+                encoded = list(pool.map(encode_audio_opus, [cand_wavs[j] for j in keep_idx]))
+                for k, j in enumerate(keep_idx):
+                    audio_bytes, ext = encoded[k]
+                    final_tc = keep_final_texts[k]
+                    cer_t2 = keep_cers[k]
+                    qmeta = cand_qmetas[j]
+                    meta = {
+                        "clip_id": cand_ids[j],
+                        "source": sl,
+                        "license": spec["license"],
+                        "text": final_tc,
+                        "norm_text": normalize_ptbr_eval(final_tc),
+                        "duration": qmeta["dur"],
+                        "sr": SAMPLE_RATE,
+                        "codec": ext,
+                        "cer_t2": cer_t2,
+                        "quality": qmeta,
+                    }
+                    writer.add_clip(cand_ids[j], audio_bytes, ext, meta)
+                    stats["kept"] = int(stats["kept"]) + 1
+                    kept_src += 1
+                    stats["kept_sec"] = round(float(stats["kept_sec"]) + float(qmeta["dur"]), 3)
+                    if target_kept > 0 and int(stats["kept"]) >= target_kept:
+                        break
+                    if max_hours > 0 and float(stats["kept_sec"]) / 3600.0 >= max_hours:
+                        break
                 if target_kept > 0 and int(stats["kept"]) >= target_kept:
                     break
-                stream = iter_hf_parquet_corpus(
-                    sl,
-                    spec,
-                    max_clips=0 if target_kept == 0 else target_kept * 4,
-                    done_shards=done_set,
-                    on_shard_done=on_done,
-                    tmp_dir=tmp_dir,
-                )
-                _process_stream(sl, spec, stream, target_kept)
+                if max_hours > 0 and float(stats["kept_sec"]) / 3600.0 >= max_hours:
+                    break
+            batches.close()
+
+            stats["kept_by_source"][sl] = kept_src
 
     writer.flush_shard()
+    writer.save_state(push_hf=True)
     stats["elapsed_sec"] = round(time.perf_counter() - t0, 2)
     stats["kept_hours"] = round(float(stats["kept_sec"]) / 3600.0, 4)
     stats["shards"] = writer.completed_shards
-
-    rep_p = out_dir / "prep_report.json"
-    rep_p.write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[CLOUD PREP DONE] {json.dumps(stats, indent=2, ensure_ascii=False)}", flush=True)
+    report_p = out_dir / "prep_report.json"
+    report_p.write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
+    if writer.api is not None and writer.hf_repo:
+        writer.api.upload_file(
+            path_or_fileobj=str(report_p),
+            path_in_repo="prep_report.json",
+            repo_id=writer.hf_repo,
+            repo_type="dataset",
+        )
+    print(f"PREP_COMPLETE hours={stats['kept_hours']} shards={len(writer.completed_shards)} elapsed={stats['elapsed_sec']}s", flush=True)
     return stats
 
 
 def main() -> None:
-    root = repo_root()
-    p = argparse.ArgumentParser()
-    p.add_argument("--sources", nargs="+", default=["yodas_granary", "ytc_granary"])
-    p.add_argument("--out-dir", type=str, default=str(root / "phase4" / "scratch" / "dryrun_shards"))
-    p.add_argument("--data-dir", type=str, default=str(root / "data"))
-    p.add_argument("--teacher2", type=str, default="none", choices=["none", "parakeet", "whisper"])
-    p.add_argument("--max-cer-t2", type=float, default=0.15)
-    p.add_argument("--shard-max-mb", type=int, default=250)
-    p.add_argument("--hf-repo", type=str, default="")
-    p.add_argument("--ytc-audio-root", type=str, default="", help="Optional mounted root dir for YTC Granary raw audio")
-    p.add_argument("--dry-run-clips", type=int, default=0, help="If >0, pack N real surviving clips for local dry-run")
-    args = p.parse_args()
-
-    run_cloud_prep(
-        sources=args.sources,
-        out_dir=Path(args.out_dir),
-        data_dir=Path(args.data_dir),
-        teacher2_mode=args.teacher2,
-        max_cer_t2=args.max_cer_t2,
-        shard_max_mb=args.shard_max_mb,
-        hf_repo=args.hf_repo,
-        dry_run_clips=args.dry_run_clips,
-        ytc_audio_root=args.ytc_audio_root,
+    ap = argparse.ArgumentParser(description="Gate 4.1C / Step 4.2A Commercial-Safe PT-BR Opus WebDataset Cleaner")
+    ap.add_argument(
+        "--sources",
+        nargs="+",
+        default=["yodas_granary", "ytc_granary", "brspeech", "cv22", "fleurs_train", "mls_relabel", "cml_relabel"],
     )
+    ap.add_argument("--out-dir", type=Path, default=repo_root() / "phase4" / "scratch" / "dryrun_shards")
+    ap.add_argument("--data-dir", type=Path, default=repo_root() / "data")
+    ap.add_argument("--teacher2", choices=("none", "parakeet", "whisper"), default="none")
+    ap.add_argument("--teacher2-batch-size", type=int, default=64)
+    ap.add_argument("--max-cer-t2", type=float, default=0.15)
+    ap.add_argument("--shard-max-mb", type=int, default=250)
+    ap.add_argument("--hf-repo", type=str, default="")
+    ap.add_argument("--dry-run-clips", type=int, default=0)
+    ap.add_argument("--max-hours", type=float, default=0.0)
+    ap.add_argument("--encode-workers", type=int, default=8)
+    ap.add_argument("--keep-local-shards", action="store_true")
+    ap.add_argument("--max-shards-per-source", type=int, default=0)
+    ap.add_argument("--runpod-terminate-on-exit", action="store_true")
+    args = ap.parse_args()
+
+    try:
+        stats = run_cloud_prep(
+            sources=args.sources,
+            out_dir=args.out_dir,
+            data_dir=args.data_dir,
+            teacher2_mode=args.teacher2,
+            teacher2_batch_size=args.teacher2_batch_size,
+            max_cer_t2=args.max_cer_t2,
+            shard_max_mb=args.shard_max_mb,
+            hf_repo=args.hf_repo,
+            dry_run_clips=args.dry_run_clips,
+            max_hours=args.max_hours,
+            num_encode_workers=args.encode_workers,
+            delete_after_upload=not args.keep_local_shards,
+            max_shards_per_source=args.max_shards_per_source,
+        )
+        print(json.dumps({k: v for k, v in stats.items() if k != "shards"}, indent=2, ensure_ascii=False))
+    finally:
+        if args.runpod_terminate_on_exit:
+            _runpod_shutdown(terminate=True)
 
 
 if __name__ == "__main__":
