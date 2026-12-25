@@ -42,7 +42,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 import torchaudio
 from huggingface_hub import HfApi
-from torch.utils.data import DataLoader, IterableDataset
+from torch.utils.data import DataLoader, IterableDataset, get_worker_info
 
 from bemtevi.train.muon import HybridMuon
 from bemtevi.v2.augment_v2 import make_disjoint_noisy_view
@@ -79,8 +79,49 @@ def _unwrap_model(m: nn.Module) -> FastConformerV2ASR:
 # 1. Streaming WebDataset (.tar) Reader for Opus/OGG/FLAC/WAV Shards
 # ---------------------------------------------------------------------------
 
+class GPUEma:
+    """Fast on-GPU EMA using fused foreach ops (~0.2 ms/step for 98M params, ~392 MiB VRAM)."""
+
+    def __init__(self, model: nn.Module, decay: float = 0.996) -> None:
+        self.decay = float(decay)
+        self.shadow = {
+            k: v.detach().float().clone()
+            for k, v in model.state_dict().items()
+            if v.is_floating_point()
+        }
+
+    @torch.no_grad()
+    def update(self, model: nn.Module, step: int) -> None:
+        d = min(self.decay, (1.0 + step) / (10.0 + step))
+        one_minus_d = 1.0 - d
+        sd = model.state_dict()
+        keys = list(self.shadow.keys())
+        sh_list = [self.shadow[k] for k in keys]
+        src_list = [sd[k].detach().float() for k in keys]
+        torch._foreach_mul_(sh_list, d)
+        torch._foreach_add_(sh_list, src_list, alpha=one_minus_d)
+
+    @torch.no_grad()
+    def swap_into(self, model: nn.Module) -> dict[str, torch.Tensor]:
+        backup = {}
+        sd = model.state_dict()
+        for k, s in self.shadow.items():
+            backup[k] = sd[k].detach().clone()
+            sd[k].copy_(s.to(device=sd[k].device, dtype=sd[k].dtype))
+        return backup
+
+    @torch.no_grad()
+    def restore(self, model: nn.Module, backup: dict[str, torch.Tensor]) -> None:
+        sd = model.state_dict()
+        for k, b in backup.items():
+            sd[k].copy_(b.to(device=sd[k].device, dtype=sd[k].dtype))
+
+    def cpu_shadow(self) -> dict[str, torch.Tensor]:
+        return {k: v.detach().cpu() for k, v in self.shadow.items()}
+
+
 class WebDatasetTarASR(IterableDataset):
-    """Streams audio+json pairs directly from `.tar` WebDataset shards (Opus/OGG/FLAC/WAV)."""
+    """Multi-worker, duration-bucketed streaming `.tar` WebDataset reader (Vorbis/Opus/FLAC/WAV)."""
 
     def __init__(
         self,
@@ -89,6 +130,10 @@ class WebDatasetTarASR(IterableDataset):
         aug_prob: float = 0.40,
         seed: int = 42,
         shuffle_shards: bool = True,
+        max_batch_sec: float = 192.0,
+        max_batch_size: int = 32,
+        bucket_buffer: int = 512,
+        drop_texts: set[str] | None = None,
     ) -> None:
         super().__init__()
         self.shard_paths = list(shard_paths)
@@ -96,22 +141,60 @@ class WebDatasetTarASR(IterableDataset):
         self.aug_prob = float(aug_prob)
         self.seed = int(seed)
         self.shuffle_shards = bool(shuffle_shards)
+        self.max_batch_sec = float(max_batch_sec)
+        self.max_batch_size = int(max_batch_size)
+        self.bucket_buffer = int(bucket_buffer)
+        self.drop_texts: set[str] = set(drop_texts) if drop_texts else set()
         self.epoch = 0
 
     def set_epoch(self, epoch: int) -> None:
         self.epoch = int(epoch)
+
+    def set_drop_texts(self, drop_texts: set[str]) -> None:
+        self.drop_texts = set(drop_texts)
+
+    def _emit_bucketed_batches(self, buf: list[tuple[np.ndarray, list[int], str]], rng_b: random.Random):
+        buf.sort(key=lambda x: len(x[0]))
+        batches: list[list[tuple[np.ndarray, list[int], str]]] = []
+        cur: list[tuple[np.ndarray, list[int], str]] = []
+        cur_max_sec = 0.0
+        for item in buf:
+            sec = len(item[0]) / float(SAMPLE_RATE)
+            new_max = max(cur_max_sec, sec)
+            if cur and (len(cur) >= self.max_batch_size or (len(cur) + 1) * new_max > self.max_batch_sec):
+                batches.append(cur)
+                cur = [item]
+                cur_max_sec = sec
+            else:
+                cur.append(item)
+                cur_max_sec = new_max
+        if cur:
+            batches.append(cur)
+        rng_b.shuffle(batches)
+        for b in batches:
+            yield collate_hybrid(b)
 
     def __iter__(self):
         shards = list(self.shard_paths)
         if self.shuffle_shards:
             rng_s = random.Random(self.seed + self.epoch * 1009)
             rng_s.shuffle(shards)
-        rng_np = np.random.default_rng(self.seed * 1_000_003 + self.epoch * 99_991)
+        wi = get_worker_info()
+        wid = wi.id if wi is not None else 0
+        n_workers = wi.num_workers if wi is not None else 1
+        my_shards = shards[wid::n_workers]
+        rng_np = np.random.default_rng(self.seed * 1_000_003 + self.epoch * 99_991 + wid * 7919)
+        rng_b = random.Random(self.seed * 31 + self.epoch * 997 + wid * 131)
 
-        for spath in shards:
+        buf: list[tuple[np.ndarray, list[int], str]] = []
+        for spath in my_shards:
             pending_audio: dict[str, bytes] = {}
             pending_meta: dict[str, dict] = {}
-            with tarfile.open(spath, "r") as tf:
+            try:
+                tf = tarfile.open(spath, "r")
+            except Exception:
+                continue
+            with tf:
                 for member in tf:
                     if not member.isfile():
                         continue
@@ -129,21 +212,31 @@ class WebDatasetTarASR(IterableDataset):
                     if stem in pending_audio and stem in pending_meta:
                         aud_bytes = pending_audio.pop(stem)
                         meta = pending_meta.pop(stem)
-                        wav, sr = sf.read(io.BytesIO(aud_bytes), dtype="float32", always_2d=False)
+                        txt = normalize_ptbr_truecase(meta.get("text", ""))
+                        if not txt:
+                            continue
+                        if self.drop_texts and txt in self.drop_texts:
+                            continue
+                        try:
+                            wav, sr = sf.read(io.BytesIO(aud_bytes), dtype="float32", always_2d=False)
+                        except Exception:
+                            continue
                         if wav.ndim > 1:
                             wav = wav.mean(axis=-1)
                         if sr != SAMPLE_RATE:
                             from bemtevi.v2.cloud_prep import resample_to_16k
                             wav = resample_to_16k(wav, sr)
-                        txt = normalize_ptbr_truecase(meta.get("text", ""))
-                        if not txt:
-                            continue
                         ids = self.sp.encode(txt, out_type=int)
                         if not ids or frames_8x(len(wav)) < len(ids):
                             continue
                         if self.aug_prob > 0.0 and rng_np.random() < self.aug_prob:
                             wav = make_disjoint_noisy_view(wav, sr=SAMPLE_RATE, rng=rng_np)
-                        yield wav.astype(np.float32), ids, txt
+                        buf.append((wav.astype(np.float32), ids, txt))
+                        if len(buf) >= self.bucket_buffer:
+                            yield from self._emit_bucketed_batches(buf, rng_b)
+                            buf = []
+        if buf:
+            yield from self._emit_bucketed_batches(buf, rng_b)
 
 
 # ---------------------------------------------------------------------------
@@ -180,12 +273,26 @@ def trigger_runpod_stop_on_exit(terminate: bool = False) -> dict:
         return {"called": True, "method": method, "error": str(e), "pod_id": pod_id}
 
 
+_HF_REPOS_READY: set[str] = set()
+
+
 def push_ckpt_to_hf(ckpt_path: Path, hf_repo: str, path_in_repo: str) -> bool:
     if not hf_repo:
         return False
     api = HfApi()
-    api.upload_file(path_or_fileobj=str(ckpt_path), path_in_repo=path_in_repo, repo_id=hf_repo, repo_type="model")
-    return True
+    if hf_repo not in _HF_REPOS_READY:
+        api.create_repo(repo_id=hf_repo, repo_type="model", private=True, exist_ok=True)
+        _HF_REPOS_READY.add(hf_repo)
+    for attempt in range(3):
+        try:
+            api.upload_file(path_or_fileobj=str(ckpt_path), path_in_repo=path_in_repo, repo_id=hf_repo, repo_type="model")
+            return True
+        except Exception as e:
+            if attempt == 2:
+                print(f"[HF WARN] Failed pushing {path_in_repo} after 3 tries: {e}", flush=True)
+                return False
+            time.sleep(5 * (attempt + 1))
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -202,13 +309,26 @@ def _build_train_loader(args: argparse.Namespace, sp: spm.SentencePieceProcessor
     if args.tar_dir:
         shards = sorted(Path(args.tar_dir).glob("*.tar"))
         assert len(shards) > 0, f"No .tar shards found in {args.tar_dir}"
-        ds = WebDatasetTarASR(shards, sp, aug_prob=args.aug_prob, seed=args.seed)
-        loader = DataLoader(ds, batch_size=args.batch_size, collate_fn=collate_hybrid, num_workers=0)
+        nw = min(int(args.num_workers), len(shards))
+        ds = WebDatasetTarASR(
+            shards,
+            sp,
+            aug_prob=args.aug_prob,
+            seed=args.seed,
+            max_batch_sec=args.max_batch_sec,
+            max_batch_size=args.batch_size,
+            bucket_buffer=args.bucket_buffer,
+        )
+        kw = {"num_workers": nw, "batch_size": None, "pin_memory": torch.cuda.is_available()}
+        if nw > 0:
+            kw["prefetch_factor"] = 2
+            kw["persistent_workers"] = False
+        loader = DataLoader(ds, **kw)
         return ds, None, loader, True
     data_dir = Path(args.data_dir)
     ds = Gate41ADataset(Path(args.train_jsonl), sp, data_dir, target_mode="truecase", aug_prob=args.aug_prob, seed=args.seed)
     sampler = DurationBucketBatchSampler(ds.lengths, max_batch_sec=args.max_batch_sec, max_batch_size=args.batch_size, shuffle=True, seed=args.seed)
-    loader = DataLoader(ds, batch_sampler=sampler, collate_fn=collate_hybrid, num_workers=args.num_workers)
+    loader = DataLoader(ds, batch_sampler=sampler, collate_fn=collate_hybrid, num_workers=args.num_workers, pin_memory=torch.cuda.is_available())
     return ds, sampler, loader, False
 
 
@@ -230,11 +350,16 @@ def _run_sgd_stage(
     use_bf16 = (args.amp == "bf16" and device.type == "cuda" and torch.cuda.is_bf16_supported())
     autocast_ctx = (lambda: torch.amp.autocast("cuda", dtype=torch.bfloat16)) if use_bf16 else nullcontext
 
-    # Compile AFTER any Fisher calibration / folding, always keeping `raw_model` unwrapped for EMA/state_dict (fixes H3!)
-    exec_model: nn.Module = torch.compile(raw_model) if (args.compile and hasattr(torch, "compile")) else raw_model
+    # Compile encode_from_feats (dynamic=True for variable-length speech) while keeping raw_model unwrapped for EMA/state_dict!
+    encode_fn = (
+        torch.compile(raw_model.encode_from_feats, dynamic=True)
+        if (args.compile and hasattr(torch, "compile"))
+        else raw_model.encode_from_feats
+    )
     muon_params, adamw_params = raw_model.split_muon_adamw_params()
     opt = HybridMuon(muon_params, adamw_params, lr_muon=args.lr_muon, lr_adamw=args.lr_adamw, weight_decay=args.wd)
-    ema = CPUEma(raw_model, decay=args.ema_decay)
+    use_gpu_ema = (device.type == "cuda" and torch.cuda.get_device_properties(0).total_memory > 8 * 1024**3)
+    ema = GPUEma(raw_model, decay=args.ema_decay) if use_gpu_ema else CPUEma(raw_model, decay=args.ema_decay)
 
     global_step = 0
     start_epoch = 0
@@ -248,7 +373,7 @@ def _run_sgd_stage(
         opt.load_state_dict(ck["opt"])
         for k, v in ck["ema"].items():
             if k in ema.shadow:
-                ema.shadow[k].copy_(v)
+                ema.shadow[k].copy_(v.to(ema.shadow[k].device))
         global_step = int(ck["global_step"])
         start_epoch = int(ck["epoch"])
         print(f"[RESUME {stage_label}] Loaded {last_ckpt}: epoch={start_epoch}, global_step={global_step}", flush=True)
@@ -269,17 +394,28 @@ def _run_sgd_stage(
     tot_audio_sec = 0.0
     outlier_path = run_dir / "outlier_clips.jsonl"
     ep1_losses: list[float] = []
+    best_val_wer = float("inf")
+    val_history: list[dict] = []
 
     done = False
     ep = start_epoch
     for ep in range(start_epoch, epochs):
         if done:
             break
+        if ep >= 1 and args.drop_ep1_outliers and outlier_path.exists() and hasattr(train_ds, "set_drop_texts"):
+            bad_txts: set[str] = set()
+            with outlier_path.open("r", encoding="utf-8") as of:
+                for ln in of:
+                    if ln.strip():
+                        bad_txts.add(json.loads(ln).get("text", ""))
+            if bad_txts:
+                train_ds.set_drop_texts(bad_txts)
+                print(f"  [cloud {stage_label} ep {ep+1}] Dropping {len(bad_txts)} Epoch-1 self-loss outlier texts", flush=True)
         if hasattr(train_ds, "set_epoch"):
             train_ds.set_epoch(ep)
         if not is_iterable and train_sampler is not None:
             train_sampler.set_epoch(ep)
-        exec_model.train()
+        raw_model.train()
         opt.zero_grad(set_to_none=True)
         micro = 0
         step_tok = 0
@@ -294,7 +430,8 @@ def _run_sgd_stage(
 
             # Detached-encoder sub-batched RNN-T + CTC backward (prevents long-utterance OOM; fixes M2!)
             with autocast_ctx():
-                enc, enc_lens, _ = raw_model.encode(wav, wav_lens_d, apply_specaug=True)
+                feats, mel_lens = raw_model.frontend(wav, wav_lens_d, apply_specaug=True)
+                enc, enc_lens, _ = encode_fn(feats, mel_lens)
             enc_det = enc.detach().requires_grad_(True)
 
             with autocast_ctx():
@@ -378,16 +515,39 @@ def _run_sgd_stage(
 
                 if global_step == 1 or global_step % args.log_every == 0 or (hard_step_cap > 0 and global_step >= hard_step_cap):
                     vram = torch.cuda.max_memory_reserved(device) / (1024**2) if device.type == "cuda" else 0.0
+                    el_s = max(1e-3, time.perf_counter() - t0)
+                    rt_x = tot_audio_sec / el_s
                     print(
                         f"  [cloud {stage_label} ep {ep+1} st {global_step}/{sched_total_steps}] loss={step_val:.3f} | "
-                        f"amp={'bf16' if use_bf16 else 'fp32'} | aud_h={tot_audio_sec/3600:.4f}h | vram={vram:.0f}MiB",
+                        f"amp={'bf16' if use_bf16 else 'fp32'} | aud_h={tot_audio_sec/3600:.2f}h ({rt_x:.0f}xRT) | vram={vram:.0f}MiB",
                         flush=True,
                     )
 
+                if val_loader is not None and not args.skip_val and args.val_every > 0 and global_step % args.val_every == 0:
+                    bk_v = ema.swap_into(raw_model)
+                    vs, _ = evaluate_v2(raw_model, val_loader, sp, device)
+                    v_wer = float(vs.get("truecase_wer_pct", vs.get("norm_wer_pct", 999.0)))
+                    vs["step"] = global_step
+                    val_history.append(vs)
+                    print(
+                        f"  [VAL {stage_label} st {global_step}] norm_wer={vs['norm_wer_pct']:.2f}% | "
+                        f"tc_wer={vs['truecase_wer_pct']:.2f}% | punct_f1={vs.get('punct_f1_pct', 0.0):.2f}% | ctc={vs['ctc_loss']:.3f}",
+                        flush=True,
+                    )
+                    if v_wer < best_val_wer:
+                        best_val_wer = v_wer
+                        best_p = run_dir / f"{stage_label}_best_ema.pt"
+                        _save_atomic_ckpt(best_p, {"cfg": asdict(raw_model.cfg), "state_dict": {k: v.detach().cpu() for k, v in raw_model.state_dict().items()}, "global_step": global_step, "val_summary": vs})
+                        if args.hf_ckpt_repo:
+                            push_ckpt_to_hf(best_p, args.hf_ckpt_repo, f"checkpoints/{args.run_name}/{best_p.name}")
+                    ema.restore(raw_model, bk_v)
+                    raw_model.train()
+
                 if args.save_every > 0 and global_step % args.save_every == 0:
+                    ema_cpu = ema.cpu_shadow() if hasattr(ema, "cpu_shadow") else ema.shadow
                     _save_atomic_ckpt(
                         last_ckpt,
-                        {"epoch": ep, "global_step": global_step, "cfg": asdict(raw_model.cfg), "model": raw_model.state_dict(), "opt": opt.state_dict(), "ema": ema.shadow},
+                        {"epoch": ep, "global_step": global_step, "cfg": asdict(raw_model.cfg), "model": {k: v.detach().cpu() for k, v in raw_model.state_dict().items()}, "opt": opt.state_dict(), "ema": ema_cpu},
                     )
                     if args.hf_ckpt_repo:
                         push_ckpt_to_hf(last_ckpt, args.hf_ckpt_repo, f"checkpoints/{args.run_name}/{last_ckpt.name}")
@@ -397,13 +557,14 @@ def _run_sgd_stage(
                     break
 
     final_ep = ep if done else min(epochs, ep + 1)
+    ema_cpu = ema.cpu_shadow() if hasattr(ema, "cpu_shadow") else ema.shadow
     _save_atomic_ckpt(
         last_ckpt,
-        {"epoch": final_ep, "global_step": global_step, "cfg": asdict(raw_model.cfg), "model": raw_model.state_dict(), "opt": opt.state_dict(), "ema": ema.shadow},
+        {"epoch": final_ep, "global_step": global_step, "cfg": asdict(raw_model.cfg), "model": {k: v.detach().cpu() for k, v in raw_model.state_dict().items()}, "opt": opt.state_dict(), "ema": ema_cpu},
     )
     bk = ema.swap_into(raw_model)
     final_ema_path = run_dir / f"{stage_label}_ema.pt"
-    _save_atomic_ckpt(final_ema_path, {"cfg": asdict(raw_model.cfg), "state_dict": raw_model.state_dict(), "global_step": global_step})
+    _save_atomic_ckpt(final_ema_path, {"cfg": asdict(raw_model.cfg), "state_dict": {k: v.detach().cpu() for k, v in raw_model.state_dict().items()}, "global_step": global_step})
     val_summary = None
     if val_loader is not None and not args.skip_val:
         val_summary, _ = evaluate_v2(raw_model, val_loader, sp, device)
@@ -420,12 +581,14 @@ def _run_sgd_stage(
         "audio_hours_seen": round(tot_audio_sec / 3600.0, 4),
         "elapsed_sec": round(time.perf_counter() - t0, 2),
         "val_summary": val_summary,
+        "val_history": val_history,
     }
 
 
 def run_cloud_train(args: argparse.Namespace) -> dict:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if device.type == "cuda":
+        torch.set_float32_matmul_precision("high")
         props = torch.cuda.get_device_properties(0)
         if props.total_memory <= 6 * 1024**3:
             torch.cuda.set_per_process_memory_fraction(0.78, device=0)
@@ -636,8 +799,11 @@ def main() -> None:
     p.add_argument("--mckp-budget-ratio", type=float, default=0.75)
     p.add_argument("--rl-steps", type=int, default=50)
     p.add_argument("--log-every", type=int, default=5)
+    p.add_argument("--val-every", type=int, default=0)
     p.add_argument("--save-every", type=int, default=5)
+    p.add_argument("--bucket-buffer", type=int, default=512)
     p.add_argument("--log-outliers", action="store_true")
+    p.add_argument("--drop-ep1-outliers", action="store_true")
     p.add_argument("--skip-val", action="store_true")
     p.add_argument("--hf-ckpt-repo", type=str, default="")
     p.add_argument("--runpod-stop-on-exit", action="store_true")
