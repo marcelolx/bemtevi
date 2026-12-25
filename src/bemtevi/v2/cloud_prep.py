@@ -318,7 +318,8 @@ class DualTeacherScorer:
             order = sorted(range(n), key=lambda i: len(wavs_16k[i]))
             sorted_wavs = [wavs_16k[i] for i in order]
             sorted_raws: list[str] = []
-            with torch.inference_mode():
+            use_bf16 = (self.device == "cuda" and torch.cuda.is_available() and torch.cuda.is_bf16_supported())
+            with torch.inference_mode(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
                 for off in range(0, n, self.batch_size):
                     chunk = sorted_wavs[off : off + self.batch_size]
                     try:
@@ -547,80 +548,91 @@ def iter_hf_parquet_batches(
     text_candidates = spec.get("text_cols", ("text", "transcription", "sentence", "transcript"))
     id_candidates = spec.get("id_cols", ("utt_id", "audio_filename", "filepath", "id", "path"))
 
-    for shard_i, rel_path in enumerate(all_files):
-        shard_key = f"{source_name}:{rel_path}"
-        if done_shards is not None and shard_key in done_shards:
-            continue
-        local_p: Path | None = None
+    todo = [
+        (shard_i, rel_path, f"{source_name}:{rel_path}")
+        for shard_i, rel_path in enumerate(all_files)
+        if not (done_shards is not None and f"{source_name}:{rel_path}" in done_shards)
+    ]
+
+    def _download_shard(rel_path: str, shard_key: str) -> Path | None:
         for attempt in range(3):
             try:
-                local_p = Path(
+                return Path(
                     hf_hub_download(repo_id=repo_id, filename=rel_path, repo_type="dataset", local_dir=str(work_dir))
                 )
-                break
             except Exception as e:
                 if attempt == 2:
                     print(f"[prep] WARN skipping {shard_key} after 3 download errors: {e}", flush=True)
                 else:
                     time.sleep(5 * (attempt + 1))
-        if local_p is None or not local_p.exists():
-            continue
+        return None
 
-        finished_full_shard = True
-        pf = None
-        try:
-            schema_names = set(pq.read_schema(str(local_p)).names)
-            txt_col = next((c for c in text_candidates if c in schema_names), None)
-            id_col = next((c for c in id_candidates if c in schema_names), None)
-            if "audio" not in schema_names or txt_col is None:
+    with ThreadPoolExecutor(max_workers=1) as dl_pool:
+        next_fut = dl_pool.submit(_download_shard, todo[0][1], todo[0][2]) if todo else None
+        for pos, (shard_i, rel_path, shard_key) in enumerate(todo):
+            local_p = next_fut.result() if next_fut is not None else None
+            if pos + 1 < len(todo):
+                next_fut = dl_pool.submit(_download_shard, todo[pos + 1][1], todo[pos + 1][2])
+            else:
+                next_fut = None
+            if local_p is None or not local_p.exists():
                 continue
-            read_cols = ["audio", txt_col] + ([id_col] if id_col else [])
-            pf = pq.ParquetFile(str(local_p))
-            buf: list[tuple[str, str, np.ndarray, int, str]] = []
-            row_base = 0
-            for rg_idx in range(pf.num_row_groups):
-                tbl = pf.read_row_group(rg_idx, columns=read_cols)
-                aud_list = tbl["audio"].to_pylist()
-                txt_list = tbl[txt_col].to_pylist()
-                id_list = tbl[id_col].to_pylist() if id_col else None
-                for i in range(len(aud_list)):
-                    aud = aud_list[i]
-                    if not aud or not aud.get("bytes"):
-                        continue
-                    raw_id = str(id_list[i]) if id_list is not None else f"s{shard_i:04d}_{row_base + i:06d}"
-                    safe_id = "".join(c if c.isalnum() or c in "_-" else "_" for c in raw_id)[-64:]
-                    text = str(txt_list[i] or "")
-                    try:
-                        wav, sr = sf.read(io.BytesIO(aud["bytes"]), dtype="float32", always_2d=False)
-                    except Exception:
-                        continue
-                    buf.append((shard_key, f"{source_name}_{safe_id}", wav, int(sr), text))
-                    yielded += 1
-                    if len(buf) >= batch_size:
-                        yield buf
-                        buf = []
-                    if max_clips > 0 and yielded >= max_clips:
-                        if buf:
+
+            finished_full_shard = True
+            pf = None
+            try:
+                schema_names = set(pq.read_schema(str(local_p)).names)
+                txt_col = next((c for c in text_candidates if c in schema_names), None)
+                id_col = next((c for c in id_candidates if c in schema_names), None)
+                if "audio" not in schema_names or txt_col is None:
+                    continue
+                read_cols = ["audio", txt_col] + ([id_col] if id_col else [])
+                pf = pq.ParquetFile(str(local_p))
+                buf: list[tuple[str, str, np.ndarray, int, str]] = []
+                row_base = 0
+                for rg_idx in range(pf.num_row_groups):
+                    tbl = pf.read_row_group(rg_idx, columns=read_cols)
+                    aud_list = tbl["audio"].to_pylist()
+                    txt_list = tbl[txt_col].to_pylist()
+                    id_list = tbl[id_col].to_pylist() if id_col else None
+                    for i in range(len(aud_list)):
+                        aud = aud_list[i]
+                        if not aud or not aud.get("bytes"):
+                            continue
+                        raw_id = str(id_list[i]) if id_list is not None else f"s{shard_i:04d}_{row_base + i:06d}"
+                        safe_id = "".join(c if c.isalnum() or c in "_-" else "_" for c in raw_id)[-64:]
+                        text = str(txt_list[i] or "")
+                        try:
+                            wav, sr = sf.read(io.BytesIO(aud["bytes"]), dtype="float32", always_2d=False)
+                        except Exception:
+                            continue
+                        buf.append((shard_key, f"{source_name}_{safe_id}", wav, int(sr), text))
+                        yielded += 1
+                        if len(buf) >= batch_size:
                             yield buf
                             buf = []
-                        finished_full_shard = False
-                        return
-                row_base += len(aud_list)
-            if buf:
-                yield buf
-        finally:
-            if pf is not None:
+                        if max_clips > 0 and yielded >= max_clips:
+                            if buf:
+                                yield buf
+                                buf = []
+                            finished_full_shard = False
+                            return
+                    row_base += len(aud_list)
+                if buf:
+                    yield buf
+            finally:
+                if pf is not None:
+                    try:
+                        pf.close()
+                    except Exception:
+                        pass
+                    del pf
                 try:
-                    pf.close()
-                except Exception:
+                    local_p.unlink(missing_ok=True)
+                except OSError:
                     pass
-                del pf
-            try:
-                local_p.unlink(missing_ok=True)
-            except OSError:
-                pass
-            if finished_full_shard and on_shard_done is not None:
-                on_shard_done(shard_key)
+                if finished_full_shard and on_shard_done is not None:
+                    on_shard_done(shard_key)
 
 
 def _runpod_shutdown(terminate: bool = True) -> None:
