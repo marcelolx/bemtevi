@@ -1,0 +1,30 @@
+{
+  "ckpt": "phase4\\runs\\gate41a\\41a_g6_s42\\final_ema.pt",
+  "saved_rl_ckpt": null,
+  "steps": 50,
+  "group_size": 4,
+  "elapsed_sec": 105.1,
+  "peak_vram_reserved_mib": 794.0,
+  "all_losses_finite": true,
+  "all_grads_finite": true,
+  "loss_first": 0.0445,
+  "loss_last": 0.1224,
+  "mean_grad_norm": 0.7746,
+  "mean_reward": 0.1741,
+  "mean_mapo_weight": 0.8795,
+  "nonzero_advantage_utterances": 91,
+  "isomuon_max_spectrum_drift": 9.396e-09,
+  "isomuon_drift_lt_1e4": true,
+  "pre_val_clean": {
+    "norm_wer_pct": 65.45,
+    "tc_wer_pct": 66.95,
+    "punct_f1_pct": 18.56,
+    "case_acc_pct": 97.48
+  },
+  "post_val_clean": {
+    "norm_wer_pct": 65.37,
+    "tc_wer_pct": 66.85,
+    "punct_f1_pct": 18.12,
+    "case_acc_pct": 97.42
+  }
+}

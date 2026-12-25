@@ -1,0 +1,34 @@
+{
+  "sources": [
+    "yodas_granary",
+    "ytc_granary"
+  ],
+  "teacher2": "none",
+  "heldout_exact_texts_loaded": 793,
+  "seen": 74,
+  "kept": 50,
+  "kept_sec": 69.16,
+  "drop_reasons": {
+    "duration_out_of_range": 24
+  },
+  "ytc_granary_manifest_check": {
+    "source": "nvidia/Granary:pt/ytc/pt_asr.jsonl",
+    "checked": 250,
+    "clean": 250,
+    "leaked_dropped": 0,
+    "empty": 0,
+    "status": "verified_live"
+  },
+  "elapsed_sec": 20.93,
+  "kept_hours": 0.0192,
+  "shards": [
+    {
+      "shard": "ptbr_v2_00000.tar",
+      "path": "phase4\\scratch\\dryrun_shards\\ptbr_v2_00000.tar",
+      "n_clips": 50,
+      "hours": 0.0192,
+      "size_mib": 0.371,
+      "uploaded_hf": false
+    }
+  ]
+}

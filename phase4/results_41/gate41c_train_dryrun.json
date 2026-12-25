@@ -1,0 +1,20 @@
+{
+  "run_name": "dryrun_all_stages",
+  "stage": "1",
+  "stages": {
+    "stage1": {
+      "stage": "stage1",
+      "amp": "fp32",
+      "global_step": 10,
+      "all_losses_finite": true,
+      "loss_first": 19.3728,
+      "loss_last": 10.5192,
+      "tokens_seen": 140,
+      "audio_hours_seen": 0.0073,
+      "elapsed_sec": 2.51,
+      "val_summary": null
+    }
+  },
+  "final_ckpt": "C:\\Users\\marce\\projects\\bemtevi\\phase4\\scratch\\cloud_dryrun_v2\\dryrun_all_stages\\stage1_ema.pt",
+  "peak_vram_reserved_mib": 366.0
+}

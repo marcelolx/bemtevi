@@ -167,14 +167,16 @@ def compute_encoder_fisher_sensitivity(
         ctc_loss = F.ctc_loss(ctc_lp, ctc_tgt_d, enc_lens, tgt_lens_i32.long(), blank=0, reduction="sum", zero_infinity=True)
 
         sos = torch.zeros((wav.size(0), 1), dtype=torch.long, device=device)
-        pred_out, _ = folded.pred_net(torch.cat([sos, rnnt_tgt_d.long()], dim=1))
+        with torch.backends.cudnn.flags(enabled=False):
+            pred_out, _ = folded.pred_net(torch.cat([sos, rnnt_tgt_d.long()], dim=1))
         joint = folded.joint_net(enc, pred_out)
         rnnt_loss = torchaudio.functional.rnnt_loss(joint.float(), rnnt_tgt_d, enc_lens.to(torch.int32), tgt_lens_i32, blank=0, reduction="sum")
 
         tot_tok = max(1, int(tgt_lens_i32.sum().item()))
         loss = (rnnt_loss + ctc_weight * ctc_loss) / float(tot_tok)
         if torch.isfinite(loss):
-            loss.backward()
+            with torch.backends.cudnn.flags(enabled=False):
+                loss.backward()
             for name, m in target_layers.items():
                 if m.weight.grad is not None:
                     fisher[name].add_(m.weight.grad.detach().double().square())
@@ -202,26 +204,40 @@ def solve_exact_dp_mckp(
     layer_losses: dict[str, dict[int, float]],
     budget_bytes: int,
     bit_choices: tuple[int, ...] = ORT_NATIVE_BITS,
-    unit_bytes: int = 1024,
+    unit_bytes: int | None = None,
 ) -> tuple[dict[str, int], dict]:
     """Exact Dynamic Programming solver for Multiple-Choice Knapsack Problem over `bit_choices`.
 
     Minimizes total sensitivity loss sum_i L(i, b_i) subject to sum_i cost(i, b_i) <= budget_bytes,
     with every b_i strictly in `bit_choices` (default `(2, 4, 8)`, zero 3-bit!).
+    Automatically uses exact byte-delta GCD (e.g. 256 B on g_proj layers) when table size allows
+    so every layer size including non-1024-multiples achieves exact global optimality!
     """
     assert tuple(sorted(bit_choices)) == (2, 4, 8), f"bit_choices must be (2, 4, 8), got {bit_choices}"
     names = sorted(layer_costs.keys())
     n = len(names)
     assert n > 0
 
-    # Discretize byte costs upward to unit_bytes so any DP-feasible solution is strictly <= budget_bytes
-    # (and subtract min_cost per layer so DP capacity tracks ONLY the incremental budget above all-2-bit!).
     min_bytes = sum(min(layer_costs[nm][b] for b in bit_choices) for nm in names)
     assert budget_bytes >= min_bytes, f"Budget {budget_bytes} B < minimum all-2-bit size {min_bytes} B!"
 
-    # Choose unit_bytes adaptively so DP table stays fast (< 250k states) while staying tight
     raw_extra_cap = budget_bytes - min_bytes
-    eff_unit = max(unit_bytes, math.ceil(raw_extra_cap / 8192))
+    pos_deltas: list[int] = []
+    for nm in names:
+        base_c = min(layer_costs[nm][b] for b in bit_choices)
+        for b in bit_choices:
+            db = layer_costs[nm][b] - base_c
+            if db > 0:
+                pos_deltas.append(int(db))
+    delta_gcd = math.gcd(*pos_deltas) if pos_deltas else 1
+    if unit_bytes is None:
+        # Use exact GCD whenever DP table stays <= 32,768 states (exact global optimum, < 0.1s!)
+        if raw_extra_cap // max(1, delta_gcd) <= 32768:
+            eff_unit = max(1, delta_gcd)
+        else:
+            eff_unit = max(delta_gcd, math.ceil(raw_extra_cap / 16384))
+    else:
+        eff_unit = max(1, int(unit_bytes))
     cap_units = raw_extra_cap // eff_unit
 
     dp = np.full(cap_units + 1, np.inf, dtype=np.float64)
@@ -444,6 +460,9 @@ def run_gate41b_mckp(
     out_dir: Path,
     budget_ratio: float = 0.75,
     threads: int = 4,
+    calib_loader: torch.utils.data.DataLoader | None = None,
+    val_jsonl: Path | None = None,
+    report_path: Path | None = None,
 ) -> dict:
     """Full end-to-end Gate 4.1B real binary ONNX Uniform W4A8 vs Mixed {2,4,8}-bit MCKP verification."""
     root = repo_root()
@@ -453,25 +472,26 @@ def run_gate41b_mckp(
     ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     cfg = V2Config(**ck["cfg"])
     model = FastConformerV2ASR(cfg).eval()
-    model.load_state_dict(ck["state_dict"], strict=True)
+    model.load_state_dict(ck.get("state_dict") or ck.get("model"), strict=True)
     folded = model.fold_v2_for_export(half_width=31).eval()
 
-    # 1. Calibration Fisher sensitivity on 16 train_16a_40h batches (zero val/test leakage!)
+    # 1. Calibration Fisher sensitivity on training calibration clips (zero val/test leakage!)
     sp = spm.SentencePieceProcessor(model_file=str(tokenizer_path))
-    calib_ds = Gate41ADataset(
-        root / "phase2" / "subsets" / "train_16a_40h.jsonl",
-        sp,
-        data_dir,
-        target_mode="truecase",
-        aug_prob=0.0,
-    )
-    calib_sub = torch.utils.data.Subset(calib_ds, list(range(0, min(128, len(calib_ds)))))
-    calib_loader = torch.utils.data.DataLoader(calib_sub, batch_size=8, shuffle=False, collate_fn=collate_hybrid)
+    if calib_loader is None:
+        calib_ds = Gate41ADataset(
+            root / "phase2" / "subsets" / "train_16a_40h.jsonl",
+            sp,
+            data_dir,
+            target_mode="truecase",
+            aug_prob=0.0,
+        )
+        calib_sub = torch.utils.data.Subset(calib_ds, list(range(0, min(64, len(calib_ds)))))
+        calib_loader = torch.utils.data.DataLoader(calib_sub, batch_size=2, shuffle=False, collate_fn=collate_hybrid)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    if device.type == "cuda":
+    if device.type == "cuda" and torch.cuda.get_device_properties(0).total_memory <= 6 * 1024**3:
         torch.cuda.set_per_process_memory_fraction(0.78, device=0)
 
-    sens = compute_encoder_fisher_sensitivity(folded, calib_loader, device=device, max_batches=16)
+    sens = compute_encoder_fisher_sensitivity(folded, calib_loader, device=device, max_batches=32)
     folded = folded.cpu().eval()
 
     enc_layers: dict[str, QATLinear] = {
@@ -568,12 +588,16 @@ def run_gate41b_mckp(
         print(f"[ORT vs PT PARITY] {label:15s}: max_abs_diff={max_diff:.6f}, mean_abs_diff={mean_diff:.6f}", flush=True)
     folded.set_qat(False)
 
-    # 5. Evaluate BOTH real ORT CPU bundles on full val.jsonl (385 clips) for WER + CPU xRT + disk MiB!
-    val_rows = [json.loads(l) for l in (data_dir / "val.jsonl").open("r", encoding="utf-8") if l.strip()]
-    for r in val_rows:
-        r["wav"] = str(data_dir / r["audio"])
-        r["dur"] = len(read_wav_fast(r["wav"])) / float(SAMPLE_RATE)
-    tot_aud = sum(r["dur"] for r in val_rows)
+    # 5. Evaluate BOTH real ORT CPU bundles on val_jsonl (when available) for WER + CPU xRT + disk MiB!
+    val_p = val_jsonl if val_jsonl is not None else (data_dir / "val.jsonl")
+    val_rows = []
+    tot_aud = 0.0
+    if val_p.exists():
+        val_rows = [json.loads(l) for l in val_p.open("r", encoding="utf-8") if l.strip()]
+        for r in val_rows:
+            r["wav"] = str(data_dir / r["audio"]) if not Path(r["audio"]).is_absolute() else r["audio"]
+            r["dur"] = len(read_wav_fast(r["wav"])) / float(SAMPLE_RATE)
+        tot_aud = sum(r["dur"] for r in val_rows)
 
     fp32_mib = round((enc_fp32.stat().st_size + dec_fp32.stat().st_size + jnt_fp32.stat().st_size) / (1024**2), 2)
     dec_jnt_mib = (dec_w4.stat().st_size + jnt_w4.stat().st_size) / (1024**2)
@@ -582,29 +606,33 @@ def run_gate41b_mckp(
     for label, enc_p in [("uniform_w4a8", enc_w4), ("mixed_mckp248", enc_mckp)]:
         enc_mib = round(enc_p.stat().st_size / (1024**2), 2)
         tot_mib = round(enc_mib + dec_jnt_mib, 2)
-        tr = V2ORTTranscriber(enc_p, dec_w4, jnt_w4, tokenizer_path, pred_dim=cfg.pred_dim, threads=threads)
-        # Warmup
-        tr.transcribe_wav(val_rows[0]["wav"])
-        t0 = time.perf_counter()
-        hyps = [tr.transcribe_wav(r["wav"]) for r in val_rows]
-        wall = time.perf_counter() - t0
-        refs = [r["text"] for r in val_rows]
-        stats, _ = compute_v2_utterance_stats(refs, hyps)
+        if val_rows:
+            tr = V2ORTTranscriber(enc_p, dec_w4, jnt_w4, tokenizer_path, pred_dim=cfg.pred_dim, threads=threads)
+            tr.transcribe_wav(val_rows[0]["wav"])
+            t0 = time.perf_counter()
+            hyps = [tr.transcribe_wav(r["wav"]) for r in val_rows]
+            wall = time.perf_counter() - t0
+            refs = [r["text"] for r in val_rows]
+            stats, _ = compute_v2_utterance_stats(refs, hyps)
+            xrt_cpu = round(tot_aud / max(1e-6, wall), 1)
+        else:
+            stats, wall, xrt_cpu = None, 0.0, 0.0
         bundles[label] = {
             "encoder_mib": enc_mib,
             "bundle_mib": tot_mib,
             "fp32_bundle_mib": fp32_mib,
-            "xrt_cpu": round(tot_aud / max(1e-6, wall), 1),
+            "xrt_cpu": xrt_cpu,
             "wall_sec": round(wall, 2),
             "val_clean": stats,
             "parity_vs_pytorch_fakequant": parity[label],
         }
-        print(
-            f"[ORT VAL EVAL] {label:15s} | enc={enc_mib:5.2f} MiB (bundle={tot_mib:5.2f} MiB) | "
-            f"{bundles[label]['xrt_cpu']:5.1f}x RT | normWER={stats['norm_wer_pct']:.2f}% tcWER={stats['tc_wer_pct']:.2f}% "
-            f"punctF1={stats['punct_f1_pct']:.1f}% caseAcc={stats['case_acc_pct']:.1f}%",
-            flush=True,
-        )
+        if stats:
+            print(
+                f"[ORT VAL EVAL] {label:15s} | enc={enc_mib:5.2f} MiB (bundle={tot_mib:5.2f} MiB) | "
+                f"{xrt_cpu:5.1f}x RT | normWER={stats['norm_wer_pct']:.2f}% tcWER={stats['tc_wer_pct']:.2f}% "
+                f"punctF1={stats['punct_f1_pct']:.1f}% caseAcc={stats['case_acc_pct']:.1f}%",
+                flush=True,
+            )
 
     report = {
         "ckpt": str(ckpt_path),
@@ -615,7 +643,7 @@ def run_gate41b_mckp(
         "layer_bit_allocation": bit_map,
         "bundles": bundles,
     }
-    rep_p = root / "phase4" / "results_41" / "gate41b_mckp_onnx.json"
+    rep_p = report_path if report_path is not None else (root / "phase4" / "results_41" / "gate41b_mckp_onnx.json")
     rep_p.parent.mkdir(parents=True, exist_ok=True)
     rep_p.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Saved Gate 4.1B MCKP ONNX report -> {rep_p}", flush=True)

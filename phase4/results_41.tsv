@@ -1,0 +1,29 @@
+gate	run_id	arch	params_m	size_mib	precision	val_clean_norm_wer	val_clean_tc_wer	val_clean_punct_f1	val_clean_case_acc	val_spk_norm_wer	dev_md_norm_wer	mean_3split_norm_wer	w4a8_gap_pp	notes
+4.1A	41a_v1_norm1024_s42	fastconformer_v2_norm1024	13.50	-	fp32	62.68	69.05	0.00	89.70	68.90	70.58	67.39	-	v1.0 lowercase anchor seed=42 (3448st, 44.9m, 3126MiB, foldDiff=1.9e-6)
+4.1A	41a_v1_norm1024_s42	fastconformer_v2_norm1024	13.50	-	fold_k63_w4a8	65.25	71.24	0.00	89.45	71.15	72.86	69.75	2.36	Zero-shot ORT-matched W4A8 on folded Conv1d(k=63)
+4.1A	41a_v1_norm1024_s43	fastconformer_v2_norm1024	13.50	-	fp32	63.88	70.13	0.00	89.68	69.64	72.67	68.73	-	v1.0 lowercase anchor seed=43 (3451st, 44.9m, 3054MiB, foldDiff=1.9e-6)
+4.1A	41a_v1_norm1024_s43	fastconformer_v2_norm1024	13.50	-	fold_k63_w4a8	66.96	72.44	0.00	89.43	71.70	75.17	71.28	2.55	Zero-shot ORT-matched W4A8 on folded Conv1d(k=63)
+4.1A	41a_truecase1536_s42	fastconformer_v2_tc1536	13.89	-	fp32	69.72	70.84	13.76	97.02	73.35	78.24	73.77	-	True-case 1536 baseline seed=42 (3448st, 3168MiB, foldDiff=1.9e-6)
+4.1A	41a_truecase1536_s42	fastconformer_v2_tc1536	13.89	-	fold_k63_w4a8	72.56	73.28	12.80	97.50	76.91	79.08	76.18	2.41	Zero-shot ORT-matched W4A8 on folded Conv1d(k=63)
+4.1A	41a_truecase1536_s43	fastconformer_v2_tc1536	13.89	-	fp32	81.47	82.32	5.66	96.54	84.22	86.19	83.96	-	True-case 1536 baseline seed=43 (3451st, 3160MiB, foldDiff=2.4e-6)
+4.1A	41a_truecase1536_s43	fastconformer_v2_tc1536	13.89	-	fold_k63_w4a8	81.13	81.90	5.20	97.34	83.93	85.78	83.61	-0.35	Zero-shot ORT-matched W4A8 on folded Conv1d(k=63)
+4.1A	41a_g6_s42	fastconformer_v2_tc1536_g6	13.90	-	fp32	65.45	66.95	18.56	97.48	69.88	72.36	69.23	-	WINNER ARM seed=42: G6 per-head sigmoid attn gate (+8.2k params, 3120MiB, foldDiff=1.9e-6)
+4.1A	41a_g6_s42	fastconformer_v2_tc1536_g6	13.90	-	fold_k63_w4a8	66.18	67.44	16.95	97.35	72.01	75.43	71.21	1.98	Beats truecase1536_s42 by -6.39pp val_clean W4A8 (p<1e-4)
+4.1A	41a_g6_s43	fastconformer_v2_tc1536_g6	13.90	-	fp32	67.82	68.96	15.84	97.08	72.77	74.86	71.82	-	WINNER ARM seed=43: G6 per-head sigmoid attn gate (3104MiB, foldDiff=1.9e-6)
+4.1A	41a_g6_s43	fastconformer_v2_tc1536_g6	13.90	-	fold_k63_w4a8	71.14	72.34	13.63	97.11	75.42	77.07	74.54	2.72	Beats truecase1536_s43 by -10.00pp val_clean W4A8 (p<1e-4)
+4.1A	41a_direct_ag_s42	fastconformer_v2_tc1536_ag	13.92	-	fp32	70.86	72.21	10.35	97.57	75.27	78.46	74.86	-	Foldable R=1 direct_ag seed=42 (0 extra MACs, 3134MiB, foldDiff=1.9e-6)
+4.1A	41a_direct_ag_s42	fastconformer_v2_tc1536_ag	13.92	-	fold_k63_w4a8	72.97	74.08	9.10	96.95	77.62	79.97	76.85	1.99	Zero-shot ORT-matched W4A8 on folded Conv1d(k=63)+AG
+4.1A	41a_direct_ag_s43	fastconformer_v2_tc1536_ag	13.92	-	fp32	74.01	75.10	9.69	97.39	77.79	80.21	77.34	-	Foldable R=1 direct_ag seed=43 (0 extra MACs, 3158MiB, foldDiff=2.1e-6)
+4.1A	41a_direct_ag_s43	fastconformer_v2_tc1536_ag	13.92	-	fold_k63_w4a8	76.16	76.96	8.32	96.79	79.74	82.76	79.55	2.21	Zero-shot ORT-matched W4A8 on folded Conv1d(k=63)+AG
+4.1A	41a_g6_plus_ag_s42	fastconformer_v2_tc1536_g6_ag	13.93	-	fp32	65.48	66.90	16.40	97.66	71.16	73.46	70.03	-	G6 + direct_ag seed=42 (3132MiB, foldDiff=3.8e-6)
+4.1A	41a_g6_plus_ag_s42	fastconformer_v2_tc1536_g6_ag	13.93	-	fold_k63_w4a8	67.13	68.42	16.10	97.10	72.78	75.07	71.66	1.63	Zero-shot ORT-matched W4A8 on folded Conv1d(k=63)+AG
+4.1A	41a_g6_plus_ag_s43	fastconformer_v2_tc1536_g6_ag	13.93	-	fp32	68.67	70.21	14.20	96.90	73.10	74.52	72.10	-	G6 + direct_ag seed=43 (3178MiB, foldDiff=1.9e-6)
+4.1A	41a_g6_plus_ag_s43	fastconformer_v2_tc1536_g6_ag	13.93	-	fold_k63_w4a8	70.77	72.08	14.72	96.90	75.37	77.35	74.50	2.40	Zero-shot ORT-matched W4A8 on folded Conv1d(k=63)+AG
+4.1A_MEAN	41a_v1_norm1024_mean	fastconformer_v2_norm1024	13.50	-	fold_k63_w4a8	66.10	71.84	0.00	89.44	71.43	74.02	70.52	2.46	2-seed mean (FP32 3-split=68.06%, tcWER=74.35%)
+4.1A_MEAN	41a_truecase1536_mean	fastconformer_v2_tc1536	13.89	-	fold_k63_w4a8	76.84	77.59	9.00	97.42	80.42	82.43	79.90	1.04	2-seed mean (FP32 3-split=78.86%, tcWER=80.28%)
+4.1A_MEAN	41a_g6_mean	fastconformer_v2_tc1536_g6	13.90	-	fold_k63_w4a8	68.66	69.89	15.29	97.23	73.72	76.25	72.88	2.36	LOCKED WINNER (FP32 3-split=70.52%, tcWER=72.43%; -8.19/-6.71/-6.18pp W4A8 vs tc1536, all p<1e-4)
+4.1A_MEAN	41a_direct_ag_mean	fastconformer_v2_tc1536_ag	13.92	-	fold_k63_w4a8	74.56	75.52	8.71	96.87	78.68	81.37	78.20	2.10	2-seed mean (FP32 3-split=76.10%, tcWER=77.67%; beats tc1536 p<=0.042, trails g6)
+4.1A_MEAN	41a_g6_plus_ag_mean	fastconformer_v2_tc1536_g6_ag	13.93	-	fold_k63_w4a8	68.95	70.25	15.41	97.00	74.08	76.21	73.08	2.01	2-seed mean (FP32 3-split=71.07%; +0.81pp worse than g6 on val_spk FP32 p=0.0468 -> drop direct_ag)
+4.1B_ONNX	41b_g6_s42_ort_w4a8	fastconformer_v2_tc1536_g6	13.90	9.51	ort_w4a8	66.66	68.02	17.30	97.50	-	-	-	-	Real ORT 1.32.0 CPU binary .onnx (enc=8.23MiB, 106 W4A8 nodes, 107.6x RT, vs FP32 52.36MiB)
+4.1B_ONNX	41b_g6_s42_ort_mckp248	fastconformer_v2_tc1536_g6	13.90	7.99	ort_mckp248	68.83	70.08	14.90	97.60	-	-	-	-	Real ORT 1.32.0 CPU binary .onnx Exact DP MCKP 256B GCD ({2:54,4:45,8:7}, 0 3-bit, enc=6.71MiB, -16% size, 97.7x RT, zero-shot pre-QAT)
+4.1B_RL	41b_g6_s42_wer_rl_50st	fastconformer_v2_tc1536_g6	13.90	-	fp32_isomuon	65.37	66.85	18.12	97.42	-	-	-	-	50-step ISOMuon+MAPO+MaxRL+RNNT-anchor smoke test: max|S-S0|=9.40e-9 (<1e-4), 794MiB VRAM, -0.08pp normWER / -0.10pp tcWER vs pre-RL

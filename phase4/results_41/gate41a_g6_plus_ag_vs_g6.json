@@ -1,0 +1,72 @@
+{
+  "fp32": {
+    "val_clean": {
+      "metric": "wer",
+      "n_clusters": 147,
+      "val_a": 66.634,
+      "val_b": 67.075,
+      "diff_b_minus_a": 0.441,
+      "ci95_lo": -0.45,
+      "ci95_hi": 1.323,
+      "p_value_two_sided": 0.331,
+      "significant_at_0.05": false
+    },
+    "val_spk": {
+      "metric": "wer",
+      "n_clusters": 147,
+      "val_a": 71.324,
+      "val_b": 72.133,
+      "diff_b_minus_a": 0.809,
+      "ci95_lo": 0.017,
+      "ci95_hi": 1.618,
+      "p_value_two_sided": 0.0468,
+      "significant_at_0.05": true
+    },
+    "dev_multidomain": {
+      "metric": "wer",
+      "n_clusters": 300,
+      "val_a": 73.607,
+      "val_b": 73.991,
+      "diff_b_minus_a": 0.384,
+      "ci95_lo": -0.792,
+      "ci95_hi": 1.566,
+      "p_value_two_sided": 0.5338,
+      "significant_at_0.05": false
+    }
+  },
+  "fold_k63_w4a8": {
+    "val_clean": {
+      "metric": "wer",
+      "n_clusters": 147,
+      "val_a": 68.656,
+      "val_b": 68.952,
+      "diff_b_minus_a": 0.296,
+      "ci95_lo": -0.551,
+      "ci95_hi": 1.172,
+      "p_value_two_sided": 0.5038,
+      "significant_at_0.05": false
+    },
+    "val_spk": {
+      "metric": "wer",
+      "n_clusters": 147,
+      "val_a": 73.714,
+      "val_b": 74.077,
+      "diff_b_minus_a": 0.362,
+      "ci95_lo": -0.488,
+      "ci95_hi": 1.237,
+      "p_value_two_sided": 0.3968,
+      "significant_at_0.05": false
+    },
+    "dev_multidomain": {
+      "metric": "wer",
+      "n_clusters": 300,
+      "val_a": 76.249,
+      "val_b": 76.213,
+      "diff_b_minus_a": -0.036,
+      "ci95_lo": -1.17,
+      "ci95_hi": 1.175,
+      "p_value_two_sided": 0.9586,
+      "significant_at_0.05": false
+    }
+  }
+}

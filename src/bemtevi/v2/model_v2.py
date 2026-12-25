@@ -7,7 +7,7 @@ Self-contained (zero external repo imports) modular architecture:
 - Dynamic RoPE (`DynamicRotaryEmbedding`, zero static table duplication, no T<=1024 crash!) + QK-Norm MHSA
 - SwiGLU Macaron FFNs + Hybrid RNN-T + auxiliary CTC (0.3)
 - Exact ORT 1.32.0-matched `QATLinear` supporting `bits in {2, 4, 8}` (block_size=128, symmetric, accuracy_level=4)
-  verified bit-exact (`0.00000` max_abs_diff) against CPU ORT `MatMulNBits`!
+  verified `< 4e-6` single-layer `max_abs_diff` against CPU ORT `MatMulNBits`!
 - Toggleable Phase 3 upgrades:
   1. `use_g6_attn_gate`: Per-head sigmoid output gate on every encoder attention layer
      (`g_proj = QATLinear(dim, n_heads, bias=True)`, zero-init weight, bias=+2.0 -> sigmoid(2.0)=0.881).
