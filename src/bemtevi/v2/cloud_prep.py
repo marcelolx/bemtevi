@@ -25,13 +25,16 @@ import io
 import json
 import math
 import os
+import queue
 import shutil
 import subprocess
 import tarfile
 import tempfile
+import threading
 import time
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from collections import deque
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 from typing import Callable, Iterator
@@ -326,7 +329,7 @@ class DualTeacherScorer:
             for pos, orig_i in enumerate(order):
                 t2_raws[orig_i] = sorted_raws[pos]
             self._calls += 1
-            if self._calls % 40 == 0 and torch.cuda.is_available():
+            if self._calls % 400 == 0 and torch.cuda.is_available():
                 torch.cuda.empty_cache()
         else:
             for w in wavs_16k:
@@ -393,6 +396,13 @@ class WebDatasetShardWriter:
         self._cur_sec = 0.0
         self.completed_shards: list[dict] = list(self.state.get("completed_shards", []))
         self._shards_since_state_push = 0
+        self._state_lock = threading.Lock()
+        self._pending_upstream_shards: list[str] = []
+        self._upload_sem = threading.Semaphore(2)
+        self._upload_pool = ThreadPoolExecutor(max_workers=1) if (self.api is not None and self.hf_repo) else None
+        self._upload_futs: list[Future] = []
+        self._start_t = time.perf_counter()
+        self._start_hours = sum(float(s.get("hours", 0.0)) for s in self.completed_shards)
 
     def _load_state(self) -> dict:
         if self.state_path.exists():
@@ -400,24 +410,67 @@ class WebDatasetShardWriter:
         return {"next_shard_idx": 0, "done_upstream_shards": [], "completed_shards": []}
 
     def mark_upstream_shard_done(self, shard_key: str) -> None:
-        done_list = self.state.setdefault("done_upstream_shards", [])
-        if shard_key not in done_list:
-            done_list.append(shard_key)
-            self.save_state()
+        with self._state_lock:
+            if self._upload_pool is not None:
+                if shard_key not in self._pending_upstream_shards:
+                    self._pending_upstream_shards.append(shard_key)
+                return
+            done_list = self.state.setdefault("done_upstream_shards", [])
+            if shard_key not in done_list:
+                done_list.append(shard_key)
+                self._save_state_locked(push_hf=False)
 
-    def save_state(self, push_hf: bool = False) -> None:
-        self.state["next_shard_idx"] = self.shard_idx
+    def _save_state_locked(self, push_hf: bool = False, next_idx: int | None = None) -> None:
+        self.state["next_shard_idx"] = int(self.shard_idx if next_idx is None else next_idx)
         self.state["completed_shards"] = self.completed_shards
         tmp = self.state_path.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(self.state, indent=2, ensure_ascii=False), encoding="utf-8")
         tmp.replace(self.state_path)
         if push_hf and self.api is not None and self.hf_repo:
-            self.api.upload_file(
-                path_or_fileobj=str(self.state_path),
-                path_in_repo="prep_state.json",
-                repo_id=self.hf_repo,
-                repo_type="dataset",
-            )
+            for attempt in range(3):
+                try:
+                    self.api.upload_file(
+                        path_or_fileobj=str(self.state_path),
+                        path_in_repo="prep_state.json",
+                        repo_id=self.hf_repo,
+                        repo_type="dataset",
+                    )
+                    break
+                except Exception as e:
+                    if attempt == 2:
+                        raise
+                    print(f"[prep] HF state upload retry {attempt+1}/3: {e}", flush=True)
+                    time.sleep(5 * (attempt + 1))
+
+    def save_state(self, push_hf: bool = False) -> None:
+        with self._state_lock:
+            self._save_state_locked(push_hf=push_hf)
+
+    def _check_upload_errors(self) -> None:
+        still: list[Future] = []
+        for f in self._upload_futs:
+            if f.done():
+                f.result()
+            else:
+                still.append(f)
+        self._upload_futs = still
+
+    def wait_uploads(self) -> None:
+        for f in self._upload_futs:
+            f.result()
+        self._upload_futs.clear()
+        if self._upload_pool is not None:
+            self._upload_pool.shutdown(wait=True)
+            self._upload_pool = None
+        # Flush any trailing upstream shards that completed right at the end
+        with self._state_lock:
+            if self._pending_upstream_shards:
+                done_list = self.state.setdefault("done_upstream_shards", [])
+                for sk in self._pending_upstream_shards:
+                    if sk not in done_list:
+                        done_list.append(sk)
+                self._pending_upstream_shards.clear()
+                self._save_state_locked(push_hf=False)
 
     def _open_new(self) -> None:
         self._cur_path = self.out_dir / f"{self.prefix}_{self.shard_idx:05d}.tar"
@@ -446,54 +499,85 @@ class WebDatasetShardWriter:
         if self._cur_bytes >= self.shard_max_bytes:
             self.flush_shard()
 
+    def _commit_uploaded_shard(self, rec: dict, done_upstream: list[str], next_idx: int) -> None:
+        with self._state_lock:
+            self.completed_shards.append(rec)
+            if done_upstream:
+                done_list = self.state.setdefault("done_upstream_shards", [])
+                for sk in done_upstream:
+                    if sk not in done_list:
+                        done_list.append(sk)
+            self._shards_since_state_push += 1
+            push_now = self._shards_since_state_push >= 5
+            if push_now:
+                self._shards_since_state_push = 0
+            self._save_state_locked(push_hf=push_now, next_idx=next_idx)
+            tot_h = sum(float(s["hours"]) for s in self.completed_shards)
+            wall_hr = max(1e-6, (time.perf_counter() - self._start_t) / 3600.0)
+            rate_h = (tot_h - self._start_hours) / wall_hr
+            print(
+                f"[prep] Flushed {rec['shard']} ({rec['n_clips']} clips, {rec['hours']:.2f}h, {rec['size_mib']:.1f} MiB, "
+                f"hf={rec['uploaded_hf']}) | cumulative={tot_h:.1f}h across {len(self.completed_shards)} shards "
+                f"| rate={rate_h:.0f} aud_h/hr",
+                flush=True,
+            )
+
     def flush_shard(self) -> dict | None:
         if self._tar is None or self._cur_path is None:
             return None
         self._tar.close()
         self._tar = None
+        cur_path = self._cur_path
+        self._cur_path = None
         if self._cur_clips == 0:
-            self._cur_path.unlink(missing_ok=True)
+            cur_path.unlink(missing_ok=True)
             return None
-        size_mib = round(self._cur_path.stat().st_size / (1024**2), 3)
+        size_mib = round(cur_path.stat().st_size / (1024**2), 3)
         rec = {
-            "shard": self._cur_path.name,
-            "path": str(self._cur_path),
+            "shard": cur_path.name,
+            "path": str(cur_path),
             "n_clips": self._cur_clips,
             "hours": round(self._cur_sec / 3600.0, 4),
             "size_mib": size_mib,
             "uploaded_hf": False,
         }
-        if self.api is not None and self.hf_repo:
-            for attempt in range(3):
+        with self._state_lock:
+            next_idx = self.shard_idx + 1
+            self.shard_idx = next_idx
+            done_upstream = list(self._pending_upstream_shards)
+            self._pending_upstream_shards.clear()
+
+        if self._upload_pool is not None and self.api is not None and self.hf_repo:
+            self._check_upload_errors()
+            self._upload_sem.acquire()
+
+            def _do_upload(p: Path, r: dict, up_keys: list[str], n_idx: int) -> None:
                 try:
-                    self.api.upload_file(
-                        path_or_fileobj=str(self._cur_path),
-                        path_in_repo=f"shards/{self._cur_path.name}",
-                        repo_id=self.hf_repo,
-                        repo_type="dataset",
-                    )
-                    rec["uploaded_hf"] = True
-                    break
-                except Exception as e:
-                    if attempt == 2:
-                        raise
-                    print(f"[prep] HF upload retry {attempt+1}/3 for {self._cur_path.name}: {e}", flush=True)
-                    time.sleep(5 * (attempt + 1))
-            if rec["uploaded_hf"] and self.delete_after_upload:
-                self._cur_path.unlink(missing_ok=True)
-        self.completed_shards.append(rec)
-        self.shard_idx += 1
-        self._shards_since_state_push += 1
-        push_now = self._shards_since_state_push >= 5
-        if push_now:
-            self._shards_since_state_push = 0
-        self.save_state(push_hf=push_now)
-        tot_h = sum(s["hours"] for s in self.completed_shards)
-        print(
-            f"[prep] Flushed {rec['shard']} ({rec['n_clips']} clips, {rec['hours']:.2f}h, {size_mib:.1f} MiB, "
-            f"hf={rec['uploaded_hf']}) | cumulative={tot_h:.1f}h across {len(self.completed_shards)} shards",
-            flush=True,
-        )
+                    for attempt in range(3):
+                        try:
+                            self.api.upload_file(
+                                path_or_fileobj=str(p),
+                                path_in_repo=f"shards/{p.name}",
+                                repo_id=self.hf_repo,
+                                repo_type="dataset",
+                            )
+                            r["uploaded_hf"] = True
+                            break
+                        except Exception as e:
+                            if attempt == 2:
+                                raise
+                            print(f"[prep] HF upload retry {attempt+1}/3 for {p.name}: {e}", flush=True)
+                            time.sleep(5 * (attempt + 1))
+                    if r["uploaded_hf"] and self.delete_after_upload:
+                        p.unlink(missing_ok=True)
+                    self._commit_uploaded_shard(r, up_keys, n_idx)
+                finally:
+                    self._upload_sem.release()
+
+            self._upload_futs.append(self._upload_pool.submit(_do_upload, cur_path, rec, done_upstream, next_idx))
+            return rec
+
+        self._commit_uploaded_shard(rec, done_upstream, next_idx)
         return rec
 
 
@@ -501,17 +585,17 @@ class WebDatasetShardWriter:
 # 5. Streaming Parquet Batch Iterator (1 Upstream Shard at a Time)
 # ---------------------------------------------------------------------------
 
-def iter_hf_parquet_batches(
+def iter_hf_parquet_raw_batches(
     source_name: str,
     spec: dict,
-    batch_size: int = 128,
+    batch_size: int = 256,
     max_clips: int = 0,
     done_shards: set[str] | None = None,
-    on_shard_done: Callable[[str], None] | None = None,
     tmp_dir: Path | None = None,
     max_shards: int = 0,
-) -> Iterator[list[tuple[str, str, np.ndarray, int, str]]]:
-    """Yield batches of decoded clips from 1 upstream HF parquet shard at a time, deleting each raw parquet immediately."""
+    prefetch_shards: int = 2,
+) -> Iterator[tuple[list[tuple[str, str, bytes, str]], str | None]]:
+    """Yield `(raw_batch, completed_shard_key)` streaming 1 upstream parquet at a time with 2-shard prefetch."""
     api = HfApi()
     repo_id = spec["repo_id"]
     inc = tuple(s.lower() for s in spec.get("include_substrings", ()))
@@ -551,14 +635,23 @@ def iter_hf_parquet_batches(
                     time.sleep(5 * (attempt + 1))
         return None
 
-    with ThreadPoolExecutor(max_workers=1) as dl_pool:
-        next_fut = dl_pool.submit(_download_shard, todo[0][1], todo[0][2]) if todo else None
-        for pos, (shard_i, rel_path, shard_key) in enumerate(todo):
-            local_p = next_fut.result() if next_fut is not None else None
-            if pos + 1 < len(todo):
-                next_fut = dl_pool.submit(_download_shard, todo[pos + 1][1], todo[pos + 1][2])
-            else:
-                next_fut = None
+    pf_k = max(1, int(prefetch_shards))
+    with ThreadPoolExecutor(max_workers=pf_k) as dl_pool:
+        q_futs: deque[tuple[int, str, str, Future]] = deque()
+        next_enq = 0
+        while next_enq < min(len(todo), pf_k):
+            si, rp, sk = todo[next_enq]
+            q_futs.append((si, rp, sk, dl_pool.submit(_download_shard, rp, sk)))
+            next_enq += 1
+
+        while q_futs:
+            shard_i, rel_path, shard_key, fut = q_futs.popleft()
+            if next_enq < len(todo):
+                si, rp, sk = todo[next_enq]
+                q_futs.append((si, rp, sk, dl_pool.submit(_download_shard, rp, sk)))
+                next_enq += 1
+
+            local_p = fut.result()
             if local_p is None or not local_p.exists():
                 continue
 
@@ -569,10 +662,11 @@ def iter_hf_parquet_batches(
                 txt_col = next((c for c in text_candidates if c in schema_names), None)
                 id_col = next((c for c in id_candidates if c in schema_names), None)
                 if "audio" not in schema_names or txt_col is None:
+                    yield [], shard_key
                     continue
                 read_cols = ["audio", txt_col] + ([id_col] if id_col else [])
                 pf = pq.ParquetFile(str(local_p))
-                buf: list[tuple[str, str, np.ndarray, int, str]] = []
+                buf: list[tuple[str, str, bytes, str]] = []
                 row_base = 0
                 for rg_idx in range(pf.num_row_groups):
                     tbl = pf.read_row_group(rg_idx, columns=read_cols)
@@ -586,24 +680,19 @@ def iter_hf_parquet_batches(
                         raw_id = str(id_list[i]) if id_list is not None else f"s{shard_i:04d}_{row_base + i:06d}"
                         safe_id = "".join(c if c.isalnum() or c in "_-" else "_" for c in raw_id)[-64:]
                         text = str(txt_list[i] or "")
-                        try:
-                            wav, sr = sf.read(io.BytesIO(aud["bytes"]), dtype="float32", always_2d=False)
-                        except Exception:
-                            continue
-                        buf.append((shard_key, f"{source_name}_{safe_id}", wav, int(sr), text))
+                        buf.append((shard_key, f"{source_name}_{safe_id}", aud["bytes"], text))
                         yielded += 1
                         if len(buf) >= batch_size:
-                            yield buf
+                            yield buf, None
                             buf = []
                         if max_clips > 0 and yielded >= max_clips:
                             if buf:
-                                yield buf
+                                yield buf, None
                                 buf = []
                             finished_full_shard = False
                             return
                     row_base += len(aud_list)
-                if buf:
-                    yield buf
+                yield buf, shard_key
             finally:
                 if pf is not None:
                     try:
@@ -615,8 +704,45 @@ def iter_hf_parquet_batches(
                     local_p.unlink(missing_ok=True)
                 except OSError:
                     pass
-                if finished_full_shard and on_shard_done is not None:
-                    on_shard_done(shard_key)
+                if not finished_full_shard:
+                    break
+
+
+def iter_hf_parquet_batches(
+    source_name: str,
+    spec: dict,
+    batch_size: int = 128,
+    max_clips: int = 0,
+    done_shards: set[str] | None = None,
+    on_shard_done: Callable[[str], None] | None = None,
+    tmp_dir: Path | None = None,
+    max_shards: int = 0,
+) -> Iterator[list[tuple[str, str, np.ndarray, int, str]]]:
+    """Back-compat decoded parquet batch iterator."""
+    gen = iter_hf_parquet_raw_batches(
+        source_name,
+        spec,
+        batch_size=batch_size,
+        max_clips=max_clips,
+        done_shards=done_shards,
+        tmp_dir=tmp_dir,
+        max_shards=max_shards,
+    )
+    try:
+        for raw_batch, done_sk in gen:
+            out: list[tuple[str, str, np.ndarray, int, str]] = []
+            for sk, cid, aud_bytes, txt in raw_batch:
+                try:
+                    wav, sr = sf.read(io.BytesIO(aud_bytes), dtype="float32", always_2d=False)
+                except Exception:
+                    continue
+                out.append((sk, cid, wav, int(sr), txt))
+            if out:
+                yield out
+            if done_sk is not None and on_shard_done is not None:
+                on_shard_done(done_sk)
+    finally:
+        gen.close()
 
 
 def _runpod_shutdown(terminate: bool = True) -> None:
@@ -690,132 +816,220 @@ def run_cloud_prep(
         "drop_reasons": {},
     }
 
-    def _drop(reason: str) -> None:
-        d = stats["drop_reasons"]
-        d[reason] = int(d.get(reason, 0)) + 1
+    stats_lock = threading.Lock()
 
-    with tempfile.TemporaryDirectory(prefix="bemtevi_prep_", ignore_cleanup_errors=True) as tmp_s, ThreadPoolExecutor(max_workers=max(1, num_encode_workers)) as pool:
+    def _drop(reason: str, n: int = 1) -> None:
+        with stats_lock:
+            d = stats["drop_reasons"]
+            d[reason] = int(d.get(reason, 0)) + n
+
+    stop_event = threading.Event()
+    worker_errors: list[BaseException] = []
+    decode_workers = max(2, min(4, num_encode_workers))
+    encode_workers = max(2, min(6, num_encode_workers))
+
+    with (
+        tempfile.TemporaryDirectory(prefix="bemtevi_prep_", ignore_cleanup_errors=True) as tmp_s,
+        ThreadPoolExecutor(max_workers=decode_workers) as decode_pool,
+        ThreadPoolExecutor(max_workers=encode_workers) as encode_pool,
+    ):
         tmp_dir = Path(tmp_s)
         done_set = set(writer.state.get("done_upstream_shards", []))
         target_kept = dry_run_clips if dry_run_clips > 0 else 0
-        on_done = (lambda sk: writer.mark_upstream_shard_done(sk)) if target_kept == 0 else None
+        q_in: queue.Queue = queue.Queue(maxsize=2)
+        q_out: queue.Queue = queue.Queue(maxsize=2)
 
-        for src in sources:
-            sl = src.strip().lower()
-            spec = COMMERCIAL_SAFE_SOURCES[sl]
-            needs_relabel = bool(spec.get("needs_relabel", False))
-            if needs_relabel and teacher2_mode == "none":
-                print(f"[prep] Skipping '{sl}' because needs_relabel=True and teacher2_mode='none'.", flush=True)
-                stats["kept_by_source"][sl] = 0
-                continue
-            if target_kept > 0 and int(stats["kept"]) >= target_kept:
-                break
-            if max_hours > 0 and float(stats["kept_sec"]) / 3600.0 >= max_hours:
-                break
+        def _decode_one(item: tuple[str, str, bytes, str], needs_relabel: bool):
+            _, clip_id, aud_bytes, raw_text = item
+            if not needs_relabel:
+                leak_reason = dedup.check_leakage(raw_text)
+                if leak_reason is not None:
+                    return (False, leak_reason, None)
+            try:
+                wav, sr = sf.read(io.BytesIO(aud_bytes), dtype="float32", always_2d=False)
+            except Exception:
+                return (False, "audio_decode_error", None)
+            wav_16k = resample_to_16k(wav, int(sr))
+            ok, reason, tc_text, qmeta = check_clip_quality(wav_16k, SAMPLE_RATE, raw_text, needs_relabel=needs_relabel)
+            if not ok:
+                return (False, reason, None)
+            return (True, "ok", (clip_id, wav_16k, tc_text, qmeta))
 
-            kept_src = 0
-            batches = iter_hf_parquet_batches(
-                sl,
-                spec,
-                batch_size=max(32, teacher2_batch_size),
-                max_clips=0 if target_kept == 0 else target_kept * 6,
-                done_shards=done_set,
-                on_shard_done=on_done,
-                tmp_dir=tmp_dir,
-                max_shards=max_shards_per_source,
-            )
-
-            for batch in batches:
-                cand_ids: list[str] = []
-                cand_wavs: list[np.ndarray] = []
-                cand_texts: list[str] = []
-                cand_qmetas: list[dict] = []
-
-                for _, clip_id, wav, sr, raw_text in batch:
-                    stats["seen"] = int(stats["seen"]) + 1
-                    if not needs_relabel:
-                        leak_reason = dedup.check_leakage(raw_text)
-                        if leak_reason is not None:
-                            _drop(leak_reason)
-                            continue
-                    wav_16k = resample_to_16k(wav, sr)
-                    ok, reason, tc_text, qmeta = check_clip_quality(wav_16k, SAMPLE_RATE, raw_text, needs_relabel=needs_relabel)
-                    if not ok:
-                        _drop(reason)
+        def _producer() -> None:
+            try:
+                for src in sources:
+                    if stop_event.is_set():
+                        break
+                    sl = src.strip().lower()
+                    spec = COMMERCIAL_SAFE_SOURCES[sl]
+                    needs_relabel = bool(spec.get("needs_relabel", False))
+                    if needs_relabel and teacher2_mode == "none":
+                        print(f"[prep] Skipping '{sl}' because needs_relabel=True and teacher2_mode='none'.", flush=True)
+                        with stats_lock:
+                            stats["kept_by_source"][sl] = 0
                         continue
-                    cand_ids.append(clip_id)
-                    cand_wavs.append(wav_16k)
-                    cand_texts.append(tc_text)
-                    cand_qmetas.append(qmeta)
+                    with stats_lock:
+                        stats["kept_by_source"].setdefault(sl, 0)
+                    gen = iter_hf_parquet_raw_batches(
+                        sl,
+                        spec,
+                        batch_size=max(64, teacher2_batch_size * 2),
+                        max_clips=0 if target_kept == 0 else target_kept * 6,
+                        done_shards=done_set,
+                        tmp_dir=tmp_dir,
+                        max_shards=max_shards_per_source,
+                        prefetch_shards=2,
+                    )
+                    try:
+                        for raw_batch, done_sk in gen:
+                            if stop_event.is_set():
+                                break
+                            cand_ids: list[str] = []
+                            cand_wavs: list[np.ndarray] = []
+                            cand_texts: list[str] = []
+                            cand_qmetas: list[dict] = []
+                            if raw_batch:
+                                with stats_lock:
+                                    stats["seen"] = int(stats["seen"]) + len(raw_batch)
+                                results = list(decode_pool.map(lambda it: _decode_one(it, needs_relabel), raw_batch))
+                                for ok, reason, payload in results:
+                                    if not ok:
+                                        _drop(reason)
+                                    elif payload is not None:
+                                        cid, w16, tct, qm = payload
+                                        cand_ids.append(cid)
+                                        cand_wavs.append(w16)
+                                        cand_texts.append(tct)
+                                        cand_qmetas.append(qm)
+                            if cand_wavs or done_sk is not None:
+                                while not stop_event.is_set():
+                                    try:
+                                        q_in.put((sl, spec["license"], needs_relabel, cand_ids, cand_wavs, cand_texts, cand_qmetas, done_sk), timeout=0.5)
+                                        break
+                                    except queue.Full:
+                                        continue
+                    finally:
+                        gen.close()
+            except BaseException as e:
+                worker_errors.append(e)
+                stop_event.set()
+            finally:
+                q_in.put(None)
 
-                if not cand_wavs:
+        def _consumer() -> None:
+            try:
+                while True:
+                    pkg = q_out.get()
+                    if pkg is None:
+                        break
+                    sl, lic, keep_ids, keep_wavs, keep_texts, keep_cers, keep_qmetas, done_sk = pkg
+                    if keep_wavs and not stop_event.is_set():
+                        encoded = list(encode_pool.map(lambda w: encode_audio_fast(w, codec=codec), keep_wavs))
+                        for k in range(len(keep_wavs)):
+                            audio_bytes, ext = encoded[k]
+                            final_tc = keep_texts[k]
+                            qmeta = keep_qmetas[k]
+                            meta = {
+                                "clip_id": keep_ids[k],
+                                "source": sl,
+                                "license": lic,
+                                "text": final_tc,
+                                "norm_text": normalize_ptbr_eval(final_tc),
+                                "duration": qmeta["dur"],
+                                "sr": SAMPLE_RATE,
+                                "codec": ext,
+                                "cer_t2": keep_cers[k],
+                                "quality": qmeta,
+                            }
+                            writer.add_clip(keep_ids[k], audio_bytes, ext, meta)
+                            with stats_lock:
+                                stats["kept"] = int(stats["kept"]) + 1
+                                stats["kept_by_source"][sl] = int(stats["kept_by_source"].get(sl, 0)) + 1
+                                stats["kept_sec"] = round(float(stats["kept_sec"]) + float(qmeta["dur"]), 3)
+                                cur_kept = int(stats["kept"])
+                                cur_hrs = float(stats["kept_sec"]) / 3600.0
+                            if (target_kept > 0 and cur_kept >= target_kept) or (max_hours > 0 and cur_hrs >= max_hours):
+                                stop_event.set()
+                                break
+                    if done_sk is not None and target_kept == 0 and not stop_event.is_set():
+                        writer.mark_upstream_shard_done(done_sk)
+            except BaseException as e:
+                worker_errors.append(e)
+                stop_event.set()
+
+        t_prod = threading.Thread(target=_producer, name="prep-producer", daemon=True)
+        t_cons = threading.Thread(target=_consumer, name="prep-consumer", daemon=True)
+        t_prod.start()
+        t_cons.start()
+
+        try:
+            while True:
+                item = q_in.get()
+                if item is None:
+                    break
+                if stop_event.is_set():
                     continue
-
-                scored = scorer.score_batch(cand_wavs, cand_texts, needs_relabel=needs_relabel)
-                keep_idx: list[int] = []
-                keep_final_texts: list[str] = []
+                sl, lic, needs_relabel, cand_ids, cand_wavs, cand_texts, cand_qmetas, done_sk = item
+                keep_ids: list[str] = []
+                keep_wavs: list[np.ndarray] = []
+                keep_texts: list[str] = []
                 keep_cers: list[float | None] = []
+                keep_qmetas: list[dict] = []
 
-                for j, (final_tc, cer_t2) in enumerate(scored):
-                    if not final_tc:
-                        _drop("empty_t2_text")
-                        continue
-                    if needs_relabel:
-                        leak_r = dedup.check_leakage(final_tc)
-                        if leak_r is not None:
-                            _drop(leak_r)
+                if cand_wavs:
+                    scored = scorer.score_batch(cand_wavs, cand_texts, needs_relabel=needs_relabel)
+                    for j, (final_tc, cer_t2) in enumerate(scored):
+                        if not final_tc:
+                            _drop("empty_t2_text")
                             continue
-                        dur_j = float(cand_qmetas[j]["dur"])
-                        cps_j = len(final_tc) / max(1e-6, dur_j)
-                        if cps_j < 3.0 or cps_j > 28.0:
-                            _drop("chars_per_sec_out_of_range")
+                        if needs_relabel:
+                            leak_r = dedup.check_leakage(final_tc)
+                            if leak_r is not None:
+                                _drop(leak_r)
+                                continue
+                            dur_j = float(cand_qmetas[j]["dur"])
+                            cps_j = len(final_tc) / max(1e-6, dur_j)
+                            if cps_j < 3.0 or cps_j > 28.0:
+                                _drop("chars_per_sec_out_of_range")
+                                continue
+                            cand_qmetas[j]["cps"] = round(cps_j, 2)
+                        if cer_t2 is not None and cer_t2 > max_cer_t2:
+                            _drop("teacher2_cer_gt_thresh")
                             continue
-                        cand_qmetas[j]["cps"] = round(cps_j, 2)
-                    if cer_t2 is not None and cer_t2 > max_cer_t2:
-                        _drop("teacher2_cer_gt_thresh")
-                        continue
-                    keep_idx.append(j)
-                    keep_final_texts.append(final_tc)
-                    keep_cers.append(cer_t2)
+                        keep_ids.append(cand_ids[j])
+                        keep_wavs.append(cand_wavs[j])
+                        keep_texts.append(final_tc)
+                        keep_cers.append(cer_t2)
+                        keep_qmetas.append(cand_qmetas[j])
 
-                if not keep_idx:
-                    continue
-
-                encoded = list(pool.map(lambda w: encode_audio_fast(w, codec=codec), [cand_wavs[j] for j in keep_idx]))
-                for k, j in enumerate(keep_idx):
-                    audio_bytes, ext = encoded[k]
-                    final_tc = keep_final_texts[k]
-                    cer_t2 = keep_cers[k]
-                    qmeta = cand_qmetas[j]
-                    meta = {
-                        "clip_id": cand_ids[j],
-                        "source": sl,
-                        "license": spec["license"],
-                        "text": final_tc,
-                        "norm_text": normalize_ptbr_eval(final_tc),
-                        "duration": qmeta["dur"],
-                        "sr": SAMPLE_RATE,
-                        "codec": ext,
-                        "cer_t2": cer_t2,
-                        "quality": qmeta,
-                    }
-                    writer.add_clip(cand_ids[j], audio_bytes, ext, meta)
-                    stats["kept"] = int(stats["kept"]) + 1
-                    kept_src += 1
-                    stats["kept_sec"] = round(float(stats["kept_sec"]) + float(qmeta["dur"]), 3)
-                    if target_kept > 0 and int(stats["kept"]) >= target_kept:
-                        break
-                    if max_hours > 0 and float(stats["kept_sec"]) / 3600.0 >= max_hours:
-                        break
-                if target_kept > 0 and int(stats["kept"]) >= target_kept:
+                if keep_wavs or done_sk is not None:
+                    while not stop_event.is_set():
+                        try:
+                            q_out.put((sl, lic, keep_ids, keep_wavs, keep_texts, keep_cers, keep_qmetas, done_sk), timeout=0.5)
+                            break
+                        except queue.Full:
+                            continue
+        except BaseException:
+            stop_event.set()
+            while True:
+                try:
+                    q_in.get_nowait()
+                except queue.Empty:
                     break
-                if max_hours > 0 and float(stats["kept_sec"]) / 3600.0 >= max_hours:
-                    break
-            batches.close()
+            raise
+        finally:
+            try:
+                q_out.put(None, timeout=30.0)
+            except queue.Full:
+                stop_event.set()
+            t_cons.join(timeout=300.0)
+            t_prod.join(timeout=60.0)
 
-            stats["kept_by_source"][sl] = kept_src
+        if worker_errors:
+            raise worker_errors[0]
 
     writer.flush_shard()
+    writer.wait_uploads()
     writer.save_state(push_hf=True)
     stats["elapsed_sec"] = round(time.perf_counter() - t0, 2)
     stats["kept_hours"] = round(float(stats["kept_sec"]) / 3600.0, 4)
