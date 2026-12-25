@@ -281,7 +281,16 @@ class DualTeacherScorer:
         elif mode == "parakeet":
             import torch
             import nemo.collections.asr as nemo_asr
+            from omegaconf import open_dict
             model = nemo_asr.models.ASRModel.from_pretrained("nvidia/parakeet-tdt-0.6b-v3")
+            # Disable CUDA-graph TDT greedy decoder (known illegal memory access on CUDA 12.8+/PyTorch 2.8 w/ variable batch sizes)
+            try:
+                with open_dict(model.cfg.decoding):
+                    if hasattr(model.cfg.decoding, "greedy"):
+                        model.cfg.decoding.greedy.use_cuda_graph_decoder = False
+                model.change_decoding_strategy(model.cfg.decoding)
+            except Exception as e:
+                print(f"[prep] Note: could not disable cuda_graph_decoder: {e}", flush=True)
             if device == "cuda" and torch.cuda.is_available():
                 model = model.to("cuda")
             model.eval()
@@ -310,25 +319,9 @@ class DualTeacherScorer:
             with torch.inference_mode(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
                 for off in range(0, n, self.batch_size):
                     chunk = sorted_wavs[off : off + self.batch_size]
-                    try:
-                        hyps = self._engine.transcribe(chunk, batch_size=len(chunk), verbose=False)
-                        for h in hyps:
-                            sorted_raws.append(h.text if hasattr(h, "text") else str(h))
-                    except Exception:
-                        # Fallback to temp wav batch if NeMo version requires file paths
-                        tmp_paths: list[str] = []
-                        try:
-                            for w in chunk:
-                                tf = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
-                                tf.close()
-                                sf.write(tf.name, w, SAMPLE_RATE, subtype="PCM_16")
-                                tmp_paths.append(tf.name)
-                            hyps = self._engine.transcribe(tmp_paths, batch_size=len(tmp_paths), verbose=False)
-                            for h in hyps:
-                                sorted_raws.append(h.text if hasattr(h, "text") else str(h))
-                        finally:
-                            for tp in tmp_paths:
-                                Path(tp).unlink(missing_ok=True)
+                    hyps = self._engine.transcribe(chunk, batch_size=len(chunk), verbose=False)
+                    for h in hyps:
+                        sorted_raws.append(h.text if hasattr(h, "text") else str(h))
             t2_raws = [""] * n
             for pos, orig_i in enumerate(order):
                 t2_raws[orig_i] = sorted_raws[pos]
