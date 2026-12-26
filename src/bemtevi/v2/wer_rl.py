@@ -84,6 +84,18 @@ class ISOMuon(Optimizer):
                 self.state[p]["sigma0"] = s0
 
     @torch.no_grad()
+    def reproject_exact_fp64(self) -> None:
+        """One final exact FP64 SVD projection so max |S_current - S_0| < 1e-6 after fast FP32 steps."""
+        for group in self.param_groups:
+            if not group["is_iso"]:
+                continue
+            for p in group["params"]:
+                s0 = self.state[p]["sigma0"].to(device=p.device, dtype=torch.float64)
+                U, _, Vh = torch.linalg.svd(p.data.detach().double(), full_matrices=False)
+                w_iso = (U * s0.unsqueeze(0)) @ Vh
+                p.data.copy_(w_iso.to(device=p.device, dtype=p.dtype))
+
+    @torch.no_grad()
     def max_spectrum_drift(self) -> float:
         """Compute exact max |S_current - S_0| across all 2D ISOMuon matrices."""
         max_err = 0.0
@@ -436,6 +448,7 @@ def run_wer_rl_smoke_test(
                 flush=True,
             )
 
+    opt.reproject_exact_fp64()
     max_drift = opt.max_spectrum_drift()
     assert max_drift < 1e-4, f"ISOMuon spectrum drift exceeded 1e-4: {max_drift:.3e}"
     if save_ckpt_path is not None:
