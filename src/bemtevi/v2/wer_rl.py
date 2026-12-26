@@ -329,29 +329,39 @@ def run_wer_rl_smoke_test(
     mean_mapo_w = []
     nonzero_adv_steps = 0
 
+    use_bf16 = (device.type == "cuda" and torch.cuda.is_bf16_supported() and torch.cuda.get_device_properties(0).total_memory > 8 * 1024**3)
     model.train()
     for step_idx, (wav, wav_lens, rnnt_tgt, _, tgt_lens, raw_texts) in enumerate(train_loader):
         if step_idx >= steps:
             break
+        B_rl = min(8, wav.size(0))
+        if B_rl < wav.size(0):
+            wav = wav[:B_rl]
+            wav_lens = wav_lens[:B_rl]
+            rnnt_tgt = rnnt_tgt[:B_rl]
+            tgt_lens = tgt_lens[:B_rl]
+            raw_texts = raw_texts[:B_rl]
         wav = wav.to(device)
         wav_lens_d = wav_lens.to(device)
         rnnt_tgt_d = rnnt_tgt.to(device)
         tgt_lens_i32 = tgt_lens.to(device)
 
         opt.zero_grad(set_to_none=True)
-        enc, enc_lens, valid_mask = model.encode(wav, wav_lens_d, apply_specaug=False)
-        ctc_logits = model.ctc_head(enc)  # (B, T, V)
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+            enc, enc_lens, valid_mask = model.encode(wav, wav_lens_d, apply_specaug=False)
+            ctc_logits = model.ctc_head(enc)  # (B, T, V)
 
         # Compute MAPO Branch 1 differential entropy weights comparing live acoustic+text joint
         # vs frozen audio-zeroed text-only ref prior!
         B = wav.size(0)
         sos = torch.zeros((B, 1), dtype=torch.long, device=device)
         pred_in = torch.cat([sos, rnnt_tgt_d.long()], dim=1)  # (B, U+1)
-        pred_live, _ = model.pred_net(pred_in)
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+            pred_live, _ = model.pred_net(pred_in)
 
         valid_f = valid_mask.unsqueeze(-1).float()
-        enc_mean = (enc * valid_f).sum(dim=1, keepdim=True) / valid_f.sum(dim=1, keepdim=True).clamp_min(1.0)
-        with torch.no_grad():
+        enc_mean = (enc.float() * valid_f).sum(dim=1, keepdim=True) / valid_f.sum(dim=1, keepdim=True).clamp_min(1.0)
+        with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
             pred_ref, _ = ref_model.pred_net(pred_in)
             zero_enc = torch.zeros_like(enc_mean)
             logits_text_ref = ref_model.joint_net(zero_enc, pred_ref)[:, 0, :, :]  # (B, U+1, V)
@@ -362,7 +372,7 @@ def run_wer_rl_smoke_test(
 
         # Sample G=4 candidate sequences from CTC frame log-probs + compute MaxRL WER rewards
         log_probs = F.log_softmax(ctc_logits.float(), dim=-1)  # (B, T, V)
-        with torch.no_grad():
+        with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
             ref_enc, _, _ = ref_model.encode(wav, wav_lens_d, apply_specaug=False)
             ref_lp = F.log_softmax(ref_model.ctc_head(ref_enc).float(), dim=-1)
 
@@ -397,7 +407,8 @@ def run_wer_rl_smoke_test(
             rl_loss = rl_loss + kl_beta * kl_b / float(B)
 
         # True full-alignment RNN-T stability anchor (preserves blank calibration cleanly — fixes H4!)
-        joint_full = model.joint_net(enc, pred_live)
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+            joint_full = model.joint_net(enc, pred_live)
         rnnt_anchor = torchaudio.functional.rnnt_loss(
             joint_full.float(),
             rnnt_tgt_d.to(torch.int32),

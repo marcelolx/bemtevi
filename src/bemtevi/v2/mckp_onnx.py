@@ -151,9 +151,17 @@ def compute_encoder_fisher_sensitivity(
     }
     n_seen = 0
 
+    use_bf16 = (device.type == "cuda" and torch.cuda.is_bf16_supported() and torch.cuda.get_device_properties(0).total_memory > 8 * 1024**3)
     for b_idx, (wav, wav_lens, rnnt_tgt, ctc_tgt, tgt_lens, _) in enumerate(calib_loader):
         if b_idx >= max_batches:
             break
+        B_cal = min(8, wav.size(0))
+        if B_cal < wav.size(0):
+            wav = wav[:B_cal]
+            wav_lens = wav_lens[:B_cal]
+            rnnt_tgt = rnnt_tgt[:B_cal]
+            tgt_lens = tgt_lens[:B_cal]
+            ctc_tgt = ctc_tgt[: int(tgt_lens.sum().item())]
         folded.zero_grad(set_to_none=True)
         wav = wav.to(device)
         wav_lens_d = wav_lens.to(device)
@@ -161,15 +169,17 @@ def compute_encoder_fisher_sensitivity(
         ctc_tgt_d = ctc_tgt.to(device)
         tgt_lens_i32 = tgt_lens.to(device)
 
-        enc, enc_lens, _ = folded.encode(wav, wav_lens_d, apply_specaug=False)
-        ctc_logits = folded.ctc_head(enc)
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+            enc, enc_lens, _ = folded.encode(wav, wav_lens_d, apply_specaug=False)
+            ctc_logits = folded.ctc_head(enc)
         ctc_lp = F.log_softmax(ctc_logits.float(), dim=-1).transpose(0, 1)
         ctc_loss = F.ctc_loss(ctc_lp, ctc_tgt_d, enc_lens, tgt_lens_i32.long(), blank=0, reduction="sum", zero_infinity=True)
 
         sos = torch.zeros((wav.size(0), 1), dtype=torch.long, device=device)
-        with torch.backends.cudnn.flags(enabled=False):
-            pred_out, _ = folded.pred_net(torch.cat([sos, rnnt_tgt_d.long()], dim=1))
-        joint = folded.joint_net(enc, pred_out)
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+            with torch.backends.cudnn.flags(enabled=False):
+                pred_out, _ = folded.pred_net(torch.cat([sos, rnnt_tgt_d.long()], dim=1))
+            joint = folded.joint_net(enc, pred_out)
         rnnt_loss = torchaudio.functional.rnnt_loss(joint.float(), rnnt_tgt_d, enc_lens.to(torch.int32), tgt_lens_i32, blank=0, reduction="sum")
 
         tot_tok = max(1, int(tgt_lens_i32.sum().item()))
@@ -463,6 +473,7 @@ def run_gate41b_mckp(
     calib_loader: torch.utils.data.DataLoader | None = None,
     val_jsonl: Path | None = None,
     report_path: Path | None = None,
+    bit_map_override: dict[str, int] | None = None,
 ) -> dict:
     """Full end-to-end Gate 4.1B real binary ONNX Uniform W4A8 vs Mixed {2,4,8}-bit MCKP verification."""
     root = repo_root()
@@ -477,35 +488,58 @@ def run_gate41b_mckp(
 
     # 1. Calibration Fisher sensitivity on training calibration clips (zero val/test leakage!)
     sp = spm.SentencePieceProcessor(model_file=str(tokenizer_path))
-    if calib_loader is None:
-        calib_ds = Gate41ADataset(
-            root / "phase2" / "subsets" / "train_16a_40h.jsonl",
-            sp,
-            data_dir,
-            target_mode="truecase",
-            aug_prob=0.0,
-        )
-        calib_sub = torch.utils.data.Subset(calib_ds, list(range(0, min(64, len(calib_ds)))))
-        calib_loader = torch.utils.data.DataLoader(calib_sub, batch_size=2, shuffle=False, collate_fn=collate_hybrid)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    if device.type == "cuda" and torch.cuda.get_device_properties(0).total_memory <= 6 * 1024**3:
-        torch.cuda.set_per_process_memory_fraction(0.78, device=0)
+    if bit_map_override is not None:
+        enc_layers = {
+            nm: m for nm, m in folded.named_modules()
+            if isinstance(m, QATLinear) and nm in bit_map_override
+        }
+        bit_map = {nm: int(bit_map_override[nm]) for nm in enc_layers}
+        layer_costs = {
+            nm: {b: ort_matmul_nbits_bytes(m.out_features, m.in_features, b, block_size=128) for b in ORT_NATIVE_BITS}
+            for nm, m in enc_layers.items()
+        }
+        w4_b = sum(layer_costs[nm][4] for nm in enc_layers)
+        act_b = sum(layer_costs[nm][bit_map[nm]] for nm in enc_layers)
+        dp_meta = {
+            "n_layers": len(enc_layers),
+            "bit_choices": list(ORT_NATIVE_BITS),
+            "actual_bytes": int(act_b),
+            "uniform_w4_bytes": int(w4_b),
+            "byte_ratio_vs_w4": round(act_b / max(1, w4_b), 4),
+            "bit_histogram": {b: sum(1 for v in bit_map.values() if v == b) for b in ORT_NATIVE_BITS},
+            "source": "bit_map_override",
+        }
+        print(f"[MCKP OVERRIDE] {json.dumps(dp_meta, indent=2)}", flush=True)
+    else:
+        if calib_loader is None:
+            calib_ds = Gate41ADataset(
+                root / "phase2" / "subsets" / "train_16a_40h.jsonl",
+                sp,
+                data_dir,
+                target_mode="truecase",
+                aug_prob=0.0,
+            )
+            calib_sub = torch.utils.data.Subset(calib_ds, list(range(0, min(64, len(calib_ds)))))
+            calib_loader = torch.utils.data.DataLoader(calib_sub, batch_size=2, shuffle=False, collate_fn=collate_hybrid)
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        if device.type == "cuda" and torch.cuda.get_device_properties(0).total_memory <= 6 * 1024**3:
+            torch.cuda.set_per_process_memory_fraction(0.78, device=0)
 
-    sens = compute_encoder_fisher_sensitivity(folded, calib_loader, device=device, max_batches=32)
-    folded = folded.cpu().eval()
+        sens = compute_encoder_fisher_sensitivity(folded, calib_loader, device=device, max_batches=32)
+        folded = folded.cpu().eval()
 
-    enc_layers: dict[str, QATLinear] = {
-        nm: m for nm, m in folded.named_modules() if nm in sens and isinstance(m, QATLinear)
-    }
-    layer_costs = {
-        nm: {b: ort_matmul_nbits_bytes(m.out_features, m.in_features, b, block_size=128) for b in ORT_NATIVE_BITS}
-        for nm, m in enc_layers.items()
-    }
-    uniform_w4_bytes = sum(layer_costs[nm][4] for nm in enc_layers)
-    budget_bytes = int(round(uniform_w4_bytes * budget_ratio))
+        enc_layers = {
+            nm: m for nm, m in folded.named_modules() if nm in sens and isinstance(m, QATLinear)
+        }
+        layer_costs = {
+            nm: {b: ort_matmul_nbits_bytes(m.out_features, m.in_features, b, block_size=128) for b in ORT_NATIVE_BITS}
+            for nm, m in enc_layers.items()
+        }
+        uniform_w4_bytes = sum(layer_costs[nm][4] for nm in enc_layers)
+        budget_bytes = int(round(uniform_w4_bytes * budget_ratio))
 
-    bit_map, dp_meta = solve_exact_dp_mckp(layer_costs, sens, budget_bytes=budget_bytes)
-    print(f"[MCKP DP] {json.dumps(dp_meta, indent=2)}", flush=True)
+        bit_map, dp_meta = solve_exact_dp_mckp(layer_costs, sens, budget_bytes=budget_bytes)
+        print(f"[MCKP DP] {json.dumps(dp_meta, indent=2)}", flush=True)
 
     # 2. Export FP32 ONNX graphs
     enc_mod = V2EncoderONNX(folded).eval()
@@ -594,8 +628,9 @@ def run_gate41b_mckp(
     tot_aud = 0.0
     if val_p.exists():
         val_rows = [json.loads(l) for l in val_p.open("r", encoding="utf-8") if l.strip()]
+        val_root = val_p.parent if val_rows and (val_p.parent / val_rows[0]["audio"]).exists() else data_dir
         for r in val_rows:
-            r["wav"] = str(data_dir / r["audio"]) if not Path(r["audio"]).is_absolute() else r["audio"]
+            r["wav"] = str(val_root / r["audio"]) if not Path(r["audio"]).is_absolute() else r["audio"]
             r["dur"] = len(read_wav_fast(r["wav"])) / float(SAMPLE_RATE)
         tot_aud = sum(r["dur"] for r in val_rows)
 
