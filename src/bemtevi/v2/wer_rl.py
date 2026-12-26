@@ -80,7 +80,7 @@ class ISOMuon(Optimizer):
             if not group["is_iso"]:
                 continue
             for p in group["params"]:
-                s0 = torch.linalg.svdvals(p.data.detach().cpu().double()).clone()
+                s0 = torch.linalg.svdvals(p.data.detach().double()).clone()
                 self.state[p]["sigma0"] = s0
 
     @torch.no_grad()
@@ -92,7 +92,7 @@ class ISOMuon(Optimizer):
                 continue
             for p in group["params"]:
                 s0 = self.state[p]["sigma0"]
-                s_cur = torch.linalg.svdvals(p.data.detach().cpu().double())
+                s_cur = torch.linalg.svdvals(p.data.detach().double())
                 err = float((s_cur - s0).abs().max().item())
                 if err > max_err:
                     max_err = err
@@ -123,7 +123,7 @@ class ISOMuon(Optimizer):
                         continue
                     orth = zeropower_via_newtonschulz5(u)
                     rms_scale = max(1.0, u.shape[-2] / u.shape[-1]) ** 0.5
-                    w_cand = p.data.detach().cpu().double().add(orth.detach().cpu().double(), alpha=-lr * rms_scale)
+                    w_cand = p.data.detach().double().add(orth.detach().double(), alpha=-lr * rms_scale)
                     U, _, Vh = torch.linalg.svd(w_cand, full_matrices=False)
                     s0 = st["sigma0"]
                     w_iso = (U * s0.unsqueeze(0)) @ Vh
@@ -429,6 +429,12 @@ def run_wer_rl_smoke_test(
         grad_norms.append(gn)
         mean_rewards.append(sum(step_r_list) / max(1, len(step_r_list)))
         mean_mapo_w.append(float(mapo_w[u_mask].mean().item()))
+        if (step_idx + 1) % 20 == 0 or step_idx == 0:
+            print(
+                f"  [WER-RL st {step_idx+1}/{steps}] loss={losses[-1]:.4f} | r={mean_rewards[-1]:.4f} | "
+                f"mapo_w={mean_mapo_w[-1]:.3f} | gn={gn:.3f} | elapsed={time.perf_counter()-t0:.1f}s",
+                flush=True,
+            )
 
     max_drift = opt.max_spectrum_drift()
     assert max_drift < 1e-4, f"ISOMuon spectrum drift exceeded 1e-4: {max_drift:.3e}"

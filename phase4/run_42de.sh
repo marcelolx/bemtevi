@@ -5,6 +5,7 @@ export PYTHONPATH=/workspace/bemtevi/src
 cd /workspace/bemtevi
 
 echo "=== [1/5] FOLD STU->k63 + ZERO-SHOT ORT EXPORT BASELINE ==="
+if [ ! -f /workspace/runs/bemtevi_v2_98m_prod/onnx_zeroshot_report.json ]; then
 python3 - << 'PYEOF'
 import json
 from dataclasses import asdict
@@ -44,6 +45,9 @@ run_gate41b_mckp(
     report_path=Path("/workspace/runs/bemtevi_v2_98m_prod/onnx_zeroshot_report.json"),
 )
 PYEOF
+else
+  echo "Skipping [1/5] (already complete)"
+fi
 
 echo "=== [2/5] STAGE 3 WER-RL (ISOMuon + MAPO Branch 1 + MaxRL, 100 steps) ==="
 python3 -u -m bemtevi.v2.train_cloud \
