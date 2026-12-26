@@ -50,6 +50,7 @@ else
 fi
 
 echo "=== [2/5] STAGE 3 WER-RL (ISOMuon + MAPO Branch 1 + MaxRL, 100 steps) ==="
+if [ ! -f /workspace/runs/bemtevi_v2_98m_stage3_rl/stage3_rl_report.json ]; then
 python3 -u -m bemtevi.v2.train_cloud \
   --run-name bemtevi_v2_98m_stage3_rl \
   --stage 3 \
@@ -61,6 +62,9 @@ python3 -u -m bemtevi.v2.train_cloud \
   --rl-steps 100 \
   --lr-muon 5.0e-5 --lr-adamw 1.0e-5 \
   --batch-size 8 --max-batch-sec 64 --bucket-buffer 64 --num-workers 2
+else
+  echo "Skipping [2/5] (already complete)"
+fi
 
 BASE_FOR_QAT=$(python3 - << 'PYEOF'
 import json
@@ -78,6 +82,7 @@ PYEOF
 echo "=== SELECTED BASE FOR STAGE 2 QAT: $BASE_FOR_QAT ==="
 
 echo "=== [3/5] STAGE 2A: UNIFORM W4A8 QAT (10,000 steps = ~1,630h) ==="
+if [ ! -f /workspace/runs/bemtevi_v2_98m_qat_w4a8/RUN_COMPLETE.json ]; then
 python3 -u -m bemtevi.v2.train_cloud \
   --run-name bemtevi_v2_98m_qat_w4a8 \
   --stage 2 --uniform-w4-qat \
@@ -91,6 +96,9 @@ python3 -u -m bemtevi.v2.train_cloud \
   --batch-size 72 --max-batch-sec 384 --max-joint-elems 500000 --grad-accum 2 --bucket-buffer 1024 --num-workers 8 \
   --lr-muon 3.0e-4 --lr-adamw 6.0e-5 --wd 0.005 --warmup-frac 0.05 --dropout 0.03 --ctc-weight 0.3 --aug-prob 0.35 --ema-decay 0.998 \
   --log-every 250 --val-every 2500 --save-every 5000
+else
+  echo "Skipping [3/5] (already complete)"
+fi
 
 echo "=== [4/5] STAGE 2B: {2,4,8}-BIT EXACT DP MCKP QAT (75% budget, 10,000 steps = ~1,630h) ==="
 python3 -u -m bemtevi.v2.train_cloud \

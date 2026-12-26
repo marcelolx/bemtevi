@@ -157,11 +157,11 @@ def compute_encoder_fisher_sensitivity(
             break
         B_cal = min(8, wav.size(0))
         if B_cal < wav.size(0):
-            wav = wav[:B_cal]
             wav_lens = wav_lens[:B_cal]
-            rnnt_tgt = rnnt_tgt[:B_cal]
+            wav = wav[:B_cal, : int(wav_lens.max().item())].contiguous()
             tgt_lens = tgt_lens[:B_cal]
-            ctc_tgt = ctc_tgt[: int(tgt_lens.sum().item())]
+            rnnt_tgt = rnnt_tgt[:B_cal, : int(tgt_lens.max().item())].contiguous()
+            ctc_tgt = ctc_tgt[: int(tgt_lens.sum().item())].contiguous()
         folded.zero_grad(set_to_none=True)
         wav = wav.to(device)
         wav_lens_d = wav_lens.to(device)
