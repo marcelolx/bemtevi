@@ -427,23 +427,24 @@ class BidirectionalHankelSTUV2(nn.Module):
 
         y_loc = self.local_conv(u.transpose(1, 2)).transpose(1, 2) * mask_f
 
-        # FFT in FP32 for numerical stability under BF16 autocast
-        u_f32 = u.float()
-        fft_len = max(64, 1 << (2 * T - 1).bit_length())
-        phi_p_fft = torch.fft.rfft(self.phi_pos[:, :T].float(), n=fft_len, dim=-1)
-        phi_n_fft = torch.fft.rfft(self.phi_neg[:, :T].float(), n=fft_len, dim=-1)
+        # FFT + complex filter composition strictly in FP32 (autocast disabled so matmul stays FP32!)
+        with torch.amp.autocast(device_type=x.device.type, enabled=False):
+            u_f32 = u.float()
+            fft_len = max(64, 1 << (2 * T - 1).bit_length())
+            phi_p_fft = torch.fft.rfft(self.phi_pos[:, :T].float(), n=fft_len, dim=-1)
+            phi_n_fft = torch.fft.rfft(self.phi_neg[:, :T].float(), n=fft_len, dim=-1)
 
-        H_fwd = self._spectral_filter_freq(phi_p_fft, phi_n_fft, self.m_fwd_pos.float(), self.m_fwd_neg.float())
-        H_bwd = self._spectral_filter_freq(phi_p_fft, phi_n_fft, self.m_bwd_pos.float(), self.m_bwd_neg.float())
+            H_fwd = self._spectral_filter_freq(phi_p_fft, phi_n_fft, self.m_fwd_pos.float(), self.m_fwd_neg.float())
+            H_bwd = self._spectral_filter_freq(phi_p_fft, phi_n_fft, self.m_bwd_pos.float(), self.m_bwd_neg.float())
 
-        U_fwd = torch.fft.rfft(u_f32, n=fft_len, dim=1)
-        y_fwd = torch.fft.irfft(U_fwd * H_fwd.unsqueeze(0), n=fft_len, dim=1)[:, :T, :]
+            U_fwd = torch.fft.rfft(u_f32, n=fft_len, dim=1)
+            y_fwd = torch.fft.irfft(U_fwd * H_fwd.unsqueeze(0), n=fft_len, dim=1)[:, :T, :]
 
-        u_rev = torch.flip(u_f32, dims=[1])
-        U_bwd = torch.fft.rfft(u_rev, n=fft_len, dim=1)
-        y_bwd = torch.flip(torch.fft.irfft(U_bwd * H_bwd.unsqueeze(0), n=fft_len, dim=1)[:, :T, :], dims=[1])
+            u_rev = torch.flip(u_f32, dims=[1])
+            U_bwd = torch.fft.rfft(u_rev, n=fft_len, dim=1)
+            y_bwd = torch.flip(torch.fft.irfft(U_bwd * H_bwd.unsqueeze(0), n=fft_len, dim=1)[:, :T, :], dims=[1])
 
-        y_glob = (y_fwd + y_bwd).to(x.dtype) * mask_f
+            y_glob = (y_fwd + y_bwd).to(x.dtype) * mask_f
         y = y_glob + y_loc
         y = F.silu(self.post_norm(y))
         y = self.dropout(self.pw_out(y))
