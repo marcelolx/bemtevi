@@ -30,6 +30,7 @@ import tarfile
 import time
 import traceback
 import urllib.request
+from collections import deque
 from contextlib import nullcontext
 from dataclasses import asdict
 from pathlib import Path
@@ -393,7 +394,7 @@ def _run_sgd_stage(
     tot_tokens_seen = 0
     tot_audio_sec = 0.0
     outlier_path = run_dir / "outlier_clips.jsonl"
-    ep1_losses: list[float] = []
+    ep1_win: deque[float] = deque(maxlen=4096)
     best_val_wer = float("inf")
     val_history: list[dict] = []
 
@@ -442,16 +443,22 @@ def _run_sgd_stage(
             if args.ctc_weight > 0.0 and torch.isfinite(ctc_sum):
                 (args.ctc_weight * ctc_sum).backward()
 
-            if ep == 0 and args.log_outliers:
+            if ep == 0 and args.log_outliers and global_step >= 2000:
                 per_tok = (ctc_vec.detach() / tgt_lens_i32.float().clamp_min(1.0)).cpu().tolist()
-                ep1_losses.extend(per_tok)
-                if len(ep1_losses) >= 32:
-                    mu = float(np.mean(ep1_losses))
-                    sd = float(np.std(ep1_losses) + 1e-6)
-                    with outlier_path.open("a", encoding="utf-8") as of:
-                        for lv, txt in zip(per_tok, raw_texts):
-                            if lv > mu + 3.0 * sd:
-                                of.write(json.dumps({"step": global_step, "ctc_per_tok": round(lv, 3), "text": txt}, ensure_ascii=False) + "\n")
+                if len(ep1_win) >= 512:
+                    arr = np.fromiter(ep1_win, dtype=np.float64, count=len(ep1_win))
+                    mu = float(arr.mean())
+                    sd = float(arr.std() + 1e-6)
+                    thresh = mu + 3.0 * sd
+                    bad_rows = [
+                        json.dumps({"step": global_step, "ctc_per_tok": round(lv, 3), "text": txt}, ensure_ascii=False)
+                        for lv, txt in zip(per_tok, raw_texts)
+                        if lv > thresh
+                    ]
+                    if bad_rows:
+                        with outlier_path.open("a", encoding="utf-8") as of:
+                            of.write("\n".join(bad_rows) + "\n")
+                ep1_win.extend(per_tok)
 
             B_cur = wav.size(0)
             enc_lens_cpu = enc_lens.cpu().tolist()
