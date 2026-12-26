@@ -526,12 +526,13 @@ def _run_sgd_stage(
                 if val_loader is not None and not args.skip_val and args.val_every > 0 and global_step % args.val_every == 0:
                     bk_v = ema.swap_into(raw_model)
                     vs, _ = evaluate_v2(raw_model, val_loader, sp, device)
-                    v_wer = float(vs.get("truecase_wer_pct", vs.get("norm_wer_pct", 999.0)))
+                    v_wer = float(vs.get("tc_wer_pct", vs.get("norm_wer_pct", 999.0)))
                     vs["step"] = global_step
                     val_history.append(vs)
                     print(
                         f"  [VAL {stage_label} st {global_step}] norm_wer={vs['norm_wer_pct']:.2f}% | "
-                        f"tc_wer={vs['truecase_wer_pct']:.2f}% | punct_f1={vs.get('punct_f1_pct', 0.0):.2f}% | ctc={vs['ctc_loss']:.3f}",
+                        f"tc_wer={vs.get('tc_wer_pct', 0.0):.2f}% | punct_f1={vs.get('punct_f1_pct', 0.0):.2f}% | "
+                        f"case={vs.get('case_acc_pct', 0.0):.2f}% | ctc={vs['ctc_loss']:.3f}",
                         flush=True,
                     )
                     if v_wer < best_val_wer:
