@@ -123,9 +123,9 @@ class ISOMuon(Optimizer):
                         continue
                     orth = zeropower_via_newtonschulz5(u)
                     rms_scale = max(1.0, u.shape[-2] / u.shape[-1]) ** 0.5
-                    w_cand = p.data.detach().double().add(orth.detach().double(), alpha=-lr * rms_scale)
+                    w_cand = p.data.detach().float().add(orth.detach().float(), alpha=-lr * rms_scale)
                     U, _, Vh = torch.linalg.svd(w_cand, full_matrices=False)
-                    s0 = st["sigma0"]
+                    s0 = st["sigma0"].to(device=p.device, dtype=torch.float32)
                     w_iso = (U * s0.unsqueeze(0)) @ Vh
                     p.data.copy_(w_iso.to(device=p.device, dtype=p.dtype))
             else:
