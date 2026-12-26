@@ -626,6 +626,8 @@ def run_cloud_train(args: argparse.Namespace) -> dict:
             Path(args.init_from),
             Path(args.tokenizer),
             steps=args.rl_steps,
+            lr_iso=args.lr_muon,
+            lr_adamw=args.lr_adamw,
             train_loader=train_loader,
             val_loader=val_loader,
             save_ckpt_path=rl_out,
@@ -637,25 +639,28 @@ def run_cloud_train(args: argparse.Namespace) -> dict:
             push_ckpt_to_hf(rl_out, args.hf_ckpt_repo, f"checkpoints/{args.run_name}/stage3_rl.pt")
         return summary
 
-    cfg = V2Config(
-        vocab_size=sp.get_piece_size(),
-        stem_channels=args.stem_channels,
-        d_model=args.d_model,
-        n_layers=args.n_layers,
-        n_heads=args.n_heads,
-        ffn_hidden=args.ffn_hidden,
-        pred_dim=args.pred_dim,
-        joint_dim=args.joint_dim,
-        dropout=args.dropout,
-        grad_checkpoint=args.grad_checkpoint,
-        init_seed=args.seed,
-        use_g6_attn_gate=args.use_g6,
-        use_direct_ag=args.use_direct_ag,
-    )
-    raw_model = FastConformerV2ASR(cfg).to(device)
     if args.init_from:
         ck0 = torch.load(args.init_from, map_location="cpu", weights_only=False)
+        cfg = V2Config(**ck0["cfg"])
+        raw_model = FastConformerV2ASR(cfg).to(device)
         raw_model.load_state_dict(ck0.get("state_dict") or ck0.get("model"), strict=True)
+    else:
+        cfg = V2Config(
+            vocab_size=sp.get_piece_size(),
+            stem_channels=args.stem_channels,
+            d_model=args.d_model,
+            n_layers=args.n_layers,
+            n_heads=args.n_heads,
+            ffn_hidden=args.ffn_hidden,
+            pred_dim=args.pred_dim,
+            joint_dim=args.joint_dim,
+            dropout=args.dropout,
+            grad_checkpoint=args.grad_checkpoint,
+            init_seed=args.seed,
+            use_g6_attn_gate=args.use_g6,
+            use_direct_ag=args.use_direct_ag,
+        )
+        raw_model = FastConformerV2ASR(cfg).to(device)
 
     summary: dict = {"run_name": args.run_name, "stage": args.stage, "stages": {}}
     active_ckpt: Path | None = None
@@ -688,18 +693,28 @@ def run_cloud_train(args: argparse.Namespace) -> dict:
                 "extrapolated_wd": round(args.wd / scale_div, 7),
             }
 
-    # Stage 2: Fold STU -> k=63 + direct_ag -> {2,4,8}-bit Exact DP MCKP QAT (fixes H2 + H3!)
+    # Stage 2: Fold STU -> k=63 + direct_ag -> Uniform W4A8 or {2,4,8}-bit Exact DP MCKP QAT (fixes H2 + H3!)
     if args.stage in ("2", "all"):
         if active_ckpt is not None:
             ck_s1 = torch.load(active_ckpt, map_location="cpu", weights_only=False)
             raw_model.load_state_dict(ck_s1["state_dict"], strict=True)
-        raw_model = raw_model.fold_v2_for_export(half_width=31).to(device)
-        sens = compute_encoder_fisher_sensitivity(raw_model, train_loader, device=device, max_batches=16)
-        enc_layers = {nm: m for nm, m in raw_model.named_modules() if nm in sens and isinstance(m, QATLinear)}
-        assert len(enc_layers) > 0, "Fisher sensitivity matched 0 layers!"
-        layer_costs = {nm: {b: ort_matmul_nbits_bytes(m.out_features, m.in_features, b) for b in ORT_NATIVE_BITS} for nm, m in enc_layers.items()}
-        w4_b = sum(layer_costs[nm][4] for nm in enc_layers)
-        bit_map, mckp_meta = solve_exact_dp_mckp(layer_costs, sens, int(round(w4_b * args.mckp_budget_ratio)))
+        if raw_model.cfg.folded_k == 0 or raw_model.cfg.use_direct_ag:
+            raw_model = raw_model.fold_v2_for_export(half_width=31).to(device)
+        if args.uniform_w4_qat:
+            enc_layers = {
+                nm: m for nm, m in raw_model.named_modules()
+                if isinstance(m, QATLinear) and m.in_features % 128 == 0 and nm.startswith(("stem.", "blocks.", "joint_net.enc_proj"))
+            }
+            bit_map = {nm: 4 for nm in enc_layers}
+            w4_b = sum(ort_matmul_nbits_bytes(m.out_features, m.in_features, 4) for m in enc_layers.values())
+            mckp_meta = {"n_layers": len(enc_layers), "bit_choices": [4], "actual_bytes": w4_b, "uniform_w4_bytes": w4_b, "byte_ratio_vs_w4": 1.0, "bit_histogram": {4: len(enc_layers)}, "source": "uniform_w4_qat"}
+        else:
+            sens = compute_encoder_fisher_sensitivity(raw_model, train_loader, device=device, max_batches=16)
+            enc_layers = {nm: m for nm, m in raw_model.named_modules() if nm in sens and isinstance(m, QATLinear)}
+            assert len(enc_layers) > 0, "Fisher sensitivity matched 0 layers!"
+            layer_costs = {nm: {b: ort_matmul_nbits_bytes(m.out_features, m.in_features, b) for b in ORT_NATIVE_BITS} for nm, m in enc_layers.items()}
+            w4_b = sum(layer_costs[nm][4] for nm in enc_layers)
+            bit_map, mckp_meta = solve_exact_dp_mckp(layer_costs, sens, int(round(w4_b * args.mckp_budget_ratio)))
         raw_model.set_qat(True, default_bits=4, bit_map=bit_map)
         (run_dir / "stage2_mckp_bits.json").write_text(json.dumps({"meta": mckp_meta, "bit_map": bit_map}, indent=2), encoding="utf-8")
 
@@ -805,6 +820,7 @@ def main() -> None:
     p.add_argument("--use-g6", action="store_true")
     p.add_argument("--use-direct-ag", action="store_true")
     p.add_argument("--mckp-budget-ratio", type=float, default=0.75)
+    p.add_argument("--uniform-w4-qat", action="store_true")
     p.add_argument("--rl-steps", type=int, default=50)
     p.add_argument("--log-every", type=int, default=5)
     p.add_argument("--val-every", type=int, default=0)
