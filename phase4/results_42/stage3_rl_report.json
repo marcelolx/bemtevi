@@ -1,0 +1,30 @@
+{
+  "ckpt": "/workspace/runs/bemtevi_v2_98m_prod/stage1_best_folded.pt",
+  "saved_rl_ckpt": "/workspace/runs/bemtevi_v2_98m_stage3_rl/stage3_rl.pt",
+  "steps": 100,
+  "group_size": 4,
+  "elapsed_sec": 421.2,
+  "peak_vram_reserved_mib": 4590.0,
+  "all_losses_finite": true,
+  "all_grads_finite": true,
+  "loss_first": 0.0262,
+  "loss_last": 0.09,
+  "mean_grad_norm": 0.3285,
+  "mean_reward": 0.8067,
+  "mean_mapo_weight": 0.7647,
+  "nonzero_advantage_utterances": 531,
+  "isomuon_max_spectrum_drift": 6.02e-09,
+  "isomuon_drift_lt_1e4": true,
+  "pre_val_clean": {
+    "norm_wer_pct": 8.09,
+    "tc_wer_pct": 10.33,
+    "punct_f1_pct": 80.02,
+    "case_acc_pct": 98.51
+  },
+  "post_val_clean": {
+    "norm_wer_pct": 8.06,
+    "tc_wer_pct": 10.32,
+    "punct_f1_pct": 79.66,
+    "case_acc_pct": 98.53
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "run_name": "bemtevi_v2_98m_qat_mckp75",
+  "stage": "2",
+  "stages": {
+    "stage2_qat": {
+      "stage": "stage2_qat",
+      "amp": "bf16",
+      "global_step": 10000,
+      "all_losses_finite": true,
+      "loss_first": 0.7716,
+      "loss_last": 0.7743,
+      "tokens_seen": 28636224,
+      "audio_hours_seen": 1645.2519,
+      "elapsed_sec": 4685.32,
+      "val_summary": {
+        "n_clips": 385,
+        "n_unique_refs": 147,
+        "norm_wer_pct": 8.43,
+        "norm_cer_pct": 4.1,
+        "tc_wer_pct": 10.88,
+        "tc_cer_pct": 3.49,
+        "punct_f1_pct": 79.11,
+        "punct_prec_pct": 81.22,
+        "punct_rec_pct": 77.11,
+        "punct_per_mark": {
+          ".": {
+            "tp": 387,
+            "fp": 54,
+            "fn": 48,
+            "f1_pct": 88.36
+          },
+          ",": {
+            "tp": 361,
+            "fp": 119,
+            "fn": 171,
+            "f1_pct": 71.34
+          },
+          "?": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "f1_pct": 0.0
+          },
+          "!": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "f1_pct": 0.0
+          }
+        },
+        "case_acc_pct": 98.3,
+        "case_matched_words": 7758,
+        "ctc_loss": 0.4045,
+        "ctc_norm_wer_pct": 9.85,
+        "ctc_norm_cer_pct": 4.56
+      },
+      "val_history": [
+        {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "norm_wer_pct": 8.67,
+          "norm_cer_pct": 4.25,
+          "tc_wer_pct": 11.33,
+          "tc_cer_pct": 3.7,
+          "punct_f1_pct": 78.5,
+          "punct_prec_pct": 79.28,
+          "punct_rec_pct": 77.73,
+          "punct_per_mark": {
+            ".": {
+              "tp": 383,
+              "fp": 62,
+              "fn": 52,
+              "f1_pct": 87.05
+            },
+            ",": {
+              "tp": 371,
+              "fp": 134,
+              "fn": 161,
+              "f1_pct": 71.55
+            },
+            "?": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "f1_pct": 0.0
+            },
+            "!": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "f1_pct": 0.0
+            }
+          },
+          "case_acc_pct": 98.22,
+          "case_matched_words": 7743,
+          "ctc_loss": 0.4315,
+          "ctc_norm_wer_pct": 10.62,
+          "ctc_norm_cer_pct": 4.87,
+          "step": 2500
+        },
+        {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "norm_wer_pct": 8.29,
+          "norm_cer_pct": 4.08,
+          "tc_wer_pct": 10.64,
+          "tc_cer_pct": 3.44,
+          "punct_f1_pct": 80.56,
+          "punct_prec_pct": 81.67,
+          "punct_rec_pct": 79.48,
+          "punct_per_mark": {
+            ".": {
+              "tp": 388,
+              "fp": 50,
+              "fn": 47,
+              "f1_pct": 88.89
+            },
+            ",": {
+              "tp": 383,
+              "fp": 123,
+              "fn": 149,
+              "f1_pct": 73.8
+            },
+            "?": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "f1_pct": 0.0
+            },
+            "!": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "f1_pct": 0.0
+            }
+          },
+          "case_acc_pct": 98.36,
+          "case_matched_words": 7767,
+          "ctc_loss": 0.4056,
+          "ctc_norm_wer_pct": 10.32,
+          "ctc_norm_cer_pct": 4.76,
+          "step": 5000
+        },
+        {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "norm_wer_pct": 8.22,
+          "norm_cer_pct": 4.01,
+          "tc_wer_pct": 10.7,
+          "tc_cer_pct": 3.4,
+          "punct_f1_pct": 78.88,
+          "punct_prec_pct": 81.07,
+          "punct_rec_pct": 76.8,
+          "punct_per_mark": {
+            ".": {
+              "tp": 385,
+              "fp": 54,
+              "fn": 50,
+              "f1_pct": 88.1
+            },
+            ",": {
+              "tp": 360,
+              "fp": 120,
+              "fn": 172,
+              "f1_pct": 71.15
+            },
+            "?": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "f1_pct": 0.0
+            },
+            "!": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "f1_pct": 0.0
+            }
+          },
+          "case_acc_pct": 98.44,
+          "case_matched_words": 7758,
+          "ctc_loss": 0.4044,
+          "ctc_norm_wer_pct": 10.21,
+          "ctc_norm_cer_pct": 4.7,
+          "step": 7500
+        },
+        {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "norm_wer_pct": 8.43,
+          "norm_cer_pct": 4.1,
+          "tc_wer_pct": 10.88,
+          "tc_cer_pct": 3.49,
+          "punct_f1_pct": 79.11,
+          "punct_prec_pct": 81.22,
+          "punct_rec_pct": 77.11,
+          "punct_per_mark": {
+            ".": {
+              "tp": 387,
+              "fp": 54,
+              "fn": 48,
+              "f1_pct": 88.36
+            },
+            ",": {
+              "tp": 361,
+              "fp": 119,
+              "fn": 171,
+              "f1_pct": 71.34
+            },
+            "?": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "f1_pct": 0.0
+            },
+            "!": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "f1_pct": 0.0
+            }
+          },
+          "case_acc_pct": 98.3,
+          "case_matched_words": 7758,
+          "ctc_loss": 0.4045,
+          "ctc_norm_wer_pct": 9.85,
+          "ctc_norm_cer_pct": 4.56,
+          "step": 10000
+        }
+      ],
+      "mckp_meta": {
+        "n_layers": 210,
+        "bit_choices": [
+          2,
+          4,
+          8
+        ],
+        "budget_bytes": 37392384,
+        "actual_bytes": 37392384,
+        "uniform_w4_bytes": 49856512,
+        "byte_ratio_vs_w4": 0.75,
+        "bit_histogram": {
+          "2": 93,
+          "4": 106,
+          "8": 11
+        },
+        "dp_unit_bytes": 1024,
+        "mckp_expected_loss": 0.0004512255317596047,
+        "uniform_w4_expected_loss": 0.00010848053580231,
+        "uniform_w2_expected_loss": 0.0018262049046189719
+      }
+    }
+  },
+  "final_ckpt": "/workspace/runs/bemtevi_v2_98m_qat_mckp75/stage2_qat_ema.pt",
+  "peak_vram_reserved_mib": 22716.0
+}

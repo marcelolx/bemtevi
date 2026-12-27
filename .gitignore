@@ -19,4 +19,6 @@ phase2/
 phase4/runs/
 phase4/exports/
 phase4/scratch/
+phase4/ckpts_v2/
+phase4/results_42/pred_cache/
 hf_staging/

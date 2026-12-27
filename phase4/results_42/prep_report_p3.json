@@ -1,0 +1,2218 @@
+{
+  "sources": [
+    "yodas_granary"
+  ],
+  "teacher2": "parakeet",
+  "heldout_exact_texts_loaded": 793,
+  "seen": 2693069,
+  "kept": 2116680,
+  "kept_sec": 12486116.776,
+  "kept_by_source": {
+    "yodas_granary": 2116680
+  },
+  "drop_reasons": {
+    "duration_out_of_range": 328089,
+    "chars_per_sec_out_of_range": 39077,
+    "teacher2_cer_gt_thresh": 206608,
+    "clipped_audio": 2578,
+    "exact_heldout": 6,
+    "too_quiet_or_nonfinite": 29,
+    "substring_heldout": 2
+  },
+  "elapsed_sec": 11693.71,
+  "kept_hours": 3468.3658,
+  "shards": [
+    {
+      "shard": "ptbr_v2_p3_00000.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00000.tar",
+      "n_clips": 7774,
+      "hours": 12.7234,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00001.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00001.tar",
+      "n_clips": 8153,
+      "hours": 12.5548,
+      "size_mib": 253.428,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00002.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00002.tar",
+      "n_clips": 7719,
+      "hours": 12.4698,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00003.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00003.tar",
+      "n_clips": 7601,
+      "hours": 12.5527,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00004.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00004.tar",
+      "n_clips": 7865,
+      "hours": 12.5084,
+      "size_mib": 253.35,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00005.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00005.tar",
+      "n_clips": 7490,
+      "hours": 12.7289,
+      "size_mib": 253.184,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00006.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00006.tar",
+      "n_clips": 7768,
+      "hours": 12.6772,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00007.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00007.tar",
+      "n_clips": 7716,
+      "hours": 12.7156,
+      "size_mib": 253.291,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00008.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00008.tar",
+      "n_clips": 7515,
+      "hours": 12.7286,
+      "size_mib": 253.223,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00009.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00009.tar",
+      "n_clips": 7629,
+      "hours": 12.6335,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00010.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00010.tar",
+      "n_clips": 7796,
+      "hours": 12.4896,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00011.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00011.tar",
+      "n_clips": 7836,
+      "hours": 12.5475,
+      "size_mib": 253.33,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00012.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00012.tar",
+      "n_clips": 7734,
+      "hours": 12.6026,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00013.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00013.tar",
+      "n_clips": 7958,
+      "hours": 12.6984,
+      "size_mib": 253.35,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00014.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00014.tar",
+      "n_clips": 7794,
+      "hours": 12.6699,
+      "size_mib": 253.271,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00015.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00015.tar",
+      "n_clips": 7502,
+      "hours": 12.8074,
+      "size_mib": 253.213,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00016.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00016.tar",
+      "n_clips": 7764,
+      "hours": 12.6818,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00017.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00017.tar",
+      "n_clips": 7623,
+      "hours": 12.5613,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00018.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00018.tar",
+      "n_clips": 7534,
+      "hours": 12.6739,
+      "size_mib": 253.223,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00019.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00019.tar",
+      "n_clips": 8092,
+      "hours": 12.5409,
+      "size_mib": 253.379,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00020.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00020.tar",
+      "n_clips": 7838,
+      "hours": 12.6708,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00021.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00021.tar",
+      "n_clips": 7461,
+      "hours": 12.6592,
+      "size_mib": 253.184,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00022.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00022.tar",
+      "n_clips": 7519,
+      "hours": 12.7352,
+      "size_mib": 253.203,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00023.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00023.tar",
+      "n_clips": 8007,
+      "hours": 12.4931,
+      "size_mib": 253.369,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00024.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00024.tar",
+      "n_clips": 7953,
+      "hours": 12.5673,
+      "size_mib": 253.34,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00025.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00025.tar",
+      "n_clips": 7803,
+      "hours": 12.6189,
+      "size_mib": 253.32,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00026.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00026.tar",
+      "n_clips": 7518,
+      "hours": 12.6574,
+      "size_mib": 253.203,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00027.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00027.tar",
+      "n_clips": 7603,
+      "hours": 12.6873,
+      "size_mib": 253.271,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00028.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00028.tar",
+      "n_clips": 7476,
+      "hours": 12.6559,
+      "size_mib": 253.174,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00029.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00029.tar",
+      "n_clips": 7820,
+      "hours": 12.6957,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00030.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00030.tar",
+      "n_clips": 7834,
+      "hours": 12.5986,
+      "size_mib": 253.32,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00031.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00031.tar",
+      "n_clips": 7686,
+      "hours": 12.7587,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00032.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00032.tar",
+      "n_clips": 7757,
+      "hours": 12.5876,
+      "size_mib": 253.291,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00033.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00033.tar",
+      "n_clips": 7487,
+      "hours": 12.7389,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00034.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00034.tar",
+      "n_clips": 7394,
+      "hours": 12.8149,
+      "size_mib": 253.193,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00035.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00035.tar",
+      "n_clips": 7591,
+      "hours": 12.6513,
+      "size_mib": 253.213,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00036.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00036.tar",
+      "n_clips": 7812,
+      "hours": 12.714,
+      "size_mib": 253.33,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00037.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00037.tar",
+      "n_clips": 7537,
+      "hours": 12.6507,
+      "size_mib": 253.203,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00038.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00038.tar",
+      "n_clips": 7765,
+      "hours": 12.7085,
+      "size_mib": 253.291,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00039.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00039.tar",
+      "n_clips": 8225,
+      "hours": 12.5838,
+      "size_mib": 253.408,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00040.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00040.tar",
+      "n_clips": 7911,
+      "hours": 12.5353,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00041.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00041.tar",
+      "n_clips": 8022,
+      "hours": 12.5351,
+      "size_mib": 253.389,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00042.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00042.tar",
+      "n_clips": 7743,
+      "hours": 12.6666,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00043.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00043.tar",
+      "n_clips": 8195,
+      "hours": 12.4248,
+      "size_mib": 253.389,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00044.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00044.tar",
+      "n_clips": 7914,
+      "hours": 12.6326,
+      "size_mib": 253.34,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00045.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00045.tar",
+      "n_clips": 7857,
+      "hours": 12.4855,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00046.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00046.tar",
+      "n_clips": 7778,
+      "hours": 12.6761,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00047.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00047.tar",
+      "n_clips": 7797,
+      "hours": 12.617,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00048.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00048.tar",
+      "n_clips": 7783,
+      "hours": 12.6793,
+      "size_mib": 253.232,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00049.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00049.tar",
+      "n_clips": 7576,
+      "hours": 12.6817,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00050.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00050.tar",
+      "n_clips": 7912,
+      "hours": 12.5948,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00051.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00051.tar",
+      "n_clips": 8325,
+      "hours": 12.5131,
+      "size_mib": 253.457,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00052.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00052.tar",
+      "n_clips": 7663,
+      "hours": 12.7678,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00053.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00053.tar",
+      "n_clips": 7828,
+      "hours": 12.5865,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00054.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00054.tar",
+      "n_clips": 7824,
+      "hours": 12.6748,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00055.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00055.tar",
+      "n_clips": 7858,
+      "hours": 12.6255,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00056.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00056.tar",
+      "n_clips": 8066,
+      "hours": 12.5581,
+      "size_mib": 253.359,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00057.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00057.tar",
+      "n_clips": 7473,
+      "hours": 12.7808,
+      "size_mib": 253.203,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00058.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00058.tar",
+      "n_clips": 7817,
+      "hours": 12.5511,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00059.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00059.tar",
+      "n_clips": 7650,
+      "hours": 12.671,
+      "size_mib": 253.193,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00060.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00060.tar",
+      "n_clips": 7761,
+      "hours": 12.7669,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00061.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00061.tar",
+      "n_clips": 7583,
+      "hours": 12.6025,
+      "size_mib": 253.271,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00062.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00062.tar",
+      "n_clips": 7570,
+      "hours": 12.6712,
+      "size_mib": 253.223,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00063.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00063.tar",
+      "n_clips": 7830,
+      "hours": 12.5674,
+      "size_mib": 253.34,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00064.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00064.tar",
+      "n_clips": 7408,
+      "hours": 12.7242,
+      "size_mib": 253.184,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00065.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00065.tar",
+      "n_clips": 7463,
+      "hours": 12.598,
+      "size_mib": 253.184,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00066.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00066.tar",
+      "n_clips": 7545,
+      "hours": 12.5721,
+      "size_mib": 253.184,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00067.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00067.tar",
+      "n_clips": 7880,
+      "hours": 12.7132,
+      "size_mib": 253.291,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00068.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00068.tar",
+      "n_clips": 7462,
+      "hours": 12.6483,
+      "size_mib": 253.135,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00069.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00069.tar",
+      "n_clips": 7814,
+      "hours": 12.644,
+      "size_mib": 253.34,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00070.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00070.tar",
+      "n_clips": 7801,
+      "hours": 12.7134,
+      "size_mib": 253.33,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00071.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00071.tar",
+      "n_clips": 7748,
+      "hours": 12.6388,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00072.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00072.tar",
+      "n_clips": 8218,
+      "hours": 12.445,
+      "size_mib": 253.418,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00073.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00073.tar",
+      "n_clips": 7682,
+      "hours": 12.7479,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00074.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00074.tar",
+      "n_clips": 7461,
+      "hours": 12.7019,
+      "size_mib": 253.193,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00075.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00075.tar",
+      "n_clips": 7535,
+      "hours": 12.8846,
+      "size_mib": 253.232,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00076.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00076.tar",
+      "n_clips": 8024,
+      "hours": 12.565,
+      "size_mib": 253.359,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00077.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00077.tar",
+      "n_clips": 7686,
+      "hours": 12.6262,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00078.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00078.tar",
+      "n_clips": 7702,
+      "hours": 12.7334,
+      "size_mib": 253.232,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00079.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00079.tar",
+      "n_clips": 7639,
+      "hours": 12.8807,
+      "size_mib": 253.232,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00080.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00080.tar",
+      "n_clips": 7671,
+      "hours": 12.6261,
+      "size_mib": 253.32,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00081.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00081.tar",
+      "n_clips": 7827,
+      "hours": 12.7369,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00082.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00082.tar",
+      "n_clips": 8028,
+      "hours": 12.593,
+      "size_mib": 253.369,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00083.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00083.tar",
+      "n_clips": 7783,
+      "hours": 12.7838,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00084.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00084.tar",
+      "n_clips": 7994,
+      "hours": 12.5888,
+      "size_mib": 253.35,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00085.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00085.tar",
+      "n_clips": 8109,
+      "hours": 12.7165,
+      "size_mib": 253.398,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00086.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00086.tar",
+      "n_clips": 7645,
+      "hours": 12.7414,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00087.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00087.tar",
+      "n_clips": 7744,
+      "hours": 12.4938,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00088.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00088.tar",
+      "n_clips": 7482,
+      "hours": 12.7147,
+      "size_mib": 253.213,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00089.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00089.tar",
+      "n_clips": 7452,
+      "hours": 12.7416,
+      "size_mib": 253.154,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00090.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00090.tar",
+      "n_clips": 7937,
+      "hours": 12.5861,
+      "size_mib": 253.35,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00091.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00091.tar",
+      "n_clips": 7581,
+      "hours": 12.6409,
+      "size_mib": 253.213,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00092.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00092.tar",
+      "n_clips": 7607,
+      "hours": 12.6574,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00093.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00093.tar",
+      "n_clips": 7945,
+      "hours": 12.6215,
+      "size_mib": 253.34,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00094.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00094.tar",
+      "n_clips": 7453,
+      "hours": 12.6559,
+      "size_mib": 253.174,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00095.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00095.tar",
+      "n_clips": 8218,
+      "hours": 12.5719,
+      "size_mib": 253.438,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00096.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00096.tar",
+      "n_clips": 7611,
+      "hours": 12.7044,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00097.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00097.tar",
+      "n_clips": 7755,
+      "hours": 12.5629,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00098.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00098.tar",
+      "n_clips": 7647,
+      "hours": 12.6967,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00099.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00099.tar",
+      "n_clips": 7602,
+      "hours": 12.8248,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00100.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00100.tar",
+      "n_clips": 7767,
+      "hours": 12.5844,
+      "size_mib": 253.271,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00101.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00101.tar",
+      "n_clips": 7601,
+      "hours": 12.8899,
+      "size_mib": 253.193,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00102.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00102.tar",
+      "n_clips": 7684,
+      "hours": 12.663,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00103.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00103.tar",
+      "n_clips": 7908,
+      "hours": 12.6495,
+      "size_mib": 253.34,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00104.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00104.tar",
+      "n_clips": 7728,
+      "hours": 12.5421,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00105.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00105.tar",
+      "n_clips": 7907,
+      "hours": 12.5329,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00106.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00106.tar",
+      "n_clips": 7939,
+      "hours": 12.5665,
+      "size_mib": 253.408,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00107.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00107.tar",
+      "n_clips": 7869,
+      "hours": 12.6663,
+      "size_mib": 253.35,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00108.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00108.tar",
+      "n_clips": 7846,
+      "hours": 12.4231,
+      "size_mib": 253.35,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00109.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00109.tar",
+      "n_clips": 7953,
+      "hours": 12.6434,
+      "size_mib": 253.35,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00110.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00110.tar",
+      "n_clips": 7840,
+      "hours": 12.5262,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00111.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00111.tar",
+      "n_clips": 7953,
+      "hours": 12.5763,
+      "size_mib": 253.34,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00112.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00112.tar",
+      "n_clips": 7335,
+      "hours": 12.8023,
+      "size_mib": 253.105,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00113.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00113.tar",
+      "n_clips": 7706,
+      "hours": 12.6388,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00114.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00114.tar",
+      "n_clips": 7704,
+      "hours": 12.618,
+      "size_mib": 253.33,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00115.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00115.tar",
+      "n_clips": 7494,
+      "hours": 12.6767,
+      "size_mib": 253.174,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00116.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00116.tar",
+      "n_clips": 7786,
+      "hours": 12.496,
+      "size_mib": 253.33,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00117.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00117.tar",
+      "n_clips": 7586,
+      "hours": 12.7177,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00118.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00118.tar",
+      "n_clips": 7916,
+      "hours": 12.7112,
+      "size_mib": 253.35,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00119.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00119.tar",
+      "n_clips": 7656,
+      "hours": 12.7761,
+      "size_mib": 253.271,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00120.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00120.tar",
+      "n_clips": 7456,
+      "hours": 12.8486,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00121.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00121.tar",
+      "n_clips": 7758,
+      "hours": 12.7068,
+      "size_mib": 253.34,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00122.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00122.tar",
+      "n_clips": 7974,
+      "hours": 12.6177,
+      "size_mib": 253.33,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00123.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00123.tar",
+      "n_clips": 7456,
+      "hours": 12.7425,
+      "size_mib": 253.203,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00124.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00124.tar",
+      "n_clips": 7791,
+      "hours": 12.6258,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00125.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00125.tar",
+      "n_clips": 7599,
+      "hours": 12.635,
+      "size_mib": 253.193,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00126.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00126.tar",
+      "n_clips": 7189,
+      "hours": 12.7967,
+      "size_mib": 253.096,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00127.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00127.tar",
+      "n_clips": 7695,
+      "hours": 12.7296,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00128.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00128.tar",
+      "n_clips": 7690,
+      "hours": 12.417,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00129.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00129.tar",
+      "n_clips": 7783,
+      "hours": 12.5012,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00130.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00130.tar",
+      "n_clips": 7675,
+      "hours": 12.7986,
+      "size_mib": 253.271,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00131.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00131.tar",
+      "n_clips": 7690,
+      "hours": 12.6446,
+      "size_mib": 253.32,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00132.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00132.tar",
+      "n_clips": 7929,
+      "hours": 12.5803,
+      "size_mib": 253.34,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00133.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00133.tar",
+      "n_clips": 7914,
+      "hours": 12.5743,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00134.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00134.tar",
+      "n_clips": 7642,
+      "hours": 12.6324,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00135.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00135.tar",
+      "n_clips": 7486,
+      "hours": 12.7194,
+      "size_mib": 253.213,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00136.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00136.tar",
+      "n_clips": 7682,
+      "hours": 12.5556,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00137.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00137.tar",
+      "n_clips": 7718,
+      "hours": 12.7516,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00138.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00138.tar",
+      "n_clips": 7742,
+      "hours": 12.7253,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00139.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00139.tar",
+      "n_clips": 7581,
+      "hours": 12.7374,
+      "size_mib": 253.232,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00140.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00140.tar",
+      "n_clips": 7555,
+      "hours": 12.711,
+      "size_mib": 253.203,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00141.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00141.tar",
+      "n_clips": 7814,
+      "hours": 12.6814,
+      "size_mib": 253.32,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00142.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00142.tar",
+      "n_clips": 7723,
+      "hours": 12.6624,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00143.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00143.tar",
+      "n_clips": 7530,
+      "hours": 12.7712,
+      "size_mib": 253.271,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00144.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00144.tar",
+      "n_clips": 7676,
+      "hours": 12.851,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00145.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00145.tar",
+      "n_clips": 8097,
+      "hours": 12.5514,
+      "size_mib": 253.34,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00146.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00146.tar",
+      "n_clips": 7540,
+      "hours": 12.8112,
+      "size_mib": 253.232,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00147.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00147.tar",
+      "n_clips": 7873,
+      "hours": 12.5641,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00148.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00148.tar",
+      "n_clips": 7848,
+      "hours": 12.616,
+      "size_mib": 253.33,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00149.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00149.tar",
+      "n_clips": 7650,
+      "hours": 12.6648,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00150.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00150.tar",
+      "n_clips": 7324,
+      "hours": 12.8802,
+      "size_mib": 253.154,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00151.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00151.tar",
+      "n_clips": 7852,
+      "hours": 12.5522,
+      "size_mib": 253.33,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00152.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00152.tar",
+      "n_clips": 8241,
+      "hours": 12.4817,
+      "size_mib": 253.496,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00153.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00153.tar",
+      "n_clips": 7766,
+      "hours": 12.7201,
+      "size_mib": 253.291,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00154.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00154.tar",
+      "n_clips": 7491,
+      "hours": 12.7339,
+      "size_mib": 253.213,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00155.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00155.tar",
+      "n_clips": 7493,
+      "hours": 12.7277,
+      "size_mib": 253.203,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00156.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00156.tar",
+      "n_clips": 7692,
+      "hours": 12.7523,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00157.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00157.tar",
+      "n_clips": 7846,
+      "hours": 12.7547,
+      "size_mib": 253.32,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00158.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00158.tar",
+      "n_clips": 7341,
+      "hours": 12.8313,
+      "size_mib": 253.145,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00159.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00159.tar",
+      "n_clips": 7209,
+      "hours": 12.7676,
+      "size_mib": 253.213,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00160.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00160.tar",
+      "n_clips": 7710,
+      "hours": 12.8337,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00161.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00161.tar",
+      "n_clips": 7658,
+      "hours": 12.7425,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00162.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00162.tar",
+      "n_clips": 7612,
+      "hours": 12.6801,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00163.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00163.tar",
+      "n_clips": 8016,
+      "hours": 12.5642,
+      "size_mib": 253.34,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00164.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00164.tar",
+      "n_clips": 7736,
+      "hours": 12.5476,
+      "size_mib": 253.271,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00165.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00165.tar",
+      "n_clips": 7671,
+      "hours": 12.557,
+      "size_mib": 253.271,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00166.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00166.tar",
+      "n_clips": 7534,
+      "hours": 12.8303,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00167.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00167.tar",
+      "n_clips": 7579,
+      "hours": 12.7319,
+      "size_mib": 253.223,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00168.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00168.tar",
+      "n_clips": 7579,
+      "hours": 12.777,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00169.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00169.tar",
+      "n_clips": 7864,
+      "hours": 12.6379,
+      "size_mib": 253.379,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00170.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00170.tar",
+      "n_clips": 7587,
+      "hours": 12.6397,
+      "size_mib": 253.232,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00171.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00171.tar",
+      "n_clips": 7580,
+      "hours": 12.6234,
+      "size_mib": 253.213,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00172.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00172.tar",
+      "n_clips": 7658,
+      "hours": 12.7205,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00173.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00173.tar",
+      "n_clips": 7602,
+      "hours": 12.628,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00174.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00174.tar",
+      "n_clips": 7929,
+      "hours": 12.7641,
+      "size_mib": 253.379,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00175.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00175.tar",
+      "n_clips": 8040,
+      "hours": 12.7304,
+      "size_mib": 253.359,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00176.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00176.tar",
+      "n_clips": 7592,
+      "hours": 12.7581,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00177.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00177.tar",
+      "n_clips": 7451,
+      "hours": 12.6727,
+      "size_mib": 253.164,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00178.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00178.tar",
+      "n_clips": 7585,
+      "hours": 12.7137,
+      "size_mib": 253.291,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00179.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00179.tar",
+      "n_clips": 7752,
+      "hours": 12.616,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00180.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00180.tar",
+      "n_clips": 8050,
+      "hours": 12.5506,
+      "size_mib": 253.369,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00181.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00181.tar",
+      "n_clips": 7598,
+      "hours": 12.5947,
+      "size_mib": 253.213,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00182.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00182.tar",
+      "n_clips": 7532,
+      "hours": 12.7553,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00183.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00183.tar",
+      "n_clips": 7766,
+      "hours": 12.6091,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00184.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00184.tar",
+      "n_clips": 7510,
+      "hours": 12.5361,
+      "size_mib": 253.203,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00185.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00185.tar",
+      "n_clips": 7897,
+      "hours": 12.5404,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00186.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00186.tar",
+      "n_clips": 7969,
+      "hours": 12.6526,
+      "size_mib": 253.35,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00187.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00187.tar",
+      "n_clips": 7851,
+      "hours": 12.6695,
+      "size_mib": 253.34,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00188.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00188.tar",
+      "n_clips": 7631,
+      "hours": 12.6609,
+      "size_mib": 253.232,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00189.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00189.tar",
+      "n_clips": 7787,
+      "hours": 12.6201,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00190.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00190.tar",
+      "n_clips": 7688,
+      "hours": 12.666,
+      "size_mib": 253.33,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00191.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00191.tar",
+      "n_clips": 7679,
+      "hours": 12.7331,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00192.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00192.tar",
+      "n_clips": 7634,
+      "hours": 12.7103,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00193.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00193.tar",
+      "n_clips": 7885,
+      "hours": 12.568,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00194.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00194.tar",
+      "n_clips": 7573,
+      "hours": 12.6726,
+      "size_mib": 253.213,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00195.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00195.tar",
+      "n_clips": 7518,
+      "hours": 12.8282,
+      "size_mib": 253.184,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00196.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00196.tar",
+      "n_clips": 7419,
+      "hours": 12.7315,
+      "size_mib": 253.184,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00197.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00197.tar",
+      "n_clips": 7919,
+      "hours": 12.7512,
+      "size_mib": 253.379,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00198.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00198.tar",
+      "n_clips": 7932,
+      "hours": 12.5991,
+      "size_mib": 253.33,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00199.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00199.tar",
+      "n_clips": 7516,
+      "hours": 12.7894,
+      "size_mib": 253.193,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00200.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00200.tar",
+      "n_clips": 7659,
+      "hours": 12.7644,
+      "size_mib": 253.271,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00201.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00201.tar",
+      "n_clips": 7808,
+      "hours": 12.5794,
+      "size_mib": 253.291,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00202.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00202.tar",
+      "n_clips": 7518,
+      "hours": 12.8445,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00203.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00203.tar",
+      "n_clips": 8095,
+      "hours": 12.6069,
+      "size_mib": 253.34,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00204.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00204.tar",
+      "n_clips": 7848,
+      "hours": 12.6938,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00205.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00205.tar",
+      "n_clips": 7465,
+      "hours": 12.6993,
+      "size_mib": 253.174,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00206.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00206.tar",
+      "n_clips": 8093,
+      "hours": 12.5796,
+      "size_mib": 253.379,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00207.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00207.tar",
+      "n_clips": 7731,
+      "hours": 12.6767,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00208.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00208.tar",
+      "n_clips": 7770,
+      "hours": 12.5438,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00209.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00209.tar",
+      "n_clips": 7411,
+      "hours": 12.6613,
+      "size_mib": 253.164,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00210.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00210.tar",
+      "n_clips": 7528,
+      "hours": 12.8489,
+      "size_mib": 253.203,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00211.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00211.tar",
+      "n_clips": 8020,
+      "hours": 12.5841,
+      "size_mib": 253.369,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00212.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00212.tar",
+      "n_clips": 7742,
+      "hours": 12.6418,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00213.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00213.tar",
+      "n_clips": 7493,
+      "hours": 12.7148,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00214.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00214.tar",
+      "n_clips": 7735,
+      "hours": 12.5799,
+      "size_mib": 253.271,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00215.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00215.tar",
+      "n_clips": 7738,
+      "hours": 12.6843,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00216.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00216.tar",
+      "n_clips": 7821,
+      "hours": 12.7005,
+      "size_mib": 253.33,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00217.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00217.tar",
+      "n_clips": 7725,
+      "hours": 12.8597,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00218.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00218.tar",
+      "n_clips": 8166,
+      "hours": 12.4991,
+      "size_mib": 253.438,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00219.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00219.tar",
+      "n_clips": 7557,
+      "hours": 12.7494,
+      "size_mib": 253.174,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00220.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00220.tar",
+      "n_clips": 7419,
+      "hours": 12.7686,
+      "size_mib": 253.174,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00221.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00221.tar",
+      "n_clips": 7827,
+      "hours": 12.7677,
+      "size_mib": 253.379,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00222.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00222.tar",
+      "n_clips": 7655,
+      "hours": 12.7234,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00223.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00223.tar",
+      "n_clips": 7829,
+      "hours": 12.6554,
+      "size_mib": 253.291,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00224.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00224.tar",
+      "n_clips": 8036,
+      "hours": 12.6574,
+      "size_mib": 253.359,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00225.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00225.tar",
+      "n_clips": 7815,
+      "hours": 12.6963,
+      "size_mib": 253.271,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00226.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00226.tar",
+      "n_clips": 7518,
+      "hours": 12.7534,
+      "size_mib": 253.174,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00227.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00227.tar",
+      "n_clips": 7420,
+      "hours": 12.6037,
+      "size_mib": 253.145,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00228.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00228.tar",
+      "n_clips": 7928,
+      "hours": 12.6389,
+      "size_mib": 253.33,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00229.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00229.tar",
+      "n_clips": 7912,
+      "hours": 12.718,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00230.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00230.tar",
+      "n_clips": 7706,
+      "hours": 12.6879,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00231.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00231.tar",
+      "n_clips": 7963,
+      "hours": 12.616,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00232.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00232.tar",
+      "n_clips": 8121,
+      "hours": 12.4315,
+      "size_mib": 253.477,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00233.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00233.tar",
+      "n_clips": 7795,
+      "hours": 12.3814,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00234.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00234.tar",
+      "n_clips": 7650,
+      "hours": 12.6622,
+      "size_mib": 253.32,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00235.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00235.tar",
+      "n_clips": 7708,
+      "hours": 12.5547,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00236.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00236.tar",
+      "n_clips": 7945,
+      "hours": 12.7687,
+      "size_mib": 253.379,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00237.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00237.tar",
+      "n_clips": 7314,
+      "hours": 12.8672,
+      "size_mib": 253.145,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00238.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00238.tar",
+      "n_clips": 7772,
+      "hours": 12.6962,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00239.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00239.tar",
+      "n_clips": 7743,
+      "hours": 12.6715,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00240.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00240.tar",
+      "n_clips": 7776,
+      "hours": 12.683,
+      "size_mib": 253.271,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00241.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00241.tar",
+      "n_clips": 7565,
+      "hours": 12.7007,
+      "size_mib": 253.242,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00242.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00242.tar",
+      "n_clips": 7800,
+      "hours": 12.7428,
+      "size_mib": 253.379,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00243.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00243.tar",
+      "n_clips": 7613,
+      "hours": 12.5808,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00244.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00244.tar",
+      "n_clips": 7713,
+      "hours": 12.8667,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00245.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00245.tar",
+      "n_clips": 7543,
+      "hours": 12.6556,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00246.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00246.tar",
+      "n_clips": 7677,
+      "hours": 12.603,
+      "size_mib": 253.32,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00247.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00247.tar",
+      "n_clips": 7892,
+      "hours": 12.5718,
+      "size_mib": 253.32,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00248.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00248.tar",
+      "n_clips": 7658,
+      "hours": 12.7785,
+      "size_mib": 253.232,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00249.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00249.tar",
+      "n_clips": 8030,
+      "hours": 12.5135,
+      "size_mib": 253.379,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00250.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00250.tar",
+      "n_clips": 7610,
+      "hours": 12.6765,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00251.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00251.tar",
+      "n_clips": 8102,
+      "hours": 12.6117,
+      "size_mib": 253.408,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00252.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00252.tar",
+      "n_clips": 7814,
+      "hours": 12.7331,
+      "size_mib": 253.262,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00253.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00253.tar",
+      "n_clips": 7357,
+      "hours": 12.8338,
+      "size_mib": 253.193,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00254.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00254.tar",
+      "n_clips": 7735,
+      "hours": 12.7494,
+      "size_mib": 253.311,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00255.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00255.tar",
+      "n_clips": 7695,
+      "hours": 12.71,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00256.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00256.tar",
+      "n_clips": 7779,
+      "hours": 12.6027,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00257.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00257.tar",
+      "n_clips": 7622,
+      "hours": 12.6642,
+      "size_mib": 253.281,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00258.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00258.tar",
+      "n_clips": 7676,
+      "hours": 12.7045,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00259.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00259.tar",
+      "n_clips": 7277,
+      "hours": 12.7727,
+      "size_mib": 253.145,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00260.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00260.tar",
+      "n_clips": 7395,
+      "hours": 12.8684,
+      "size_mib": 253.154,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00261.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00261.tar",
+      "n_clips": 7537,
+      "hours": 12.8123,
+      "size_mib": 253.193,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00262.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00262.tar",
+      "n_clips": 8231,
+      "hours": 12.6836,
+      "size_mib": 253.447,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00263.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00263.tar",
+      "n_clips": 7973,
+      "hours": 12.535,
+      "size_mib": 253.379,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00264.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00264.tar",
+      "n_clips": 7655,
+      "hours": 12.7391,
+      "size_mib": 253.291,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00265.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00265.tar",
+      "n_clips": 7500,
+      "hours": 12.8121,
+      "size_mib": 253.174,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00266.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00266.tar",
+      "n_clips": 7574,
+      "hours": 12.7699,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00267.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00267.tar",
+      "n_clips": 7719,
+      "hours": 12.6944,
+      "size_mib": 253.32,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00268.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00268.tar",
+      "n_clips": 7829,
+      "hours": 12.6117,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00269.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00269.tar",
+      "n_clips": 7962,
+      "hours": 12.6755,
+      "size_mib": 253.32,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00270.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00270.tar",
+      "n_clips": 7813,
+      "hours": 12.5522,
+      "size_mib": 253.33,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00271.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00271.tar",
+      "n_clips": 7916,
+      "hours": 12.7024,
+      "size_mib": 253.301,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00272.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00272.tar",
+      "n_clips": 7747,
+      "hours": 12.5698,
+      "size_mib": 253.252,
+      "uploaded_hf": false
+    },
+    {
+      "shard": "ptbr_v2_p3_00273.tar",
+      "path": "/workspace/shards/ptbr_v2_p3_00273.tar",
+      "n_clips": 6774,
+      "hours": 10.8423,
+      "size_mib": 217.9,
+      "uploaded_hf": false
+    }
+  ]
+}

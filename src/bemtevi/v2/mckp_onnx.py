@@ -635,12 +635,13 @@ def run_gate41b_mckp(
         tot_aud = sum(r["dur"] for r in val_rows)
 
     fp32_mib = round((enc_fp32.stat().st_size + dec_fp32.stat().st_size + jnt_fp32.stat().st_size) / (1024**2), 2)
-    dec_jnt_mib = (dec_w4.stat().st_size + jnt_w4.stat().st_size) / (1024**2)
+    dec_jnt_bytes = dec_w4.stat().st_size + jnt_w4.stat().st_size
 
     bundles = {}
     for label, enc_p in [("uniform_w4a8", enc_w4), ("mixed_mckp248", enc_mckp)]:
-        enc_mib = round(enc_p.stat().st_size / (1024**2), 2)
-        tot_mib = round(enc_mib + dec_jnt_mib, 2)
+        enc_bytes = enc_p.stat().st_size
+        enc_mib = round(enc_bytes / (1024**2), 2)
+        tot_mib = round((enc_bytes + dec_jnt_bytes) / (1024**2), 2)
         if val_rows:
             tr = V2ORTTranscriber(enc_p, dec_w4, jnt_w4, tokenizer_path, pred_dim=cfg.pred_dim, threads=threads)
             tr.transcribe_wav(val_rows[0]["wav"])
@@ -665,7 +666,7 @@ def run_gate41b_mckp(
             print(
                 f"[ORT VAL EVAL] {label:15s} | enc={enc_mib:5.2f} MiB (bundle={tot_mib:5.2f} MiB) | "
                 f"{xrt_cpu:5.1f}x RT | normWER={stats['norm_wer_pct']:.2f}% tcWER={stats['tc_wer_pct']:.2f}% "
-                f"punctF1={stats['punct_f1_pct']:.1f}% caseAcc={stats['case_acc_pct']:.1f}%",
+                f"punctF1={stats['punct_f1_pct']:.2f}% caseAcc={stats['case_acc_pct']:.2f}%",
                 flush=True,
             )
 

@@ -1,0 +1,248 @@
+{
+  "run_name": "bemtevi_v2_98m_qat_w4a8",
+  "stage": "2",
+  "stages": {
+    "stage2_qat": {
+      "stage": "stage2_qat",
+      "amp": "bf16",
+      "global_step": 10000,
+      "all_losses_finite": true,
+      "loss_first": 0.6563,
+      "loss_last": 0.5652,
+      "tokens_seen": 28551407,
+      "audio_hours_seen": 1646.8022,
+      "elapsed_sec": 4717.37,
+      "val_summary": {
+        "n_clips": 385,
+        "n_unique_refs": 147,
+        "norm_wer_pct": 8.15,
+        "norm_cer_pct": 4.03,
+        "tc_wer_pct": 10.44,
+        "tc_cer_pct": 3.36,
+        "punct_f1_pct": 79.3,
+        "punct_prec_pct": 81.28,
+        "punct_rec_pct": 77.42,
+        "punct_per_mark": {
+          ".": {
+            "tp": 380,
+            "fp": 55,
+            "fn": 55,
+            "f1_pct": 87.36
+          },
+          ",": {
+            "tp": 371,
+            "fp": 117,
+            "fn": 161,
+            "f1_pct": 72.75
+          },
+          "?": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "f1_pct": 0.0
+          },
+          "!": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "f1_pct": 0.0
+          }
+        },
+        "case_acc_pct": 98.51,
+        "case_matched_words": 7799,
+        "ctc_loss": 0.3886,
+        "ctc_norm_wer_pct": 10.3,
+        "ctc_norm_cer_pct": 4.79
+      },
+      "val_history": [
+        {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "norm_wer_pct": 8.34,
+          "norm_cer_pct": 4.11,
+          "tc_wer_pct": 10.78,
+          "tc_cer_pct": 3.52,
+          "punct_f1_pct": 78.57,
+          "punct_prec_pct": 80.09,
+          "punct_rec_pct": 77.11,
+          "punct_per_mark": {
+            ".": {
+              "tp": 383,
+              "fp": 58,
+              "fn": 52,
+              "f1_pct": 87.44
+            },
+            ",": {
+              "tp": 365,
+              "fp": 128,
+              "fn": 167,
+              "f1_pct": 71.22
+            },
+            "?": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "f1_pct": 0.0
+            },
+            "!": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "f1_pct": 0.0
+            }
+          },
+          "case_acc_pct": 98.49,
+          "case_matched_words": 7744,
+          "ctc_loss": 0.4206,
+          "ctc_norm_wer_pct": 10.5,
+          "ctc_norm_cer_pct": 4.83,
+          "step": 2500
+        },
+        {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "norm_wer_pct": 8.12,
+          "norm_cer_pct": 4.0,
+          "tc_wer_pct": 10.44,
+          "tc_cer_pct": 3.32,
+          "punct_f1_pct": 78.83,
+          "punct_prec_pct": 80.17,
+          "punct_rec_pct": 77.53,
+          "punct_per_mark": {
+            ".": {
+              "tp": 382,
+              "fp": 51,
+              "fn": 53,
+              "f1_pct": 88.02
+            },
+            ",": {
+              "tp": 370,
+              "fp": 134,
+              "fn": 162,
+              "f1_pct": 71.43
+            },
+            "?": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "f1_pct": 0.0
+            },
+            "!": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "f1_pct": 0.0
+            }
+          },
+          "case_acc_pct": 98.47,
+          "case_matched_words": 7773,
+          "ctc_loss": 0.4113,
+          "ctc_norm_wer_pct": 10.27,
+          "ctc_norm_cer_pct": 4.76,
+          "step": 5000
+        },
+        {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "norm_wer_pct": 8.06,
+          "norm_cer_pct": 3.9,
+          "tc_wer_pct": 10.11,
+          "tc_cer_pct": 3.21,
+          "punct_f1_pct": 78.71,
+          "punct_prec_pct": 80.72,
+          "punct_rec_pct": 76.8,
+          "punct_per_mark": {
+            ".": {
+              "tp": 380,
+              "fp": 58,
+              "fn": 55,
+              "f1_pct": 87.06
+            },
+            ",": {
+              "tp": 365,
+              "fp": 120,
+              "fn": 167,
+              "f1_pct": 71.78
+            },
+            "?": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "f1_pct": 0.0
+            },
+            "!": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "f1_pct": 0.0
+            }
+          },
+          "case_acc_pct": 98.54,
+          "case_matched_words": 7790,
+          "ctc_loss": 0.4061,
+          "ctc_norm_wer_pct": 10.16,
+          "ctc_norm_cer_pct": 4.73,
+          "step": 7500
+        },
+        {
+          "n_clips": 385,
+          "n_unique_refs": 147,
+          "norm_wer_pct": 8.15,
+          "norm_cer_pct": 4.03,
+          "tc_wer_pct": 10.44,
+          "tc_cer_pct": 3.36,
+          "punct_f1_pct": 79.3,
+          "punct_prec_pct": 81.28,
+          "punct_rec_pct": 77.42,
+          "punct_per_mark": {
+            ".": {
+              "tp": 380,
+              "fp": 55,
+              "fn": 55,
+              "f1_pct": 87.36
+            },
+            ",": {
+              "tp": 371,
+              "fp": 117,
+              "fn": 161,
+              "f1_pct": 72.75
+            },
+            "?": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 0,
+              "f1_pct": 0.0
+            },
+            "!": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "f1_pct": 0.0
+            }
+          },
+          "case_acc_pct": 98.51,
+          "case_matched_words": 7799,
+          "ctc_loss": 0.3886,
+          "ctc_norm_wer_pct": 10.3,
+          "ctc_norm_cer_pct": 4.79,
+          "step": 10000
+        }
+      ],
+      "mckp_meta": {
+        "n_layers": 210,
+        "bit_choices": [
+          4
+        ],
+        "actual_bytes": 49856512,
+        "uniform_w4_bytes": 49856512,
+        "byte_ratio_vs_w4": 1.0,
+        "bit_histogram": {
+          "4": 210
+        },
+        "source": "uniform_w4_qat"
+      }
+    }
+  },
+  "final_ckpt": "/workspace/runs/bemtevi_v2_98m_qat_w4a8/stage2_qat_ema.pt",
+  "peak_vram_reserved_mib": 22658.0
+}

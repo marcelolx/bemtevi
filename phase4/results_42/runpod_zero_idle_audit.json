@@ -1,0 +1,10 @@
+{
+  "audited_at_utc": "2026-12-27T00:18:30Z",
+  "pods": 0,
+  "network_volumes": 0,
+  "endpoints": 0,
+  "ongoing_cost_usd_per_hr": 0.0,
+  "initial_balance_usd": 50.0,
+  "remaining_balance_usd": 25.5826,
+  "total_phase4_spend_usd": 24.4174
+}
