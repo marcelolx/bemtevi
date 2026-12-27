@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from bemtevi.runtime import BemTeVi, download_weights
+from bemtevi.runtime import DEFAULT_VARIANT, VARIANTS, BemTeVi, download_weights
 
 
 def _record_mic_windows(out_wav: Path) -> bool:
@@ -36,54 +36,63 @@ def _record_mic_windows(out_wav: Path) -> bool:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(prog="bemtevi", description="Bem-te-vi — On-Device Brazilian Portuguese ASR")
+    variant_choices = sorted(VARIANTS.keys())
+    p = argparse.ArgumentParser(prog="bemtevi", description="Bem-te-vi v2 — On-Device Brazilian Portuguese ASR")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     p_tr = sub.add_parser("transcribe", help="Transcribe an audio file (.wav, .flac, .ogg, .mp3)")
     p_tr.add_argument("file", type=str)
-    p_tr.add_argument("--mode", default="beam_lm", choices=["beam_lm", "beam", "greedy"])
+    p_tr.add_argument("--variant", default=DEFAULT_VARIANT, choices=variant_choices)
+    p_tr.add_argument("--mode", default="auto", choices=["auto", "greedy", "beam", "beam_lm"])
     p_tr.add_argument("--model-dir", default=None)
     p_tr.add_argument("--threads", type=int, default=4)
 
     p_mic = sub.add_parser("mic", help="Interactive Windows microphone transcription loop")
-    p_mic.add_argument("--mode", default="beam_lm", choices=["beam_lm", "beam", "greedy"])
+    p_mic.add_argument("--variant", default=DEFAULT_VARIANT, choices=variant_choices)
+    p_mic.add_argument("--mode", default="auto", choices=["auto", "greedy", "beam", "beam_lm"])
     p_mic.add_argument("--model-dir", default=None)
     p_mic.add_argument("--threads", type=int, default=4)
 
     p_web = sub.add_parser("web", help="Launch local browser microphone & long-form tester")
     p_web.add_argument("--host", default="127.0.0.1")
     p_web.add_argument("--port", type=int, default=8765)
+    p_web.add_argument("--variant", default=DEFAULT_VARIANT, choices=variant_choices)
     p_web.add_argument("--model-dir", default=None)
     p_web.add_argument("--threads", type=int, default=4)
 
     p_dl = sub.add_parser("download", help="Pre-download model weights from Hugging Face")
+    p_dl.add_argument("--variant", default=DEFAULT_VARIANT, choices=variant_choices)
     p_dl.add_argument("--local-dir", default=None)
 
     args = p.parse_args()
 
     if args.cmd == "download":
-        paths = download_weights(local_dir=args.local_dir)
+        paths = download_weights(local_dir=args.local_dir, variant=args.variant)
         for k, v in paths.items():
             print(f"  {k:10s}: {v} ({v.stat().st_size / (1024**2):.2f} MiB)")
         return
 
     if args.cmd == "web":
         from bemtevi.web_demo import serve
-        serve(host=args.host, port=args.port, model_dir=args.model_dir, threads=args.threads)
+        serve(host=args.host, port=args.port, model_dir=args.model_dir, variant=args.variant, threads=args.threads)
         return
 
-    asr = BemTeVi(model_dir=args.model_dir, threads=args.threads)
-    print(f"[bemtevi] Loaded ({asr.bundle_mib:.2f} MiB ONNX + {asr.lm_mib:.2f} MiB LM) | mode={args.mode}", flush=True)
+    asr = BemTeVi(model_dir=args.model_dir, variant=args.variant, threads=args.threads)
+    lm_str = f" + {asr.lm_mib:.2f} MiB LM" if asr.lm is not None else " (zero LM)"
+    print(f"[bemtevi] Loaded {asr.variant} ({asr.bundle_mib:.2f} MiB ONNX{lm_str}) | mode={args.mode}", flush=True)
 
     if args.cmd == "transcribe":
         res = asr.transcribe(args.file, mode=args.mode)
-        print(f"Audio: {res['duration_sec']:.2f}s | Chunks: {res['n_chunks']} | Wall: {res['wall_sec']*1000:.0f} ms ({res['xrt']:.1f}x RT)")
+        print(
+            f"Audio: {res['duration_sec']:.2f}s | Variant: {res['variant']} ({res['mode']}) | "
+            f"Chunks: {res['n_chunks']} | Wall: {res['wall_sec']*1000:.0f} ms ({res['xrt']:.1f}x RT)"
+        )
         if res["n_chunks"] > 1:
             for ch in res["chunks"]:
                 print(f"  [{ch['start_s']:6.2f}s - {ch['end_s']:6.2f}s] {ch['text']}")
         print(f"\n{res['text']}\n")
     elif args.cmd == "mic":
-        print("=== Bem-te-vi Live Portuguese Mic Mode ('q' + ENTER to quit) ===")
+        print(f"=== Bem-te-vi Live Portuguese Mic Mode [{asr.variant}] ('q' + ENTER to quit) ===")
         with tempfile.TemporaryDirectory() as td:
             wav_p = Path(td) / "take.wav"
             while True:

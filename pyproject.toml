@@ -4,13 +4,26 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bemtevi"
-version = "1.0.0"
-description = "Bem-te-vi: From-scratch 81M Brazilian Portuguese on-device ASR (46.1 MiB ONNX W4A8 + 3.2 MiB PT-BR LM, 24-39x real-time on CPU)"
+version = "2.0.0"
+description = "Bem-te-vi v2: From-scratch 97.9M Brazilian Portuguese on-device ASR (43.35 MiB ONNX {2,4,8}-bit MCKP, true-case + punctuation, 34-38x RT on CPU)"
 readme = "README.md"
 license = {text = "Apache-2.0"}
 authors = [{name = "Marcelo", email = "marcelolx@users.noreply.github.com"}]
 requires-python = ">=3.10"
-keywords = ["asr", "speech-to-text", "portuguese", "pt-br", "onnx", "edge-ai", "rnnt", "fastconformer", "w4a8"]
+keywords = [
+    "asr",
+    "speech-to-text",
+    "portuguese",
+    "pt-br",
+    "onnx",
+    "edge-ai",
+    "rnnt",
+    "fastconformer",
+    "w4a8",
+    "mckp",
+    "truecase",
+    "punctuation",
+]
 classifiers = [
     "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
@@ -20,7 +33,7 @@ classifiers = [
 dependencies = [
     "huggingface_hub>=0.24.0",
     "numpy>=1.24.0",
-    "onnxruntime>=1.20.0",
+    "onnxruntime>=1.22.0",
     "scipy>=1.11.0",
     "sentencepiece>=0.2.0",
     "soundfile>=0.12.1",

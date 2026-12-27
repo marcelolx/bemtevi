@@ -1,6 +1,6 @@
-"""Bem-te-vi: From-scratch Brazilian Portuguese on-device ASR (ONNX Runtime W4A8)."""
+"""Bem-te-vi: From-scratch Brazilian Portuguese on-device ASR (ONNX Runtime)."""
 
-from bemtevi.runtime import BemTeVi, download_weights
+from bemtevi.runtime import VARIANTS, BemTeVi, download_weights
 
-__all__ = ["BemTeVi", "download_weights"]
-__version__ = "1.0.0"
+__all__ = ["BemTeVi", "VARIANTS", "download_weights"]
+__version__ = "2.0.0"

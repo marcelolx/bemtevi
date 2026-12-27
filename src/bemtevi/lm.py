@@ -1,6 +1,8 @@
-"""Compact PT-BR subword 4-gram LM (3.23 MiB) & RNN-T Modified Beam Search with Zero-Encoder ILM.
+"""Compact PT-BR subword 4-gram LM & RNN-T Modified Beam Search with Zero-Encoder ILM.
 
 Pure NumPy + ONNX Runtime — zero PyTorch required.
+Supports both Bem-te-vi v2 (1,536-token true-case vocab, pred_dim=384) and
+Bem-te-vi v1 (1,024-token lowercase vocab, pred_dim=512) automatically.
 """
 
 from __future__ import annotations
@@ -8,7 +10,6 @@ from __future__ import annotations
 import gzip
 import math
 import struct
-import time
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +17,7 @@ import onnxruntime as ort
 import sentencepiece as spm
 
 BOS_ID = 0
+# Legacy v1 constants kept for backwards compatibility
 EOS_ID = 1024
 VOCAB_WITH_EOS = 1025
 
@@ -29,22 +31,59 @@ class SubwordNgramLM:
     def __init__(
         self,
         order: int = 4,
+        vocab_size: int = 1024,
         unigram_lp: np.ndarray | None = None,
         ngram_lp: list[dict[tuple[int, ...], float]] | None = None,
         backoff_lw: list[dict[tuple[int, ...], float]] | None = None,
     ) -> None:
         self.order = order
-        self.unigram_lp = unigram_lp if unigram_lp is not None else np.full(VOCAB_WITH_EOS, -math.log(VOCAB_WITH_EOS), dtype=np.float32)
+        self.vocab_size = int(vocab_size)
+        self.eos_id = self.vocab_size
+        self.vocab_with_eos = self.vocab_size + 1
+        self.unigram_lp = (
+            unigram_lp
+            if unigram_lp is not None
+            else np.full(self.vocab_with_eos, -math.log(self.vocab_with_eos), dtype=np.float32)
+        )
         self.ngram_lp = ngram_lp if ngram_lp is not None else [{} for _ in range(max(0, order - 1))]
         self.backoff_lw = backoff_lw if backoff_lw is not None else [{} for _ in range(max(0, order - 1))]
+
+    def save(self, path: Path | str) -> Path:
+        """Serialize compactly as gzipped uint16 keys + float16 log-probabilities."""
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(p, "wb", compresslevel=6) as f:
+            f.write(struct.pack("<II", self.order, self.vocab_with_eos))
+            f.write(np.asarray(self.unigram_lp, dtype=np.float32).tobytes())
+            for lvl in range(self.order - 1):
+                n = lvl + 2
+                d_lp = self.ngram_lp[lvl]
+                cnt = len(d_lp)
+                f.write(struct.pack("<I", cnt))
+                if cnt > 0:
+                    keys = np.asarray(list(d_lp.keys()), dtype=np.uint16).reshape(cnt, n)
+                    vals = np.asarray(list(d_lp.values()), dtype=np.float16)
+                    f.write(keys.tobytes())
+                    f.write(vals.tobytes())
+
+                d_bw = self.backoff_lw[lvl]
+                bcnt = len(d_bw)
+                f.write(struct.pack("<I", bcnt))
+                if bcnt > 0:
+                    bkeys = np.asarray(list(d_bw.keys()), dtype=np.uint16).reshape(bcnt, n - 1)
+                    bvals = np.asarray(list(d_bw.values()), dtype=np.float16)
+                    f.write(bkeys.tobytes())
+                    f.write(bvals.tobytes())
+        return p
 
     @classmethod
     def load(cls, path: Path | str) -> "SubwordNgramLM":
         p = Path(path)
         with gzip.open(p, "rb") as f:
-            order, vocab = struct.unpack("<II", f.read(8))
-            assert vocab == VOCAB_WITH_EOS, f"Unexpected LM vocab size: {vocab}"
-            unigram_lp = np.frombuffer(f.read(vocab * 4), dtype=np.float32).copy()
+            order, vocab_with_eos = struct.unpack("<II", f.read(8))
+            if vocab_with_eos < 3 or vocab_with_eos > 65535:
+                raise ValueError(f"Unexpected LM vocab_with_eos size: {vocab_with_eos}")
+            unigram_lp = np.frombuffer(f.read(vocab_with_eos * 4), dtype=np.float32).copy()
             ngram_lp: list[dict[tuple[int, ...], float]] = []
             backoff_lw: list[dict[tuple[int, ...], float]] = []
             for lvl in range(order - 1):
@@ -64,7 +103,13 @@ class SubwordNgramLM:
                     bvals = np.frombuffer(f.read(bcnt * 2), dtype=np.float16).astype(np.float32)
                     d_bw = dict(zip(map(tuple, bkeys.tolist()), bvals.tolist()))
                 backoff_lw.append(d_bw)
-        return cls(order=order, unigram_lp=unigram_lp, ngram_lp=ngram_lp, backoff_lw=backoff_lw)
+        return cls(
+            order=order,
+            vocab_size=vocab_with_eos - 1,
+            unigram_lp=unigram_lp,
+            ngram_lp=ngram_lp,
+            backoff_lw=backoff_lw,
+        )
 
     def score_next(self, context: tuple[int, ...], tok: int) -> float:
         """Return natural log-probability ln P(tok | context)."""
@@ -103,6 +148,13 @@ def _logaddexp(a: float, b: float) -> float:
     return b + math.log1p(math.exp(a - b))
 
 
+def _infer_last_dim(sess: ort.InferenceSession, input_name: str, fallback: int) -> int:
+    for inp in sess.get_inputs():
+        if inp.name == input_name and inp.shape and isinstance(inp.shape[-1], int):
+            return int(inp.shape[-1])
+    return fallback
+
+
 class RNNTDecoder:
     """Fast CPU ONNX Runtime RNN-T greedy & Modified Beam Search (+ optional LM & Zero-Encoder ILM)."""
 
@@ -111,15 +163,17 @@ class RNNTDecoder:
         dec_sess: ort.InferenceSession,
         jnt_sess: ort.InferenceSession,
         sp: spm.SentencePieceProcessor,
-        pred_dim: int = 512,
+        pred_dim: int | None = None,
         lm: SubwordNgramLM | None = None,
     ) -> None:
         self.dec_sess = dec_sess
         self.jnt_sess = jnt_sess
         self.sp = sp
-        self.pred_dim = pred_dim
+        self.pred_dim = pred_dim if pred_dim is not None else _infer_last_dim(dec_sess, "h_in", 384)
+        self.joint_dim = _infer_last_dim(jnt_sess, "enc_frame", self.pred_dim)
         self.lm = lm
-        self._zero_enc = np.zeros((1, pred_dim), dtype=np.float32)
+        self.eos_id = lm.eos_id if lm is not None else int(sp.get_piece_size())
+        self._zero_enc = np.zeros((1, self.joint_dim), dtype=np.float32)
 
         h0 = np.zeros((1, 1, self.pred_dim), dtype=np.float32)
         c0 = np.zeros((1, 1, self.pred_dim), dtype=np.float32)
@@ -249,7 +303,7 @@ class RNNTDecoder:
         for ys, (ac_s, aux_s) in B.items():
             sc = ac_s + aux_s
             if use_lm and self.lm is not None:
-                sc += lm_weight * self.lm.score_next(ys, EOS_ID)
+                sc += lm_weight * self.lm.score_next(ys, self.eos_id)
             if sc > best_sc:
                 best_sc = sc
                 best_ys = ys

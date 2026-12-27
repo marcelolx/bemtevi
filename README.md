@@ -1,44 +1,47 @@
 # Bem-te-vi (`bemtevi`)
 
-**Bem-te-vi** is a **from-scratch 81.1M-parameter Brazilian Portuguese (`pt-BR`) on-device ASR model** trained on a single **4 GB NVIDIA GTX 1650** using 600 hours of permissively licensed, commercial-safe Portuguese speech.
+**Bem-te-vi v2.0** is a **from-scratch 97.9M-parameter Brazilian Portuguese (`pt-BR`) on-device ASR model** with **native true-casing, punctuation (`. , ? !`), and digits**, trained on **8,237 clean hours** (`4.87M` clips) of strictly commercial-safe Portuguese speech (`CC0` / `CC-BY` / `Apache-2.0`).
 
-It ships as a **46.1 MiB ONNX Runtime W4A8 bundle** (+ optional **3.2 MiB** PT-BR 4-gram subword LM = **49.3 MiB total**), runs **zero-PyTorch on CPU at 24–39× real-time** (tested on a 2017 Intel i7-7700K), avoids Whisper/AED repetition hallucination loops by design (RNN-T decoder), and beats `faster-whisper-base-int8` (`138.5 MiB`) by **-11.9 pp mean WER** across 2,418 clean and noisy Brazilian Portuguese clips.
+It ships by default as a **`43.35 MiB` ONNX Runtime `{2,4,8}`-bit Exact DP MCKP QAT bundle** (smaller than `v1.0`'s `46.11 MiB`!) with **zero external LM required**, runs **zero-PyTorch on CPU at 34–38× real-time**, eliminates Whisper/AED repetition loops by design (RNN-T decoder), and achieves **single-digit blind `FLEURS pt_br` norm WER (`9.32%` / `4.67%` CER)** and **`11.55%` 4-split mean norm WER** across 2,418 clean and noisy Brazilian Portuguese clips (`-4.35 pp` vs `v1.0 greedy`, `-3.42 pp` vs `v1.0 beam+LM`, all `p < 2e-4`).
 
 - **Model Weights & Model Card:** [huggingface.co/marcelolx/bemtevi](https://huggingface.co/marcelolx/bemtevi)
+- **Full Audited Technical Report:** [phase4/PHASE4_42_REPORT.md](phase4/PHASE4_42_REPORT.md) | **Independent Audit:** [phase4/REVIEW_42.md](phase4/REVIEW_42.md)
 - **License:** Apache 2.0 (code & weights; trained exclusively on commercial-safe corpora)
 
 ---
 
-## Highlights
+## Highlights (v2.0)
 
-- **100% From-Scratch PT-BR-Native Stack:** Custom 1,024-token PT-BR SentencePiece Unigram tokenizer (preserves all Brazilian Portuguese diacritics), 8× FastConformer stem (`80 ms` frame rate), 13 encoder blocks with SwiGLU macaron FFNs, dynamic RoPE + QK-Norm MHSA, and a Bidirectional Unit-Norm Hankel STU trained in Stage 1 → truncated-`k=63` depthwise `Conv1d` fold + exact ONNX Runtime `MatMulNBits` W4A8 QAT in Stage 2.
-- **Zero Repetition Loops:** Hybrid RNN-T (1-layer LSTM prediction network + SiLU joint network) + auxiliary CTC eliminates encoder-decoder hallucination loops on noisy or multi-minute audio.
-- **Tiny & Fast on CPU (No PyTorch Needed for Inference):** Pure NumPy Slaney 80-bin Log-Mel frontend (`6.1e-5` max diff vs PyTorch) + standard ONNX Runtime `MatMulNBits` W4A8 (`46.11 MiB` model, `49.34 MiB` with 4-gram LM).
-- **Built-in Pause-Aware Long-Form Chunking:** Automatically splits multi-minute audio into `8–16 s` segments at natural low-energy pauses and returns chunk timestamps alongside the full transcript.
+- **Native True-Case, Punctuation & Digits (Zero Post-Processor):** Custom 1,536-token PT-BR SentencePiece Unigram tokenizer preserves Brazilian Portuguese diacritics, capitalization, `. , ? !`, and Arabic digits directly inside RNN-T (`75.9–76.3%` blind FLEURS Punct F1, `98.0%` Case Accuracy).
+- **Smaller & Faster Than v1.0 via `{2,4,8}`-Bit Exact DP MCKP QAT:** 16-layer G6-gated FastConformer (`97.9M` params, `d=512`, `pred=384`) with folded `k=63` Hankel STU + Exact Dynamic-Programming MCKP bit allocation (`{2: 93, 4: 106, 8: 11}`, zero 3-bit) quantized into native ONNX Runtime `MatMulNBits` (**`43.35 MiB`**, **34.2–38.5× RT** on CPU, zero PyTorch).
+- **100% Commercial-Safe 8,237h Corpus:** Cleaned and cross-family verified (`nvidia/parakeet-tdt-0.6b-v3` `CER <= 0.15` + 793-text held-out dedup guard) across 7 permissive corpora (`FLEURS`, `Common Voice 22`, `BRSpeech`, `MLS`, `CML-TTS`, `YTC-Granary`, `YODAS-Granary`).
+- **Three Built-In Variants:**
+  - `mckp75` *(default, `43.35 MiB`)* — Best 4-split mean WER, smallest footprint, fastest CPU speed.
+  - `w4a8` *(`55.23 MiB`)* — Uniform W4A8 flagship (`9.22%` FLEURS Clean, `10.41%` FLEURS-Spk).
+  - `v1` *(`46.11 MiB` + `3.23 MiB` LM)* — Legacy `v1.0` 81.1M lowercase model preserved for 100% backwards compatibility.
+- **Pause-Aware Long-Form Chunking:** Automatically splits multi-minute audio at natural low-energy pauses and returns chunk timestamps alongside the full transcript.
 
 ---
 
-## Audited Benchmarks (Full 2,418-Clip PT-BR Suite, Native CPU)
+## Audited Benchmarks (Locked Blind 2,418-Clip PT-BR Suite, Native CPU)
 
-Evaluated on an Intel Core i7-7700K (4 threads, CPU-only) across:
+Evaluated on Windows x86-64 CPU (`6` threads, real binary ONNX Runtime `1.32.0`, identical waveforms across all systems) across:
 - **FLEURS `pt_br` test** (909 clips, 346 unique sentences)
-- **Common Voice 17 `pt` test** (300 clips)
 - **FLEURS Speaker-Sim** (909 clips, unseen `speaker_eval` room/speaker/mic DSP corruption, seed `12345`)
+- **Common Voice 17 `pt` test** (300 clips)
 - **Common Voice 17 Speaker-Sim** (300 clips, unseen `speaker_eval` corruption, seed `12345`)
 
-| Model | Size (MiB) | FLEURS Clean WER / CER | CV17 Clean WER / CER | FLEURS-Spk WER | CV17-Spk WER | **4-Bench Mean WER** | CPU Speed |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `faster-whisper-base-int8`\* | 138.5 | 18.30% / — | 24.80% / — | 25.80% | 36.34% | 26.31% | ~6–23× RT |
-| `whistle-ptbr v10.0` (Phase 1 `.cact`, 55M) | 28.1 | 16.26% / 6.99% | 20.67% / 7.70% | 20.92% | 27.64% | 21.37% | ~7–15× RT |
-| **Bem-te-vi W4A8 Greedy** (81M) | **46.1**† | 12.78% / 5.87% | 14.68% / 5.36% | 16.02% | 20.35% | 15.96% | **39.1× RT** |
-| **Bem-te-vi W4A8 Beam4 (No LM)** | **46.1**† | 12.28% / 5.69% | 14.21% / 5.31% | 15.38% | 18.95% | 15.21% | **31.0× RT** |
-| **Bem-te-vi W4A8 Beam4 + LM + ILM** | **49.3**† | **12.10%** / 5.81% | **13.01%** / **5.00%** | **14.92%** | **17.75%** | **14.45%** | **29.5× RT** |
+| Model | Params | Size (MiB) | FLEURS Clean (Norm / CER) | FLEURS-Spk | CV17 Clean | CV17-Spk | **4-Mean Norm WER** | **4-Mean True-Case WER** | **Punct F1** | **Case Acc** | CPU Speed (`6 thr`, FL / CV) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `bemtevi v1.0` Greedy | 81.1M | 46.11 | 12.80% / 5.87% | 15.88% | 14.84% | 19.89% | 15.85% | 36.49% | 0.00% | 91.22% | 33.6× / 37.3× RT |
+| `bemtevi v1.0` Beam4+LM | 81.1M | 49.34 | 12.31% / 5.71% | 14.74% | 12.44% | 18.17% | 14.42% | 35.71% | 0.00% | 91.22% | 21.4× / 22.9× RT |
+| **`bemtevi v2.0` W4A8** (0 LM) | 97.9M | 55.23 | **9.22%** / **4.58%** | **10.41%** | 11.71% | 15.20% | 11.64% | 16.89% | 66.96% | 97.99% | 29.2× / 33.3× RT |
+| **`bemtevi v2.0` MCKP75** (0 LM) | 97.9M | **43.35** | **9.32%** / **4.67%** | **10.65%** | **11.40%** | **14.84%** | **11.55%** | **16.40%** | **68.87%** | **98.02%** | **34.2× / 38.5× RT** |
 
-> **Statistical rigor & honest caveats:**
-> - All 12 paired cluster bootstrap comparisons vs `whistle-ptbr v10.0` (10,000 resamples, 100% row alignment across 2,418 clips, independently reproduced bit-for-bit) are statistically significant at **`p < 2e-4` (0/10,000 resamples ≥ 0)**; note that `v10.0` is smaller (`55M / 28.1 MiB`, 1 epoch) so this comparison is not parameter- or compute-matched.
-> - Compared to Beam4 without LM, the `3.23 MiB` PT-BR 4-gram LM + Zero-Encoder ILM (`lm=0.20, ilm=0.15`, tuned strictly on `val.jsonl`) improves CV17 Clean (`-1.20 pp`, significant) and FLEURS-Spk (`-0.46 pp`, significant), is borderline on CV17-Spk (`-1.20 pp`), and is statistically neutral on FLEURS Clean (`-0.19 pp`, ns, with slight CER increase `5.69% → 5.81%`).
-> - † Full 2,418-clip table was audited on the `57.37 MiB` W4A8 export; the shipped compact `46.11 MiB` bundle (`49.34 MiB` with LM) deduplicates RoPE tables (`0.00e+00` diff) and quantizes the 1-step LSTM/embedding with verified `val.jsonl` parity (`12.64%` Clean / `15.58%` Spk vs `12.60%` / `15.60%`).
-> - \* `faster-whisper-base-int8` numbers come from the `whistle-ptbr` benchmark subset evaluation.
+> **Statistical rigor & honest caveats ([REVIEW_42.md](phase4/REVIEW_42.md)):**
+> - All 10,000-resample paired cluster bootstraps (clustered by normalized reference text, independently reproduced bit-for-bit across all 2,418 clips) confirm `v2_mckp75` and `v2_w4a8` significantly beat both `v1_greedy` (`-4.35` / `-4.48 pp` pooled) and `v1_beam_lm` (`-3.42` / `-3.55 pp` pooled) on every split (**`p < 2e-4`**).
+> - `v2_mckp75` (`43.35 MiB`) is statistically tied with `v2_w4a8` (`55.23 MiB`) on pooled norm WER (`+0.13 pp`, `p = 0.257`) and significantly beats `v2_w4a8` on `cv_test_clean` true-case WER (`-1.47 pp`, `p = 0.0316`).
+> - Blind CV17 punctuation F1 (`61.0–62.6%`) is lower than FLEURS (`75.9–76.3%`) because Common Voice short fragments omit trailing periods more frequently than FLEURS news sentences.
 
 ---
 
@@ -50,16 +53,21 @@ Evaluated on an Intel Core i7-7700K (4 threads, CPU-only) across:
 pip install git+https://github.com/marcelolx/bemtevi.git
 ```
 
-### Python API (Auto-Downloads 49.3 MiB from Hugging Face)
+### Python API (Auto-Downloads `43.35 MiB` Champion from Hugging Face)
 
 ```python
 from bemtevi import BemTeVi
 
-asr = BemTeVi()  # auto-downloads ONNX W4A8 + tokenizer + PT-BR 4-gram LM from marcelolx/bemtevi
-res = asr.transcribe("meu_audio.wav", mode="beam_lm")  # or "beam", "greedy"
+# Default: v2.0 MCKP75 champion (43.35 MiB, true-case + punctuation, zero LM)
+asr = BemTeVi()
+res = asr.transcribe("meu_audio.wav")
 
 print(res["text"])
 print(f"{res['duration_sec']}s audio transcribed in {res['wall_sec']*1000:.0f} ms ({res['xrt']}x RT)")
+
+# Optional variants: "w4a8" (55.23 MiB flagship) or "v1" (legacy 1.0 lowercase + LM)
+asr_w4 = BemTeVi(variant="w4a8")
+asr_v1 = BemTeVi(variant="v1")
 ```
 
 ### Command-Line Interface
@@ -68,6 +76,9 @@ print(f"{res['duration_sec']}s audio transcribed in {res['wall_sec']*1000:.0f} m
 # Transcribe any short or multi-minute audio file (.wav, .flac, .ogg, .mp3)
 bemtevi transcribe audio.wav
 
+# Choose variant or decode mode explicitly
+bemtevi transcribe audio.wav --variant w4a8 --mode beam
+
 # Launch the local browser microphone & long-form file tester (http://127.0.0.1:8765)
 bemtevi web
 
@@ -75,29 +86,27 @@ bemtevi web
 bemtevi mic
 
 # Pre-download weights from Hugging Face
-bemtevi download
+bemtevi download --variant mckp75
 ```
 
 ---
 
-## Architecture & Training Recipe
+## Architecture & Training Recipe (v2.0)
 
-Every design choice was validated through paired ablations (all logged in [results.tsv](results.tsv)):
-
-1. **Tokenizer:** 1,024-token PT-BR SentencePiece Unigram trained strictly on `train_v5_clean` (`4.58 tok/s` vs `12.50 frames/s` at 8× subsampling, zero `T < U` violations).
-2. **Spectral Token Mixer (`C1` → Folded `Conv1d k=63`):** In 40h controlled ablations, replacing Conformer's `dwconv(k=31)` with a Bidirectional Padding-Masked Unit-Norm Hankel STU (`K=16` float64 eigenvectors + `k=3` local conv) beat both `dwconv(k=31)` (`-1.04 pp` CER, `p < 1e-4`) and RF-matched `dwconv(k=63)` (`-1.39 pp` CER, `p < 1e-4`). Before Stage 2 QAT, each STU is folded (truncated to ±31 taps) into a standard `Conv1d(groups=512, k=63)` and trained end-to-end inside the exact quantization grid — zero FFTs at deployment.
-3. **Stage 1 (FP32, 3 epochs / 24,329 steps on 600h):** Hybrid Muon (`lr=3e-3` on 2D hidden encoder matrices) + AdamW (`lr=5e-4`), Hybrid RNN-T + `0.3` CTC, online disjoint DSP noise (`augment.py`, strictly separate from `speaker_eval`), peak VRAM `3,132 MiB` on GTX 1650 (4 GB).
-4. **Stage 2 (Truncated-`k=63` Fold + Exact ORT-Matched W4A8 QAT, 2 epochs / 16,217 steps):** Symmetric group-128 INT4 weights (`scale = signed_absmax / -8.0`, clamped `[-8, 7]`) + per-128-block INT8 activation STE matching ONNX Runtime `MatMulNBits(block_size=128, is_symmetric=True, accuracy_level=4)` to `< 4e-5`. Deployed W4A8 matches FP32 ONNX cleanly (`12.60%` vs `12.88%` on `val.jsonl`).
-5. **Compact ONNX Export (`46.11 MiB`):** Dynamic RoPE removes 13 duplicated position tables (`-3.31 MiB`) and eliminates any hard sequence-length crash; unrolled 1-step W4A8 LSTM + FP16 embedding cuts `decoder_step` from `10.18 MiB → 2.23 MiB`.
+1. **Architecture (`FastConformerV2ASR`, 97.90M params):** 8× FastConformer stem (`256ch`, `80 ms` frame rate), 16 encoder blocks (`d=512`, `8` heads, SwiGLU `ffn=1280`, **G6 elementwise post-SDPA attention gating** validated at `-6.2 to -9.0 pp` WER in Gate 4.1A, dynamic RoPE + QK-Norm, Bidirectional Unit-Norm Hankel STU folded to `Conv1d(groups=512, k=63)`), 1-layer LSTM prediction network (`384d`) + SiLU joint (`384d → 1,536`).
+2. **Stage 1 (`101k` steps, 2 full epochs, `16,673h` seen on 1× RTX 5090):** Hybrid Muon + AdamW, Hybrid RNN-T + `0.3` CTC, online disjoint DSP augmentation, Epoch-2 self-loss outlier guard (`62,820` noisy clips filtered) → `8.00%` best `val_clean` norm WER.
+3. **Stage 3 (`ISOMuon + MAPO + MaxRL` WER-RL polish):** Exact singular-value-preserving retraction (`max |S - S_0| = 6.02e-9` in FP64 across all 192 moved matrices) → `8.09% → 8.06%` `val_clean` norm WER.
+4. **Stage 2 (`10k` steps ORT-Matched QAT):**
+   - **Stage 2B (`mckp75` Champion):** Fisher-sensitivity Exact DP Multiple-Choice Knapsack allocation over ORT `1.32.0`-native `{2, 4, 8}`-bit (`{2: 93, 4: 106, 8: 11}`, 0 3-bit) with `MatMulNBits` STE → `43.35 MiB`.
+   - **Stage 2A (`w4a8` Flagship):** Uniform symmetric group-128 W4A8 (`{4: 210}`) → `55.23 MiB`.
 
 ---
 
-## Known Limitations & Roadmap
+## Known Limitations
 
-- **Lowercase, unpunctuated output:** Trained on normalized text (`BasicTextNormalizer`); punctuation and true-casing are planned for v1.1/v2.
-- **Offline / chunked (non-streaming):** Bidirectional self-attention + `k=63` conv works great for voice notes, push-to-talk, and batch/chunked long-form audio, not word-by-word live streaming.
-- **Rare proper nouns & OOV words:** With 600h of training audio, unseen proper nouns/foreign names are the primary remaining error mode (scaling to 2k–5k+ hours and/or hotword biasing is the biggest next lever).
-- **Single-seed training & x86-benchmarked RTF:** Phase 2 was trained with one seed; `accuracy_level=4` ARM64 mobile parity/RTF should be benchmarked on target mobile hardware.
+- **Offline / chunked (non-streaming):** Bidirectional self-attention + `k=63` conv is ideal for voice notes, push-to-talk, dictation, and batch/chunked long-form transcription, not sub-second word-by-word live streaming.
+- **Mixed-bit ARM64 RTF:** x86-64 AVX2 CPU speeds (`34.2–38.5× RT`) and parity were verified on Windows; verify `MatMulNBits` 2-bit/4-bit throughput on target ARM64 mobile devices before deployment.
+- **Single-seed production run:** Architecture/gating ablations were multi-seed (`Gate 4.1A`), while the 97.9M 8,237h production run used a single seed (`s42`).
 
 ## License
 

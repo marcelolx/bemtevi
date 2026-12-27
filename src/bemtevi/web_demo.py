@@ -1,4 +1,4 @@
-"""Local browser live-microphone & long-form tester for Bem-te-vi (zero PyTorch required)."""
+"""Local browser live-microphone & long-form tester for Bem-te-vi v2 (zero PyTorch required)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from bemtevi.runtime import SAMPLE_RATE, BemTeVi, load_audio_16k
+from bemtevi.runtime import DEFAULT_VARIANT, SAMPLE_RATE, BemTeVi, load_audio_16k
 
 _LOCK = threading.Lock()
 _ASR: BemTeVi | None = None
@@ -31,14 +31,20 @@ def _transcribe(raw: bytes, mode: str, compare_base: bool) -> dict:
     results = []
     with _LOCK:
         res = _ASR.transcribe_array(wav, mode=mode)
-        label = {
-            "beam_lm": "Bem-te-vi W4A8 (Beam4 + PT-BR LM + ILM)",
-            "beam": "Bem-te-vi W4A8 (Beam4, No LM)",
-            "greedy": "Bem-te-vi W4A8 (Greedy)",
-        }.get(mode, f"Bem-te-vi ({mode})")
-        sz = round(_ASR.bundle_mib + (_ASR.lm_mib if mode == "beam_lm" else 0.0), 2)
+        eff_mode = res["mode"]
+        vtag = {
+            "mckp75": "Bem-te-vi v2.0 MCKP75",
+            "w4a8": "Bem-te-vi v2.0 W4A8",
+            "v1": "Bem-te-vi v1.0 W4A8",
+        }.get(_ASR.variant, f"Bem-te-vi ({_ASR.variant})")
+        mtag = {
+            "beam_lm": "Beam4 + PT-BR LM + ILM",
+            "beam": "Beam4, No LM",
+            "greedy": "Greedy, Zero LM",
+        }.get(eff_mode, eff_mode)
+        sz = round(_ASR.bundle_mib + (_ASR.lm_mib if eff_mode == "beam_lm" else 0.0), 2)
         results.append({
-            "model": label,
+            "model": f"{vtag} ({mtag})",
             "size_mb": sz,
             "text": res["text"],
             "latency_ms": round(res["wall_sec"] * 1000.0, 1),
@@ -78,12 +84,12 @@ def _transcribe(raw: bytes, mode: str, compare_base: bool) -> dict:
     return {"duration_sec": round(dur, 2), "results": results}
 
 
-HTML_PAGE = r"""<!doctype html>
+HTML_PAGE_TEMPLATE = r"""<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bem-te-vi — Brazilian Portuguese Edge ASR</title>
+  <title>Bem-te-vi v2 — Brazilian Portuguese Edge ASR</title>
   <style>
     :root { --bg:#0b0f17; --panel:#131a27; --panel-2:#1a2335; --border:#26324a; --text:#eef2f9; --muted:#8ea0be; --accent:#22c55e; --accent-2:#38bdf8; --danger:#ef4444; }
     * { box-sizing:border-box; }
@@ -128,9 +134,9 @@ HTML_PAGE = r"""<!doctype html>
     <header>
       <div>
         <h1><span>Bem-te-vi</span> — Brazilian Portuguese Edge ASR</h1>
-        <div class="sub">81M FastConformer RNN-T W4A8 (46.1 MiB + 3.2 MiB LM) &bull; Pause-aware long-form chunking &bull; 100% Local CPU</div>
+        <div class="sub">__SUBTITLE__ &bull; Pause-aware long-form chunking &bull; 100% Local CPU</div>
       </div>
-      <div class="pill">Ready &bull; 49.3 MiB Total</div>
+      <div class="pill">Ready &bull; __PILL_SIZE__</div>
     </header>
     <div class="card">
       <div class="controls">
@@ -138,9 +144,7 @@ HTML_PAGE = r"""<!doctype html>
         <div class="opts">
           <label>Decode:
             <select id="modeSel">
-              <option value="beam_lm" selected>Beam4 + PT-BR LM + ILM (Best)</option>
-              <option value="beam">Beam4 (No LM, 46.1 MiB)</option>
-              <option value="greedy">Greedy (Fastest ~39x RT)</option>
+              __MODE_OPTIONS__
             </select>
           </label>
           <label><input type="checkbox" id="cmpBase" /> Compare faster-whisper-base (138 MB)</label>
@@ -222,6 +226,29 @@ dropzone.addEventListener('drop',e=>{ e.preventDefault(); dropzone.classList.rem
 """
 
 
+def _render_html() -> bytes:
+    assert _ASR is not None
+    tot_mib = _ASR.bundle_mib + _ASR.lm_mib
+    pill = f"{tot_mib:.2f} MiB Total" if _ASR.lm is not None else f"{_ASR.bundle_mib:.2f} MiB (Zero LM)"
+    if _ASR.lm is not None:
+        opts = (
+            '<option value="beam_lm" selected>Beam4 + PT-BR LM + ILM (Best)</option>'
+            '<option value="beam">Beam4 (No LM)</option>'
+            '<option value="greedy">Greedy (Fastest)</option>'
+        )
+    else:
+        opts = (
+            '<option value="greedy" selected>Greedy (Fastest, 34-38x RT)</option>'
+            '<option value="beam">Beam4 (No LM)</option>'
+        )
+    html = (
+        HTML_PAGE_TEMPLATE.replace("__SUBTITLE__", _ASR.description)
+        .replace("__PILL_SIZE__", pill)
+        .replace("__MODE_OPTIONS__", opts)
+    )
+    return html.encode("utf-8")
+
+
 class _Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args) -> None:
         print(f"[bemtevi] {self.address_string()} - {fmt % args}", flush=True)
@@ -236,9 +263,18 @@ class _Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         p = urlparse(self.path).path
         if p in ("/", "/index.html"):
-            self._send(200, HTML_PAGE.encode("utf-8"), "text/html; charset=utf-8")
+            self._send(200, _render_html(), "text/html; charset=utf-8")
         elif p == "/api/health":
-            self._send(200, json.dumps({"ok": True, "bundle_mib": _ASR.bundle_mib if _ASR else 0.0}).encode("utf-8"), "application/json")
+            self._send(
+                200,
+                json.dumps({
+                    "ok": True,
+                    "variant": _ASR.variant if _ASR else None,
+                    "bundle_mib": _ASR.bundle_mib if _ASR else 0.0,
+                    "lm_mib": _ASR.lm_mib if _ASR else 0.0,
+                }).encode("utf-8"),
+                "application/json",
+            )
         else:
             self._send(404, b"Not Found", "text/plain")
 
@@ -250,16 +286,23 @@ class _Handler(BaseHTTPRequestHandler):
         try:
             raw = self.rfile.read(int(self.headers.get("Content-Length", "0")))
             qs = parse_qs(parsed.query)
-            out = _transcribe(raw, mode=qs.get("mode", ["beam_lm"])[0], compare_base=qs.get("base", ["0"])[0] == "1")
+            out = _transcribe(raw, mode=qs.get("mode", ["auto"])[0], compare_base=qs.get("base", ["0"])[0] == "1")
             self._send(200, json.dumps(out, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
         except Exception as exc:
             self._send(500, json.dumps({"error": str(exc)}).encode("utf-8"), "application/json")
 
 
-def serve(host: str = "127.0.0.1", port: int = 8765, model_dir: str | None = None, threads: int = 4) -> None:
+def serve(
+    host: str = "127.0.0.1",
+    port: int = 8765,
+    model_dir: str | None = None,
+    variant: str = DEFAULT_VARIANT,
+    threads: int = 4,
+) -> None:
     global _ASR
-    _ASR = BemTeVi(model_dir=model_dir, threads=threads, load_lm=True)
-    _ASR.transcribe_array(np.zeros(SAMPLE_RATE // 2, dtype=np.float32), mode="beam_lm")
+    _ASR = BemTeVi(model_dir=model_dir, variant=variant, threads=threads, load_lm=True)
+    _ASR.transcribe_array(np.zeros(SAMPLE_RATE // 2, dtype=np.float32), mode="auto")
     server = ThreadingHTTPServer((host, port), _Handler)
-    print(f"Bem-te-vi web tester listening on http://{host}:{port} ({_ASR.bundle_mib:.2f} MiB + {_ASR.lm_mib:.2f} MiB LM)", flush=True)
+    lm_s = f" + {_ASR.lm_mib:.2f} MiB LM" if _ASR.lm is not None else " (zero LM)"
+    print(f"Bem-te-vi web tester [{_ASR.variant}] listening on http://{host}:{port} ({_ASR.bundle_mib:.2f} MiB{lm_s})", flush=True)
     server.serve_forever()
