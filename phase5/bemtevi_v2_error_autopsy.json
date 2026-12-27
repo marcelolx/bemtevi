@@ -1,0 +1,4055 @@
+{
+  "train_vocab_size": 126713,
+  "models": {
+    "mckp75_beam4_lm": {
+      "fleurs_test_clean": {
+        "n_clips": 909,
+        "total_words": 20487,
+        "total_errors": 1810,
+        "norm_wer_pct": 8.83,
+        "ops": {
+          "eq": 19342,
+          "sub": 970,
+          "del": 175,
+          "ins": 665
+        },
+        "ops_share_of_wer_pp": {
+          "sub": 4.73,
+          "del": 0.85,
+          "ins": 3.25
+        },
+        "error_categories_count": {
+          "oov_or_proper_noun": 389,
+          "ins_short_function_word": 345,
+          "ins_content_word": 303,
+          "near_miss_morphology_or_phonetic": 213,
+          "other_content_substitution": 117,
+          "number_digit_format": 113,
+          "del_short_function_word": 109,
+          "short_function_word": 78,
+          "split_or_merge_boundary": 74,
+          "del_content_word": 46,
+          "diacritic_only": 23
+        },
+        "error_categories_wer_pp": {
+          "oov_or_proper_noun": 1.9,
+          "ins_short_function_word": 1.68,
+          "ins_content_word": 1.48,
+          "near_miss_morphology_or_phonetic": 1.04,
+          "other_content_substitution": 0.57,
+          "number_digit_format": 0.55,
+          "del_short_function_word": 0.53,
+          "short_function_word": 0.38,
+          "split_or_merge_boundary": 0.36,
+          "del_content_word": 0.22,
+          "diacritic_only": 0.11
+        },
+        "error_categories_pct_of_errors": {
+          "oov_or_proper_noun": 21.5,
+          "ins_short_function_word": 19.1,
+          "ins_content_word": 16.7,
+          "near_miss_morphology_or_phonetic": 11.8,
+          "other_content_substitution": 6.5,
+          "number_digit_format": 6.2,
+          "del_short_function_word": 6.0,
+          "short_function_word": 4.3,
+          "split_or_merge_boundary": 4.1,
+          "del_content_word": 2.5,
+          "diacritic_only": 1.3
+        },
+        "vocab_strata": {
+          "oov_words": 396,
+          "oov_word_error_rate_pct": 62.4,
+          "oov_share_of_all_errors_pct": 13.6,
+          "rare_le5_words": 1043,
+          "rare_le5_word_error_rate_pct": 39.9,
+          "rare_le5_share_of_all_errors_pct": 23.0,
+          "proper_noun_words": 1186,
+          "proper_noun_error_rate_pct": 30.2,
+          "proper_noun_share_of_all_errors_pct": 19.8,
+          "in_vocab_common_words": 19087,
+          "in_vocab_common_error_rate_pct": 3.63
+        },
+        "length_buckets": {
+          "short_1_6w": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          },
+          "med_7_15w": {
+            "n_clips": 157,
+            "words": 1918,
+            "wer_pct": 17.31
+          },
+          "long_16_30w": {
+            "n_clips": 612,
+            "words": 13619,
+            "wer_pct": 8.52
+          },
+          "xlong_31plus": {
+            "n_clips": 140,
+            "words": 4950,
+            "wer_pct": 6.4
+          }
+        },
+        "punct_breakdown": {
+          ".": {
+            "tp": 1054,
+            "fp": 69,
+            "fn": 59,
+            "prec_pct": 93.9,
+            "rec_pct": 94.7,
+            "f1_pct": 94.3
+          },
+          ",": {
+            "tp": 1154,
+            "fp": 276,
+            "fn": 161,
+            "prec_pct": 80.7,
+            "rec_pct": 87.8,
+            "f1_pct": 84.1
+          },
+          "?": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "prec_pct": 66.7,
+            "rec_pct": 66.7,
+            "f1_pct": 66.7
+          },
+          "!": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "prec_pct": 0.0,
+            "rec_pct": 0.0,
+            "f1_pct": 0.0
+          }
+        },
+        "exact_norm_matches_with_tc_mismatch": 129,
+        "exact_norm_punct_only_mismatch": 58,
+        "exact_norm_case_only_mismatch": 68,
+        "top_25_confusions": [
+          {
+            "ref": "de",
+            "hyp": "da",
+            "count": 10
+          },
+          {
+            "ref": "têm",
+            "hyp": "tem",
+            "count": 10
+          },
+          {
+            "ref": "um",
+            "hyp": "o",
+            "count": 7
+          },
+          {
+            "ref": "km",
+            "hyp": "quilômetros",
+            "count": 6
+          },
+          {
+            "ref": "de",
+            "hyp": "do",
+            "count": 5
+          },
+          {
+            "ref": "à",
+            "hyp": "a",
+            "count": 5
+          },
+          {
+            "ref": "o",
+            "hyp": "um",
+            "count": 5
+          },
+          {
+            "ref": "a",
+            "hyp": "à",
+            "count": 5
+          },
+          {
+            "ref": "blogues",
+            "hyp": "blogs",
+            "count": 5
+          },
+          {
+            "ref": "seções",
+            "hyp": "sessões",
+            "count": 4
+          },
+          {
+            "ref": "000",
+            "hyp": "mil",
+            "count": 4
+          },
+          {
+            "ref": "e",
+            "hyp": "em",
+            "count": 4
+          },
+          {
+            "ref": "mau",
+            "hyp": "mal",
+            "count": 4
+          },
+          {
+            "ref": "rex",
+            "hyp": "tirex",
+            "count": 4
+          },
+          {
+            "ref": "chacras",
+            "hyp": "chakras",
+            "count": 3
+          },
+          {
+            "ref": "70",
+            "hyp": "setenta",
+            "count": 3
+          },
+          {
+            "ref": "tensão",
+            "hyp": "atenção",
+            "count": 3
+          },
+          {
+            "ref": "todas",
+            "hyp": "todos",
+            "count": 3
+          },
+          {
+            "ref": "raque",
+            "hyp": "hack",
+            "count": 3
+          },
+          {
+            "ref": "boda",
+            "hyp": "mototaxi",
+            "count": 3
+          },
+          {
+            "ref": "blue",
+            "hyp": "bluech",
+            "count": 3
+          },
+          {
+            "ref": "ohio",
+            "hyp": "raio",
+            "count": 3
+          },
+          {
+            "ref": "élevé",
+            "hyp": "educado",
+            "count": 3
+          },
+          {
+            "ref": "erik",
+            "hyp": "eric",
+            "count": 3
+          },
+          {
+            "ref": "dezessete",
+            "hyp": "17",
+            "count": 3
+          }
+        ],
+        "top_10_worst_clips": [
+          {
+            "idx": 729,
+            "n_words": 24,
+            "n_err": 23,
+            "wer": 95.8,
+            "ref": "Viajantes que visitam países com impostos altos às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas e tabaco.",
+            "hyp": "Viajante que visitam países com impostos altos, às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas. Viajantes que visitam países com impostos altos, às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas de tabaco."
+          },
+          {
+            "idx": 206,
+            "n_words": 21,
+            "n_err": 21,
+            "wer": 100.0,
+            "ref": "Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica.",
+            "hyp": "Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica. Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica."
+          },
+          {
+            "idx": 55,
+            "n_words": 27,
+            "n_err": 17,
+            "wer": 63.0,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O platô de gizé, o necrópole DGZ no Vale dos Mortos Egípcio conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho. Diversas tumbas pequenas, diversos tempos e a grande suje."
+          },
+          {
+            "idx": 644,
+            "n_words": 12,
+            "n_err": 14,
+            "wer": 116.7,
+            "ref": "Seja firme ao recusar homens. Não tenha medo de se manter firme (seja por diferenças culturais ou não, isso não significa que esteja tudo bem!).",
+            "hyp": "Seja firme ou recusar homens. Não tenha medo de se manter firme, seja por diferenças culturais ou não. Isso não significa que esteja tudo bem."
+          },
+          {
+            "idx": 749,
+            "n_words": 34,
+            "n_err": 14,
+            "wer": 41.2,
+            "ref": "Existem vários horários de saída de ônibus da estação rodoviária interdistrital (do outro lado do rio) durante o dia, mas a maioria, especialmente os que vão para o leste e Jakar/Bumthang, sai entre 06:30 e 07:30.",
+            "hyp": "Existem vários horários de saída de ônibus da estação rodoviária e interdistrital, do outro lado do rio durante o dia, mas a maioria, especialmente aos que vão para o leste e Jacar Banco, saem entre 6h30 e 7h30."
+          },
+          {
+            "idx": 48,
+            "n_words": 8,
+            "n_err": 13,
+            "wer": 162.5,
+            "ref": "Cuidado para não deixar o tecido esquentar muito (o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras).",
+            "hyp": "Cuidado para não deixar o tecido esquentar muito, o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras."
+          },
+          {
+            "idx": 461,
+            "n_words": 8,
+            "n_err": 13,
+            "wer": 162.5,
+            "ref": "Cuidado para não deixar o tecido esquentar muito (o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras).",
+            "hyp": "Cuidado para não deixar o tecido esquentar muito, o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras."
+          },
+          {
+            "idx": 478,
+            "n_words": 11,
+            "n_err": 13,
+            "wer": 118.2,
+            "ref": "A proporção de tela desse formato (dividindo por doze para obter a menor razão entre números inteiros) é, portanto, de 3:2.",
+            "hyp": "A proporção de tela desse formato, dividindo por 12 para obter a menor razão entre os números inteiros, é, portanto, de 3 para 2."
+          },
+          {
+            "idx": 508,
+            "n_words": 11,
+            "n_err": 13,
+            "wer": 118.2,
+            "ref": "Os íons de hidrogênio são prótons que tiveram seus elétrons retirados (já que os átomos de hidrogênio consistem em um próton e um elétron).",
+            "hyp": "Os íons de hidrogênio são prótons que tiveram seus elétrons retirados, já que os átomos de hidrogênio consistem em um próton e um elétron."
+          },
+          {
+            "idx": 536,
+            "n_words": 11,
+            "n_err": 13,
+            "wer": 118.2,
+            "ref": "A proporção de tela desse formato (dividindo por doze para obter a menor razão entre números inteiros) é, portanto, de 3:2.",
+            "hyp": "A proporção de tela desse formato dividindo por 12 para obter a menor razão entre números inteiros é, portanto, D3.2."
+          }
+        ]
+      },
+      "fleurs_test_spk": {
+        "n_clips": 909,
+        "total_words": 20487,
+        "total_errors": 2039,
+        "norm_wer_pct": 9.95,
+        "ops": {
+          "eq": 19125,
+          "sub": 1153,
+          "del": 209,
+          "ins": 677
+        },
+        "ops_share_of_wer_pp": {
+          "sub": 5.63,
+          "del": 1.02,
+          "ins": 3.3
+        },
+        "error_categories_count": {
+          "oov_or_proper_noun": 419,
+          "ins_short_function_word": 361,
+          "ins_content_word": 304,
+          "near_miss_morphology_or_phonetic": 271,
+          "other_content_substitution": 185,
+          "del_short_function_word": 122,
+          "number_digit_format": 117,
+          "short_function_word": 109,
+          "del_content_word": 71,
+          "split_or_merge_boundary": 56,
+          "diacritic_only": 24
+        },
+        "error_categories_wer_pp": {
+          "oov_or_proper_noun": 2.05,
+          "ins_short_function_word": 1.76,
+          "ins_content_word": 1.48,
+          "near_miss_morphology_or_phonetic": 1.32,
+          "other_content_substitution": 0.9,
+          "del_short_function_word": 0.6,
+          "number_digit_format": 0.57,
+          "short_function_word": 0.53,
+          "del_content_word": 0.35,
+          "split_or_merge_boundary": 0.27,
+          "diacritic_only": 0.12
+        },
+        "error_categories_pct_of_errors": {
+          "oov_or_proper_noun": 20.5,
+          "ins_short_function_word": 17.7,
+          "ins_content_word": 14.9,
+          "near_miss_morphology_or_phonetic": 13.3,
+          "other_content_substitution": 9.1,
+          "del_short_function_word": 6.0,
+          "number_digit_format": 5.7,
+          "short_function_word": 5.3,
+          "del_content_word": 3.5,
+          "split_or_merge_boundary": 2.7,
+          "diacritic_only": 1.2
+        },
+        "vocab_strata": {
+          "oov_words": 396,
+          "oov_word_error_rate_pct": 66.2,
+          "oov_share_of_all_errors_pct": 12.8,
+          "rare_le5_words": 1043,
+          "rare_le5_word_error_rate_pct": 43.1,
+          "rare_le5_share_of_all_errors_pct": 22.1,
+          "proper_noun_words": 1186,
+          "proper_noun_error_rate_pct": 32.7,
+          "proper_noun_share_of_all_errors_pct": 19.0,
+          "in_vocab_common_words": 19087,
+          "in_vocab_common_error_rate_pct": 4.55
+        },
+        "length_buckets": {
+          "short_1_6w": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          },
+          "med_7_15w": {
+            "n_clips": 157,
+            "words": 1918,
+            "wer_pct": 19.19
+          },
+          "long_16_30w": {
+            "n_clips": 612,
+            "words": 13619,
+            "wer_pct": 9.58
+          },
+          "xlong_31plus": {
+            "n_clips": 140,
+            "words": 4950,
+            "wer_pct": 7.39
+          }
+        },
+        "punct_breakdown": {
+          ".": {
+            "tp": 1054,
+            "fp": 72,
+            "fn": 59,
+            "prec_pct": 93.6,
+            "rec_pct": 94.7,
+            "f1_pct": 94.1
+          },
+          ",": {
+            "tp": 1136,
+            "fp": 279,
+            "fn": 179,
+            "prec_pct": 80.3,
+            "rec_pct": 86.4,
+            "f1_pct": 83.2
+          },
+          "?": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 2,
+            "prec_pct": 50.0,
+            "rec_pct": 33.3,
+            "f1_pct": 40.0
+          },
+          "!": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "prec_pct": 0.0,
+            "rec_pct": 0.0,
+            "f1_pct": 0.0
+          }
+        },
+        "exact_norm_matches_with_tc_mismatch": 112,
+        "exact_norm_punct_only_mismatch": 48,
+        "exact_norm_case_only_mismatch": 62,
+        "top_25_confusions": [
+          {
+            "ref": "um",
+            "hyp": "o",
+            "count": 11
+          },
+          {
+            "ref": "têm",
+            "hyp": "tem",
+            "count": 11
+          },
+          {
+            "ref": "de",
+            "hyp": "da",
+            "count": 8
+          },
+          {
+            "ref": "o",
+            "hyp": "um",
+            "count": 8
+          },
+          {
+            "ref": "à",
+            "hyp": "a",
+            "count": 6
+          },
+          {
+            "ref": "km",
+            "hyp": "quilômetros",
+            "count": 6
+          },
+          {
+            "ref": "e",
+            "hyp": "de",
+            "count": 6
+          },
+          {
+            "ref": "de",
+            "hyp": "do",
+            "count": 5
+          },
+          {
+            "ref": "seções",
+            "hyp": "sessões",
+            "count": 5
+          },
+          {
+            "ref": "na",
+            "hyp": "da",
+            "count": 5
+          },
+          {
+            "ref": "a",
+            "hyp": "à",
+            "count": 5
+          },
+          {
+            "ref": "blogues",
+            "hyp": "blogs",
+            "count": 5
+          },
+          {
+            "ref": "000",
+            "hyp": "mil",
+            "count": 4
+          },
+          {
+            "ref": "raque",
+            "hyp": "hack",
+            "count": 4
+          },
+          {
+            "ref": "com",
+            "hyp": "como",
+            "count": 4
+          },
+          {
+            "ref": "mau",
+            "hyp": "mal",
+            "count": 4
+          },
+          {
+            "ref": "chacras",
+            "hyp": "chakras",
+            "count": 3
+          },
+          {
+            "ref": "tensão",
+            "hyp": "atenção",
+            "count": 3
+          },
+          {
+            "ref": "picchu",
+            "hyp": "pitch",
+            "count": 3
+          },
+          {
+            "ref": "todas",
+            "hyp": "todos",
+            "count": 3
+          },
+          {
+            "ref": "no",
+            "hyp": "do",
+            "count": 3
+          },
+          {
+            "ref": "o",
+            "hyp": "ao",
+            "count": 3
+          },
+          {
+            "ref": "boda",
+            "hyp": "bodaboda",
+            "count": 3
+          },
+          {
+            "ref": "ohio",
+            "hyp": "raio",
+            "count": 3
+          },
+          {
+            "ref": "bien",
+            "hyp": "bem",
+            "count": 3
+          }
+        ],
+        "top_10_worst_clips": [
+          {
+            "idx": 729,
+            "n_words": 24,
+            "n_err": 25,
+            "wer": 104.2,
+            "ref": "Viajantes que visitam países com impostos altos às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas e tabaco.",
+            "hyp": "Viajando que visitam países com impostos altos, às vezes podem economizar uma plantia considerável de dinheiro, especialmente em produtos como os bebidas alcoólicas. Viajantes que visitam países com impostos altos às vezes podem economizar uma plantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas de tabaco."
+          },
+          {
+            "idx": 206,
+            "n_words": 21,
+            "n_err": 21,
+            "wer": 100.0,
+            "ref": "Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica.",
+            "hyp": "Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica. Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica."
+          },
+          {
+            "idx": 55,
+            "n_words": 27,
+            "n_err": 20,
+            "wer": 74.1,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O plano de gizé, o necrópole TX do Vale dos Mortos Egípcio conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho. Diversas turmas pequenas, diversos tempos e a grande esfunge."
+          },
+          {
+            "idx": 644,
+            "n_words": 12,
+            "n_err": 14,
+            "wer": 116.7,
+            "ref": "Seja firme ao recusar homens. Não tenha medo de se manter firme (seja por diferenças culturais ou não, isso não significa que esteja tudo bem!).",
+            "hyp": "Seja firme ou recusar homens. Não tenha medo de se manter firme, seja por diferenças culturais ou não. Isso não significa que esteja tudo bem."
+          },
+          {
+            "idx": 37,
+            "n_words": 27,
+            "n_err": 14,
+            "wer": 51.9,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O platô de Gise, ou Anecrópoli de Gizé, no Vale dos Mortos Egípcio, conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho, diversas tumbas pequenas, diversos templos e a grande esfinge."
+          },
+          {
+            "idx": 48,
+            "n_words": 8,
+            "n_err": 13,
+            "wer": 162.5,
+            "ref": "Cuidado para não deixar o tecido esquentar muito (o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras).",
+            "hyp": "Cuidado para não deixar o tecido esquentar muito, o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras."
+          },
+          {
+            "idx": 461,
+            "n_words": 8,
+            "n_err": 13,
+            "wer": 162.5,
+            "ref": "Cuidado para não deixar o tecido esquentar muito (o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras).",
+            "hyp": "Cuidado para não deixar o tecido esquentar muito, o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras."
+          },
+          {
+            "idx": 478,
+            "n_words": 11,
+            "n_err": 13,
+            "wer": 118.2,
+            "ref": "A proporção de tela desse formato (dividindo por doze para obter a menor razão entre números inteiros) é, portanto, de 3:2.",
+            "hyp": "A proporção de tela desse formato, dividindo por 12 para obter a menor razão entre os números inteiros, é, portanto, de 3 para 2."
+          },
+          {
+            "idx": 508,
+            "n_words": 11,
+            "n_err": 13,
+            "wer": 118.2,
+            "ref": "Os íons de hidrogênio são prótons que tiveram seus elétrons retirados (já que os átomos de hidrogênio consistem em um próton e um elétron).",
+            "hyp": "Os íons de hidrogênio são prótons que tiveram seus elétrons retirados, já que os átomos de hidrogênio consistem em um próton e um elétron."
+          },
+          {
+            "idx": 536,
+            "n_words": 11,
+            "n_err": 13,
+            "wer": 118.2,
+            "ref": "A proporção de tela desse formato (dividindo por doze para obter a menor razão entre números inteiros) é, portanto, de 3:2.",
+            "hyp": "A proporção de tela desse formato dividindo por 12 para obter a menor razão entre números inteiros é, portanto, T3.2."
+          }
+        ]
+      },
+      "cv_test_clean": {
+        "n_clips": 300,
+        "total_words": 1921,
+        "total_errors": 195,
+        "norm_wer_pct": 10.15,
+        "ops": {
+          "eq": 1760,
+          "sub": 139,
+          "del": 22,
+          "ins": 34
+        },
+        "ops_share_of_wer_pp": {
+          "sub": 7.24,
+          "del": 1.15,
+          "ins": 1.77
+        },
+        "error_categories_count": {
+          "oov_or_proper_noun": 46,
+          "near_miss_morphology_or_phonetic": 33,
+          "other_content_substitution": 29,
+          "ins_short_function_word": 17,
+          "del_short_function_word": 15,
+          "ins_content_word": 14,
+          "short_function_word": 12,
+          "number_digit_format": 10,
+          "split_or_merge_boundary": 8,
+          "del_content_word": 6,
+          "diacritic_only": 5
+        },
+        "error_categories_wer_pp": {
+          "oov_or_proper_noun": 2.39,
+          "near_miss_morphology_or_phonetic": 1.72,
+          "other_content_substitution": 1.51,
+          "ins_short_function_word": 0.88,
+          "del_short_function_word": 0.78,
+          "ins_content_word": 0.73,
+          "short_function_word": 0.62,
+          "number_digit_format": 0.52,
+          "split_or_merge_boundary": 0.42,
+          "del_content_word": 0.31,
+          "diacritic_only": 0.26
+        },
+        "error_categories_pct_of_errors": {
+          "oov_or_proper_noun": 23.6,
+          "near_miss_morphology_or_phonetic": 16.9,
+          "other_content_substitution": 14.9,
+          "ins_short_function_word": 8.7,
+          "del_short_function_word": 7.7,
+          "ins_content_word": 7.2,
+          "short_function_word": 6.2,
+          "number_digit_format": 5.1,
+          "split_or_merge_boundary": 4.1,
+          "del_content_word": 3.1,
+          "diacritic_only": 2.6
+        },
+        "vocab_strata": {
+          "oov_words": 49,
+          "oov_word_error_rate_pct": 71.4,
+          "oov_share_of_all_errors_pct": 17.9,
+          "rare_le5_words": 119,
+          "rare_le5_word_error_rate_pct": 51.3,
+          "rare_le5_share_of_all_errors_pct": 31.3,
+          "proper_noun_words": 79,
+          "proper_noun_error_rate_pct": 27.8,
+          "proper_noun_share_of_all_errors_pct": 11.3,
+          "in_vocab_common_words": 1800,
+          "in_vocab_common_error_rate_pct": 6.17
+        },
+        "length_buckets": {
+          "short_1_6w": {
+            "n_clips": 154,
+            "words": 573,
+            "wer_pct": 18.32
+          },
+          "med_7_15w": {
+            "n_clips": 146,
+            "words": 1348,
+            "wer_pct": 6.68
+          },
+          "long_16_30w": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          },
+          "xlong_31plus": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          }
+        },
+        "punct_breakdown": {
+          ".": {
+            "tp": 148,
+            "fp": 108,
+            "fn": 3,
+            "prec_pct": 57.8,
+            "rec_pct": 98.0,
+            "f1_pct": 72.7
+          },
+          ",": {
+            "tp": 68,
+            "fp": 19,
+            "fn": 6,
+            "prec_pct": 78.2,
+            "rec_pct": 91.9,
+            "f1_pct": 84.5
+          },
+          "?": {
+            "tp": 17,
+            "fp": 3,
+            "fn": 13,
+            "prec_pct": 85.0,
+            "rec_pct": 56.7,
+            "f1_pct": 68.0
+          },
+          "!": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 5,
+            "prec_pct": 0.0,
+            "rec_pct": 0.0,
+            "f1_pct": 0.0
+          }
+        },
+        "exact_norm_matches_with_tc_mismatch": 84,
+        "exact_norm_punct_only_mismatch": 67,
+        "exact_norm_case_only_mismatch": 15,
+        "top_25_confusions": [
+          {
+            "ref": "à",
+            "hyp": "a",
+            "count": 3
+          },
+          {
+            "ref": "um",
+            "hyp": "o",
+            "count": 2
+          },
+          {
+            "ref": "quatro",
+            "hyp": "4",
+            "count": 1
+          },
+          {
+            "ref": "caldeus",
+            "hyp": "deus",
+            "count": 1
+          },
+          {
+            "ref": "cuneiforme",
+            "hyp": "e",
+            "count": 1
+          },
+          {
+            "ref": "zigurates",
+            "hyp": "guratas",
+            "count": 1
+          },
+          {
+            "ref": "ônibus",
+            "hyp": "ônus",
+            "count": 1
+          },
+          {
+            "ref": "prestarão",
+            "hyp": "estarão",
+            "count": 1
+          },
+          {
+            "ref": "fêmea",
+            "hyp": "barnenfêmia",
+            "count": 1
+          },
+          {
+            "ref": "um",
+            "hyp": "em",
+            "count": 1
+          },
+          {
+            "ref": "mantém",
+            "hyp": "mantenha",
+            "count": 1
+          },
+          {
+            "ref": "shiva",
+            "hyp": "chuva",
+            "count": 1
+          },
+          {
+            "ref": "longá",
+            "hyp": "longar",
+            "count": 1
+          },
+          {
+            "ref": "filipe",
+            "hyp": "felipe",
+            "count": 1
+          },
+          {
+            "ref": "citi",
+            "hyp": "city",
+            "count": 1
+          },
+          {
+            "ref": "bank",
+            "hyp": "back",
+            "count": 1
+          },
+          {
+            "ref": "cento",
+            "hyp": "100",
+            "count": 1
+          },
+          {
+            "ref": "há",
+            "hyp": "é",
+            "count": 1
+          },
+          {
+            "ref": "conjunto",
+            "hyp": "jogo",
+            "count": 1
+          },
+          {
+            "ref": "tipos",
+            "hyp": "tipo",
+            "count": 1
+          },
+          {
+            "ref": "nuša",
+            "hyp": "no",
+            "count": 1
+          },
+          {
+            "ref": "derenda",
+            "hyp": "sadeiranda",
+            "count": 1
+          },
+          {
+            "ref": "virgulino",
+            "hyp": "virrolino",
+            "count": 1
+          },
+          {
+            "ref": "poça",
+            "hyp": "força",
+            "count": 1
+          },
+          {
+            "ref": "vago",
+            "hyp": "váculo",
+            "count": 1
+          }
+        ],
+        "top_10_worst_clips": [
+          {
+            "idx": 244,
+            "n_words": 1,
+            "n_err": 8,
+            "wer": 800.0,
+            "ref": "Sales",
+            "hyp": "Imagine mesmo que foi o mais gosto que."
+          },
+          {
+            "idx": 63,
+            "n_words": 6,
+            "n_err": 7,
+            "wer": 116.7,
+            "ref": "Ela viu um caracol na mesa.",
+            "hyp": "Carlos e o Carlicol não é mesmo?"
+          },
+          {
+            "idx": 222,
+            "n_words": 11,
+            "n_err": 7,
+            "wer": 63.6,
+            "ref": "Um cão bronzeado persegue um cão branco através da grama frondosa",
+            "hyp": "O cão broziador saiu cão bra através da grana frondoso."
+          },
+          {
+            "idx": 200,
+            "n_words": 4,
+            "n_err": 6,
+            "wer": 150.0,
+            "ref": "Astrum, altimo, elektronika, euroset",
+            "hyp": "Astron, áltimo, electrônica é o set."
+          },
+          {
+            "idx": 51,
+            "n_words": 4,
+            "n_err": 4,
+            "wer": 100.0,
+            "ref": "Carmelia de Brito Sales",
+            "hyp": "Carmelito Charles."
+          },
+          {
+            "idx": 197,
+            "n_words": 4,
+            "n_err": 4,
+            "wer": 100.0,
+            "ref": "Todos os aldeões aplaudiram.",
+            "hyp": "Todos não tem um dia."
+          },
+          {
+            "idx": 1,
+            "n_words": 5,
+            "n_err": 4,
+            "wer": 80.0,
+            "ref": "Amoritas, caldeus, elamitas, cuneiforme, zigurates",
+            "hyp": "Amoritas, Deus, elamitas, uniformes e guratas."
+          },
+          {
+            "idx": 205,
+            "n_words": 5,
+            "n_err": 4,
+            "wer": 80.0,
+            "ref": "Sua prima é uma juíza.",
+            "hyp": "Sua tem mais um juízo."
+          },
+          {
+            "idx": 29,
+            "n_words": 6,
+            "n_err": 4,
+            "wer": 66.7,
+            "ref": "há um conjunto limitado de tipos",
+            "hyp": "É um jogo limitado, tipo."
+          },
+          {
+            "idx": 252,
+            "n_words": 13,
+            "n_err": 4,
+            "wer": 30.8,
+            "ref": "É melhor ser uma cabeça de sardinha do que uma cauda de atum.",
+            "hyp": "É melhor ser uma cabeça de casa de vento que uma cauda de ação."
+          }
+        ]
+      },
+      "cv_test_spk": {
+        "n_clips": 300,
+        "total_words": 1921,
+        "total_errors": 261,
+        "norm_wer_pct": 13.59,
+        "ops": {
+          "eq": 1698,
+          "sub": 190,
+          "del": 33,
+          "ins": 38
+        },
+        "ops_share_of_wer_pp": {
+          "sub": 9.89,
+          "del": 1.72,
+          "ins": 1.98
+        },
+        "error_categories_count": {
+          "other_content_substitution": 57,
+          "oov_or_proper_noun": 51,
+          "near_miss_morphology_or_phonetic": 47,
+          "ins_short_function_word": 23,
+          "del_short_function_word": 20,
+          "short_function_word": 17,
+          "del_content_word": 13,
+          "ins_content_word": 12,
+          "number_digit_format": 9,
+          "split_or_merge_boundary": 6,
+          "diacritic_only": 6
+        },
+        "error_categories_wer_pp": {
+          "other_content_substitution": 2.97,
+          "oov_or_proper_noun": 2.65,
+          "near_miss_morphology_or_phonetic": 2.45,
+          "ins_short_function_word": 1.2,
+          "del_short_function_word": 1.04,
+          "short_function_word": 0.88,
+          "del_content_word": 0.68,
+          "ins_content_word": 0.62,
+          "number_digit_format": 0.47,
+          "split_or_merge_boundary": 0.31,
+          "diacritic_only": 0.31
+        },
+        "error_categories_pct_of_errors": {
+          "other_content_substitution": 21.8,
+          "oov_or_proper_noun": 19.5,
+          "near_miss_morphology_or_phonetic": 18.0,
+          "ins_short_function_word": 8.8,
+          "del_short_function_word": 7.7,
+          "short_function_word": 6.5,
+          "del_content_word": 5.0,
+          "ins_content_word": 4.6,
+          "number_digit_format": 3.4,
+          "split_or_merge_boundary": 2.3,
+          "diacritic_only": 2.3
+        },
+        "vocab_strata": {
+          "oov_words": 49,
+          "oov_word_error_rate_pct": 71.4,
+          "oov_share_of_all_errors_pct": 13.4,
+          "rare_le5_words": 119,
+          "rare_le5_word_error_rate_pct": 58.0,
+          "rare_le5_share_of_all_errors_pct": 26.4,
+          "proper_noun_words": 79,
+          "proper_noun_error_rate_pct": 35.4,
+          "proper_noun_share_of_all_errors_pct": 10.7,
+          "in_vocab_common_words": 1800,
+          "in_vocab_common_error_rate_pct": 9.28
+        },
+        "length_buckets": {
+          "short_1_6w": {
+            "n_clips": 154,
+            "words": 573,
+            "wer_pct": 20.42
+          },
+          "med_7_15w": {
+            "n_clips": 146,
+            "words": 1348,
+            "wer_pct": 10.68
+          },
+          "long_16_30w": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          },
+          "xlong_31plus": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          }
+        },
+        "punct_breakdown": {
+          ".": {
+            "tp": 148,
+            "fp": 116,
+            "fn": 3,
+            "prec_pct": 56.1,
+            "rec_pct": 98.0,
+            "f1_pct": 71.3
+          },
+          ",": {
+            "tp": 64,
+            "fp": 16,
+            "fn": 10,
+            "prec_pct": 80.0,
+            "rec_pct": 86.5,
+            "f1_pct": 83.1
+          },
+          "?": {
+            "tp": 17,
+            "fp": 2,
+            "fn": 13,
+            "prec_pct": 89.5,
+            "rec_pct": 56.7,
+            "f1_pct": 69.4
+          },
+          "!": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 5,
+            "prec_pct": 0.0,
+            "rec_pct": 0.0,
+            "f1_pct": 0.0
+          }
+        },
+        "exact_norm_matches_with_tc_mismatch": 73,
+        "exact_norm_punct_only_mismatch": 57,
+        "exact_norm_case_only_mismatch": 14,
+        "top_25_confusions": [
+          {
+            "ref": "à",
+            "hyp": "a",
+            "count": 3
+          },
+          {
+            "ref": "no",
+            "hyp": "do",
+            "count": 2
+          },
+          {
+            "ref": "em",
+            "hyp": "e",
+            "count": 2
+          },
+          {
+            "ref": "quatro",
+            "hyp": "4",
+            "count": 1
+          },
+          {
+            "ref": "caldeus",
+            "hyp": "cadeus",
+            "count": 1
+          },
+          {
+            "ref": "cuneiforme",
+            "hyp": "e",
+            "count": 1
+          },
+          {
+            "ref": "zigurates",
+            "hyp": "buracos",
+            "count": 1
+          },
+          {
+            "ref": "ato",
+            "hyp": "atle",
+            "count": 1
+          },
+          {
+            "ref": "à",
+            "hyp": "pode",
+            "count": 1
+          },
+          {
+            "ref": "embaixada",
+            "hyp": "baixar",
+            "count": 1
+          },
+          {
+            "ref": "prestarão",
+            "hyp": "estarão",
+            "count": 1
+          },
+          {
+            "ref": "fêmea",
+            "hyp": "barnetênia",
+            "count": 1
+          },
+          {
+            "ref": "um",
+            "hyp": "em",
+            "count": 1
+          },
+          {
+            "ref": "mantém",
+            "hyp": "mantenha",
+            "count": 1
+          },
+          {
+            "ref": "no",
+            "hyp": "em",
+            "count": 1
+          },
+          {
+            "ref": "shiva",
+            "hyp": "chuva",
+            "count": 1
+          },
+          {
+            "ref": "longá",
+            "hyp": "longar",
+            "count": 1
+          },
+          {
+            "ref": "filipe",
+            "hyp": "felipe",
+            "count": 1
+          },
+          {
+            "ref": "citi",
+            "hyp": "sick",
+            "count": 1
+          },
+          {
+            "ref": "bank",
+            "hyp": "back",
+            "count": 1
+          },
+          {
+            "ref": "atalanta",
+            "hyp": "talanda",
+            "count": 1
+          },
+          {
+            "ref": "cento",
+            "hyp": "100",
+            "count": 1
+          },
+          {
+            "ref": "de",
+            "hyp": "ambos",
+            "count": 1
+          },
+          {
+            "ref": "tipos",
+            "hyp": "noitavativo",
+            "count": 1
+          },
+          {
+            "ref": "nuša",
+            "hyp": "no",
+            "count": 1
+          }
+        ],
+        "top_10_worst_clips": [
+          {
+            "idx": 10,
+            "n_words": 9,
+            "n_err": 7,
+            "wer": 77.8,
+            "ref": "O ato também foi feito em frente à embaixada",
+            "hyp": "O Atle também pode baixar."
+          },
+          {
+            "idx": 29,
+            "n_words": 6,
+            "n_err": 6,
+            "wer": 100.0,
+            "ref": "há um conjunto limitado de tipos",
+            "hyp": "Ambos noitavativo."
+          },
+          {
+            "idx": 63,
+            "n_words": 6,
+            "n_err": 6,
+            "wer": 100.0,
+            "ref": "Ela viu um caracol na mesa.",
+            "hyp": "Cala de um carico não é mesmo?"
+          },
+          {
+            "idx": 214,
+            "n_words": 7,
+            "n_err": 6,
+            "wer": 85.7,
+            "ref": "opioides endógenos, exógenos, neurotransmissor, agonistas, narcóticos, opiáceos",
+            "hyp": "O pior é diz endógenos, exógenos, neurotransmissor, agonistas, hecóticos, copiados."
+          },
+          {
+            "idx": 205,
+            "n_words": 5,
+            "n_err": 5,
+            "wer": 100.0,
+            "ref": "Sua prima é uma juíza.",
+            "hyp": "Só tem mais um juízo."
+          },
+          {
+            "idx": 222,
+            "n_words": 11,
+            "n_err": 5,
+            "wer": 45.5,
+            "ref": "Um cão bronzeado persegue um cão branco através da grama frondosa",
+            "hyp": "O cão broziador saiu cão bra através da grama frondosa."
+          },
+          {
+            "idx": 198,
+            "n_words": 14,
+            "n_err": 5,
+            "wer": 35.7,
+            "ref": "Ele tomava o chá de cacto de peyote, uma droga alucinógena e psicodélica legal",
+            "hyp": "Ele tomava o chat de cacto de payote, uma droga dos sinos nepsicodélica legal."
+          },
+          {
+            "idx": 200,
+            "n_words": 4,
+            "n_err": 4,
+            "wer": 100.0,
+            "ref": "Astrum, altimo, elektronika, euroset",
+            "hyp": "Astron, áltimo, electrônica, heuroset."
+          },
+          {
+            "idx": 1,
+            "n_words": 5,
+            "n_err": 4,
+            "wer": 80.0,
+            "ref": "Amoritas, caldeus, elamitas, cuneiforme, zigurates",
+            "hyp": "Amoritas, cadeus, elamitas, uniformes e buracos."
+          },
+          {
+            "idx": 242,
+            "n_words": 6,
+            "n_err": 4,
+            "wer": 66.7,
+            "ref": "A ganância comeu o bolo inteiro.",
+            "hyp": "A ganância como eu voltei."
+          }
+        ]
+      }
+    },
+    "mckp75_greedy": {
+      "fleurs_test_clean": {
+        "n_clips": 909,
+        "total_words": 20487,
+        "total_errors": 1909,
+        "norm_wer_pct": 9.32,
+        "ops": {
+          "eq": 19265,
+          "sub": 1042,
+          "del": 180,
+          "ins": 687
+        },
+        "ops_share_of_wer_pp": {
+          "sub": 5.09,
+          "del": 0.88,
+          "ins": 3.35
+        },
+        "error_categories_count": {
+          "oov_or_proper_noun": 417,
+          "ins_short_function_word": 352,
+          "ins_content_word": 321,
+          "near_miss_morphology_or_phonetic": 231,
+          "other_content_substitution": 134,
+          "number_digit_format": 120,
+          "del_short_function_word": 108,
+          "short_function_word": 79,
+          "split_or_merge_boundary": 78,
+          "del_content_word": 47,
+          "diacritic_only": 22
+        },
+        "error_categories_wer_pp": {
+          "oov_or_proper_noun": 2.04,
+          "ins_short_function_word": 1.72,
+          "ins_content_word": 1.57,
+          "near_miss_morphology_or_phonetic": 1.13,
+          "other_content_substitution": 0.65,
+          "number_digit_format": 0.59,
+          "del_short_function_word": 0.53,
+          "short_function_word": 0.39,
+          "split_or_merge_boundary": 0.38,
+          "del_content_word": 0.23,
+          "diacritic_only": 0.11
+        },
+        "error_categories_pct_of_errors": {
+          "oov_or_proper_noun": 21.8,
+          "ins_short_function_word": 18.4,
+          "ins_content_word": 16.8,
+          "near_miss_morphology_or_phonetic": 12.1,
+          "other_content_substitution": 7.0,
+          "number_digit_format": 6.3,
+          "del_short_function_word": 5.7,
+          "short_function_word": 4.1,
+          "split_or_merge_boundary": 4.1,
+          "del_content_word": 2.5,
+          "diacritic_only": 1.2
+        },
+        "vocab_strata": {
+          "oov_words": 396,
+          "oov_word_error_rate_pct": 63.6,
+          "oov_share_of_all_errors_pct": 13.2,
+          "rare_le5_words": 1043,
+          "rare_le5_word_error_rate_pct": 41.2,
+          "rare_le5_share_of_all_errors_pct": 22.5,
+          "proper_noun_words": 1186,
+          "proper_noun_error_rate_pct": 32.3,
+          "proper_noun_share_of_all_errors_pct": 20.1,
+          "in_vocab_common_words": 19087,
+          "in_vocab_common_error_rate_pct": 3.88
+        },
+        "length_buckets": {
+          "short_1_6w": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          },
+          "med_7_15w": {
+            "n_clips": 157,
+            "words": 1918,
+            "wer_pct": 18.14
+          },
+          "long_16_30w": {
+            "n_clips": 612,
+            "words": 13619,
+            "wer_pct": 8.91
+          },
+          "xlong_31plus": {
+            "n_clips": 140,
+            "words": 4950,
+            "wer_pct": 7.03
+          }
+        },
+        "punct_breakdown": {
+          ".": {
+            "tp": 1066,
+            "fp": 79,
+            "fn": 47,
+            "prec_pct": 93.1,
+            "rec_pct": 95.8,
+            "f1_pct": 94.4
+          },
+          ",": {
+            "tp": 1090,
+            "fp": 205,
+            "fn": 225,
+            "prec_pct": 84.2,
+            "rec_pct": 82.9,
+            "f1_pct": 83.5
+          },
+          "?": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 2,
+            "prec_pct": 100.0,
+            "rec_pct": 33.3,
+            "f1_pct": 50.0
+          },
+          "!": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "prec_pct": 0.0,
+            "rec_pct": 0.0,
+            "f1_pct": 0.0
+          }
+        },
+        "exact_norm_matches_with_tc_mismatch": 120,
+        "exact_norm_punct_only_mismatch": 55,
+        "exact_norm_case_only_mismatch": 62,
+        "top_25_confusions": [
+          {
+            "ref": "de",
+            "hyp": "da",
+            "count": 11
+          },
+          {
+            "ref": "têm",
+            "hyp": "tem",
+            "count": 9
+          },
+          {
+            "ref": "km",
+            "hyp": "quilômetros",
+            "count": 6
+          },
+          {
+            "ref": "o",
+            "hyp": "um",
+            "count": 6
+          },
+          {
+            "ref": "de",
+            "hyp": "do",
+            "count": 5
+          },
+          {
+            "ref": "gizé",
+            "hyp": "gise",
+            "count": 5
+          },
+          {
+            "ref": "à",
+            "hyp": "a",
+            "count": 5
+          },
+          {
+            "ref": "seções",
+            "hyp": "sessões",
+            "count": 5
+          },
+          {
+            "ref": "um",
+            "hyp": "o",
+            "count": 5
+          },
+          {
+            "ref": "a",
+            "hyp": "à",
+            "count": 5
+          },
+          {
+            "ref": "blogues",
+            "hyp": "blogs",
+            "count": 5
+          },
+          {
+            "ref": "000",
+            "hyp": "mil",
+            "count": 4
+          },
+          {
+            "ref": "e",
+            "hyp": "em",
+            "count": 4
+          },
+          {
+            "ref": "martelly",
+            "hyp": "martelli",
+            "count": 4
+          },
+          {
+            "ref": "mau",
+            "hyp": "mal",
+            "count": 4
+          },
+          {
+            "ref": "30",
+            "hyp": "meia",
+            "count": 4
+          },
+          {
+            "ref": "20",
+            "hyp": "vinte",
+            "count": 3
+          },
+          {
+            "ref": "chacras",
+            "hyp": "chakras",
+            "count": 3
+          },
+          {
+            "ref": "70",
+            "hyp": "setenta",
+            "count": 3
+          },
+          {
+            "ref": "como",
+            "hyp": "com",
+            "count": 3
+          },
+          {
+            "ref": "tensão",
+            "hyp": "atenção",
+            "count": 3
+          },
+          {
+            "ref": "cento",
+            "hyp": "30",
+            "count": 3
+          },
+          {
+            "ref": "todas",
+            "hyp": "todos",
+            "count": 3
+          },
+          {
+            "ref": "élevé",
+            "hyp": "educado",
+            "count": 3
+          },
+          {
+            "ref": "erik",
+            "hyp": "eric",
+            "count": 3
+          }
+        ],
+        "top_10_worst_clips": [
+          {
+            "idx": 729,
+            "n_words": 24,
+            "n_err": 23,
+            "wer": 95.8,
+            "ref": "Viajantes que visitam países com impostos altos às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas e tabaco.",
+            "hyp": "Viajante que visitam países com impostos altos às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas. Viajantes que visitam países com impostos altos, às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas em tabaco."
+          },
+          {
+            "idx": 206,
+            "n_words": 21,
+            "n_err": 21,
+            "wer": 100.0,
+            "ref": "Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica.",
+            "hyp": "Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica. Ligas são simplesmente uma mistura de dois ou mais metais, não se esqueça de que existem muitos elementos na tabela periódica."
+          },
+          {
+            "idx": 55,
+            "n_words": 27,
+            "n_err": 17,
+            "wer": 63.0,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O platô de gizé, o necrópole DGZ no Vale dos Mortos Egípcio conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho. Diversas tumbas pequenas, diversos tempos e a grande suje."
+          },
+          {
+            "idx": 749,
+            "n_words": 34,
+            "n_err": 17,
+            "wer": 50.0,
+            "ref": "Existem vários horários de saída de ônibus da estação rodoviária interdistrital (do outro lado do rio) durante o dia, mas a maioria, especialmente os que vão para o leste e Jakar/Bumthang, sai entre 06:30 e 07:30.",
+            "hyp": "Existem vários horários de saída de ônibus da estação rodoviária e interdistrital, do outro lado do rio durante o dia, mas a maioria, especialmente aos que vão para o leste e Jacar Ban Teng, saem entre 6 e meia e 7 e meia."
+          },
+          {
+            "idx": 644,
+            "n_words": 12,
+            "n_err": 14,
+            "wer": 116.7,
+            "ref": "Seja firme ao recusar homens. Não tenha medo de se manter firme (seja por diferenças culturais ou não, isso não significa que esteja tudo bem!).",
+            "hyp": "Seja firme ou recusar homens, não tenha medo de se manter firme, seja por diferenças culturais ou não, isso não significa que esteja tudo bem."
+          },
+          {
+            "idx": 37,
+            "n_words": 27,
+            "n_err": 14,
+            "wer": 51.9,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O platô de Gise ou Anecrópoli de Gizé, no Vale dos Mortos Egípcio, conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho, diversas tumbas pequenas, diversos templos e a grande esfinge."
+          },
+          {
+            "idx": 622,
+            "n_words": 27,
+            "n_err": 14,
+            "wer": 51.9,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O platô de Gizé, ou a necrópole de Gise, do Vale dos Mortos, Egípcio, conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho, diversas tumbas pequenas, diversos tempos e a grande esfinge."
+          },
+          {
+            "idx": 512,
+            "n_words": 34,
+            "n_err": 14,
+            "wer": 41.2,
+            "ref": "Existem vários horários de saída de ônibus da estação rodoviária interdistrital (do outro lado do rio) durante o dia, mas a maioria, especialmente os que vão para o leste e Jakar/Bumthang, sai entre 06:30 e 07:30.",
+            "hyp": "Existem vários horários de saída de ônibus da estação rodoviária interdistrital, do outro lado do rio durante o dia, mas a maioria, especialmente os que vão para o leste e Jacar Bunthang, saem entre 6 e meia e 7 e meia."
+          },
+          {
+            "idx": 48,
+            "n_words": 8,
+            "n_err": 13,
+            "wer": 162.5,
+            "ref": "Cuidado para não deixar o tecido esquentar muito (o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras).",
+            "hyp": "Cuidado para não deixar o tecido esquentar muito, o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras."
+          },
+          {
+            "idx": 461,
+            "n_words": 8,
+            "n_err": 13,
+            "wer": 162.5,
+            "ref": "Cuidado para não deixar o tecido esquentar muito (o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras).",
+            "hyp": "Cuidado para não deixar o tecido esquentar muito, o que pode fazê-lo encolher ou em casos mais graves causar queimaduras."
+          }
+        ]
+      },
+      "fleurs_test_spk": {
+        "n_clips": 909,
+        "total_words": 20487,
+        "total_errors": 2182,
+        "norm_wer_pct": 10.65,
+        "ops": {
+          "eq": 19006,
+          "sub": 1271,
+          "del": 210,
+          "ins": 701
+        },
+        "ops_share_of_wer_pp": {
+          "sub": 6.2,
+          "del": 1.03,
+          "ins": 3.42
+        },
+        "error_categories_count": {
+          "oov_or_proper_noun": 456,
+          "ins_short_function_word": 369,
+          "ins_content_word": 321,
+          "near_miss_morphology_or_phonetic": 287,
+          "other_content_substitution": 231,
+          "number_digit_format": 135,
+          "del_short_function_word": 126,
+          "short_function_word": 108,
+          "del_content_word": 65,
+          "split_or_merge_boundary": 60,
+          "diacritic_only": 24
+        },
+        "error_categories_wer_pp": {
+          "oov_or_proper_noun": 2.23,
+          "ins_short_function_word": 1.8,
+          "ins_content_word": 1.57,
+          "near_miss_morphology_or_phonetic": 1.4,
+          "other_content_substitution": 1.13,
+          "number_digit_format": 0.66,
+          "del_short_function_word": 0.62,
+          "short_function_word": 0.53,
+          "del_content_word": 0.32,
+          "split_or_merge_boundary": 0.29,
+          "diacritic_only": 0.12
+        },
+        "error_categories_pct_of_errors": {
+          "oov_or_proper_noun": 20.9,
+          "ins_short_function_word": 16.9,
+          "ins_content_word": 14.7,
+          "near_miss_morphology_or_phonetic": 13.2,
+          "other_content_substitution": 10.6,
+          "number_digit_format": 6.2,
+          "del_short_function_word": 5.8,
+          "short_function_word": 4.9,
+          "del_content_word": 3.0,
+          "split_or_merge_boundary": 2.7,
+          "diacritic_only": 1.1
+        },
+        "vocab_strata": {
+          "oov_words": 396,
+          "oov_word_error_rate_pct": 66.9,
+          "oov_share_of_all_errors_pct": 12.1,
+          "rare_le5_words": 1043,
+          "rare_le5_word_error_rate_pct": 45.4,
+          "rare_le5_share_of_all_errors_pct": 21.7,
+          "proper_noun_words": 1186,
+          "proper_noun_error_rate_pct": 35.2,
+          "proper_noun_share_of_all_errors_pct": 19.2,
+          "in_vocab_common_words": 19087,
+          "in_vocab_common_error_rate_pct": 5.0
+        },
+        "length_buckets": {
+          "short_1_6w": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          },
+          "med_7_15w": {
+            "n_clips": 157,
+            "words": 1918,
+            "wer_pct": 20.13
+          },
+          "long_16_30w": {
+            "n_clips": 612,
+            "words": 13619,
+            "wer_pct": 10.07
+          },
+          "xlong_31plus": {
+            "n_clips": 140,
+            "words": 4950,
+            "wer_pct": 8.59
+          }
+        },
+        "punct_breakdown": {
+          ".": {
+            "tp": 1065,
+            "fp": 80,
+            "fn": 48,
+            "prec_pct": 93.0,
+            "rec_pct": 95.7,
+            "f1_pct": 94.3
+          },
+          ",": {
+            "tp": 1078,
+            "fp": 195,
+            "fn": 237,
+            "prec_pct": 84.7,
+            "rec_pct": 82.0,
+            "f1_pct": 83.3
+          },
+          "?": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 2,
+            "prec_pct": 100.0,
+            "rec_pct": 33.3,
+            "f1_pct": 50.0
+          },
+          "!": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "prec_pct": 0.0,
+            "rec_pct": 0.0,
+            "f1_pct": 0.0
+          }
+        },
+        "exact_norm_matches_with_tc_mismatch": 101,
+        "exact_norm_punct_only_mismatch": 44,
+        "exact_norm_case_only_mismatch": 55,
+        "top_25_confusions": [
+          {
+            "ref": "têm",
+            "hyp": "tem",
+            "count": 11
+          },
+          {
+            "ref": "um",
+            "hyp": "o",
+            "count": 11
+          },
+          {
+            "ref": "o",
+            "hyp": "um",
+            "count": 10
+          },
+          {
+            "ref": "de",
+            "hyp": "da",
+            "count": 9
+          },
+          {
+            "ref": "de",
+            "hyp": "do",
+            "count": 6
+          },
+          {
+            "ref": "km",
+            "hyp": "quilômetros",
+            "count": 6
+          },
+          {
+            "ref": "à",
+            "hyp": "a",
+            "count": 5
+          },
+          {
+            "ref": "seções",
+            "hyp": "sessões",
+            "count": 5
+          },
+          {
+            "ref": "na",
+            "hyp": "da",
+            "count": 5
+          },
+          {
+            "ref": "a",
+            "hyp": "à",
+            "count": 5
+          },
+          {
+            "ref": "gizé",
+            "hyp": "gise",
+            "count": 4
+          },
+          {
+            "ref": "no",
+            "hyp": "do",
+            "count": 4
+          },
+          {
+            "ref": "000",
+            "hyp": "mil",
+            "count": 4
+          },
+          {
+            "ref": "e",
+            "hyp": "em",
+            "count": 4
+          },
+          {
+            "ref": "e",
+            "hyp": "de",
+            "count": 4
+          },
+          {
+            "ref": "blogues",
+            "hyp": "blogs",
+            "count": 4
+          },
+          {
+            "ref": "chacras",
+            "hyp": "chakras",
+            "count": 3
+          },
+          {
+            "ref": "70",
+            "hyp": "setenta",
+            "count": 3
+          },
+          {
+            "ref": "como",
+            "hyp": "com",
+            "count": 3
+          },
+          {
+            "ref": "a",
+            "hyp": "uma",
+            "count": 3
+          },
+          {
+            "ref": "tensão",
+            "hyp": "atenção",
+            "count": 3
+          },
+          {
+            "ref": "12h",
+            "hyp": "de",
+            "count": 3
+          },
+          {
+            "ref": "gmt",
+            "hyp": "mt",
+            "count": 3
+          },
+          {
+            "ref": "todas",
+            "hyp": "todos",
+            "count": 3
+          },
+          {
+            "ref": "bien",
+            "hyp": "bem",
+            "count": 3
+          }
+        ],
+        "top_10_worst_clips": [
+          {
+            "idx": 729,
+            "n_words": 24,
+            "n_err": 24,
+            "wer": 100.0,
+            "ref": "Viajantes que visitam países com impostos altos às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas e tabaco.",
+            "hyp": "Viajando que visitam países com impostos altos, às vezes podem economizar uma plantia considerável de dinheiro, especialmente em produtos como os bebedas alcoólicas. Viajantes que visitam países com impostos altos às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas e tabacos."
+          },
+          {
+            "idx": 206,
+            "n_words": 21,
+            "n_err": 21,
+            "wer": 100.0,
+            "ref": "Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica.",
+            "hyp": "Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica. Igas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica."
+          },
+          {
+            "idx": 55,
+            "n_words": 27,
+            "n_err": 21,
+            "wer": 77.8,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O plano de XZ, o necrópole TX do Vale dos Mortos Egípcio conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho. Diversas turmas pequenas, diversos tempos e a grande esfunge."
+          },
+          {
+            "idx": 749,
+            "n_words": 34,
+            "n_err": 16,
+            "wer": 47.1,
+            "ref": "Existem vários horários de saída de ônibus da estação rodoviária interdistrital (do outro lado do rio) durante o dia, mas a maioria, especialmente os que vão para o leste e Jakar/Bumthang, sai entre 06:30 e 07:30.",
+            "hyp": "Existem vários horários de saída de ônibus da estação rodoviária e interdistrital do outro lado do rio durante o dia, mas a maioria, especialmente os que vão para o leste e Jacar Ban Teng saem entre 6 e meia 7 e meia."
+          },
+          {
+            "idx": 37,
+            "n_words": 27,
+            "n_err": 15,
+            "wer": 55.6,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O platô de Gise ou Anecrópoli de Giser, no Vale dos Mortos Egípcio, conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho, diversas tumbas pequenas, diversos templos e a grande esfinge."
+          },
+          {
+            "idx": 644,
+            "n_words": 12,
+            "n_err": 14,
+            "wer": 116.7,
+            "ref": "Seja firme ao recusar homens. Não tenha medo de se manter firme (seja por diferenças culturais ou não, isso não significa que esteja tudo bem!).",
+            "hyp": "Seja firme ou recusar homens. Não tenha medo de se manter firme, seja por diferenças culturais ou não. Isso não significa que esteja tudo bem."
+          },
+          {
+            "idx": 622,
+            "n_words": 27,
+            "n_err": 14,
+            "wer": 51.9,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O platô de Gise, ou a necrópole de Gise, no Vale dos Mortos, Egípcio, conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho, diversas tumbas pequenas, diversos tempos e a grande esfinge."
+          },
+          {
+            "idx": 48,
+            "n_words": 8,
+            "n_err": 13,
+            "wer": 162.5,
+            "ref": "Cuidado para não deixar o tecido esquentar muito (o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras).",
+            "hyp": "Cuidado para não deixar o tecido esquentar muito, o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras."
+          },
+          {
+            "idx": 461,
+            "n_words": 8,
+            "n_err": 13,
+            "wer": 162.5,
+            "ref": "Cuidado para não deixar o tecido esquentar muito (o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras).",
+            "hyp": "Cuidado para não deixar o tecido esquentar muito, o que pode fazê-lo encolher ou em casos mais graves causar queimaduras."
+          },
+          {
+            "idx": 478,
+            "n_words": 11,
+            "n_err": 13,
+            "wer": 118.2,
+            "ref": "A proporção de tela desse formato (dividindo por doze para obter a menor razão entre números inteiros) é, portanto, de 3:2.",
+            "hyp": "A proporção de tela desse formato, dividindo por 12 para obter a menor razão entre os números inteiros, é, portanto, de 3 para 2."
+          }
+        ]
+      },
+      "cv_test_clean": {
+        "n_clips": 300,
+        "total_words": 1921,
+        "total_errors": 219,
+        "norm_wer_pct": 11.4,
+        "ops": {
+          "eq": 1746,
+          "sub": 154,
+          "del": 21,
+          "ins": 44
+        },
+        "ops_share_of_wer_pp": {
+          "sub": 8.02,
+          "del": 1.09,
+          "ins": 2.29
+        },
+        "error_categories_count": {
+          "oov_or_proper_noun": 47,
+          "near_miss_morphology_or_phonetic": 39,
+          "other_content_substitution": 34,
+          "ins_short_function_word": 25,
+          "ins_content_word": 15,
+          "del_short_function_word": 13,
+          "short_function_word": 13,
+          "number_digit_format": 10,
+          "split_or_merge_boundary": 10,
+          "del_content_word": 7,
+          "diacritic_only": 6
+        },
+        "error_categories_wer_pp": {
+          "oov_or_proper_noun": 2.45,
+          "near_miss_morphology_or_phonetic": 2.03,
+          "other_content_substitution": 1.77,
+          "ins_short_function_word": 1.3,
+          "ins_content_word": 0.78,
+          "del_short_function_word": 0.68,
+          "short_function_word": 0.68,
+          "number_digit_format": 0.52,
+          "split_or_merge_boundary": 0.52,
+          "del_content_word": 0.36,
+          "diacritic_only": 0.31
+        },
+        "error_categories_pct_of_errors": {
+          "oov_or_proper_noun": 21.5,
+          "near_miss_morphology_or_phonetic": 17.8,
+          "other_content_substitution": 15.5,
+          "ins_short_function_word": 11.4,
+          "ins_content_word": 6.8,
+          "del_short_function_word": 5.9,
+          "short_function_word": 5.9,
+          "number_digit_format": 4.6,
+          "split_or_merge_boundary": 4.6,
+          "del_content_word": 3.2,
+          "diacritic_only": 2.7
+        },
+        "vocab_strata": {
+          "oov_words": 49,
+          "oov_word_error_rate_pct": 65.3,
+          "oov_share_of_all_errors_pct": 14.6,
+          "rare_le5_words": 119,
+          "rare_le5_word_error_rate_pct": 55.5,
+          "rare_le5_share_of_all_errors_pct": 30.1,
+          "proper_noun_words": 79,
+          "proper_noun_error_rate_pct": 34.2,
+          "proper_noun_share_of_all_errors_pct": 12.3,
+          "in_vocab_common_words": 1800,
+          "in_vocab_common_error_rate_pct": 6.83
+        },
+        "length_buckets": {
+          "short_1_6w": {
+            "n_clips": 154,
+            "words": 573,
+            "wer_pct": 20.42
+          },
+          "med_7_15w": {
+            "n_clips": 146,
+            "words": 1348,
+            "wer_pct": 7.57
+          },
+          "long_16_30w": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          },
+          "xlong_31plus": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          }
+        },
+        "punct_breakdown": {
+          ".": {
+            "tp": 147,
+            "fp": 93,
+            "fn": 4,
+            "prec_pct": 61.3,
+            "rec_pct": 97.4,
+            "f1_pct": 75.2
+          },
+          ",": {
+            "tp": 60,
+            "fp": 11,
+            "fn": 14,
+            "prec_pct": 84.5,
+            "rec_pct": 81.1,
+            "f1_pct": 82.8
+          },
+          "?": {
+            "tp": 19,
+            "fp": 1,
+            "fn": 11,
+            "prec_pct": 95.0,
+            "rec_pct": 63.3,
+            "f1_pct": 76.0
+          },
+          "!": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 5,
+            "prec_pct": 0.0,
+            "rec_pct": 0.0,
+            "f1_pct": 0.0
+          }
+        },
+        "exact_norm_matches_with_tc_mismatch": 78,
+        "exact_norm_punct_only_mismatch": 61,
+        "exact_norm_case_only_mismatch": 15,
+        "top_25_confusions": [
+          {
+            "ref": "à",
+            "hyp": "a",
+            "count": 3
+          },
+          {
+            "ref": "um",
+            "hyp": "o",
+            "count": 2
+          },
+          {
+            "ref": "quatro",
+            "hyp": "4",
+            "count": 1
+          },
+          {
+            "ref": "caldeus",
+            "hyp": "cadeus",
+            "count": 1
+          },
+          {
+            "ref": "cuneiforme",
+            "hyp": "e",
+            "count": 1
+          },
+          {
+            "ref": "zigurates",
+            "hyp": "grats",
+            "count": 1
+          },
+          {
+            "ref": "ônibus",
+            "hyp": "ônus",
+            "count": 1
+          },
+          {
+            "ref": "prestarão",
+            "hyp": "estarão",
+            "count": 1
+          },
+          {
+            "ref": "fêmea",
+            "hyp": "barnenfêmea",
+            "count": 1
+          },
+          {
+            "ref": "um",
+            "hyp": "em",
+            "count": 1
+          },
+          {
+            "ref": "mantém",
+            "hyp": "mantenha",
+            "count": 1
+          },
+          {
+            "ref": "shiva",
+            "hyp": "chuva",
+            "count": 1
+          },
+          {
+            "ref": "longá",
+            "hyp": "longar",
+            "count": 1
+          },
+          {
+            "ref": "filipe",
+            "hyp": "felipe",
+            "count": 1
+          },
+          {
+            "ref": "citi",
+            "hyp": "city",
+            "count": 1
+          },
+          {
+            "ref": "bank",
+            "hyp": "back",
+            "count": 1
+          },
+          {
+            "ref": "cento",
+            "hyp": "100",
+            "count": 1
+          },
+          {
+            "ref": "conjunto",
+            "hyp": "ambos",
+            "count": 1
+          },
+          {
+            "ref": "limitado",
+            "hyp": "outros",
+            "count": 1
+          },
+          {
+            "ref": "de",
+            "hyp": "limitados",
+            "count": 1
+          },
+          {
+            "ref": "tipos",
+            "hyp": "tipo",
+            "count": 1
+          },
+          {
+            "ref": "nuša",
+            "hyp": "no",
+            "count": 1
+          },
+          {
+            "ref": "derenda",
+            "hyp": "saderenda",
+            "count": 1
+          },
+          {
+            "ref": "virgulino",
+            "hyp": "virrolino",
+            "count": 1
+          },
+          {
+            "ref": "poça",
+            "hyp": "força",
+            "count": 1
+          }
+        ],
+        "top_10_worst_clips": [
+          {
+            "idx": 244,
+            "n_words": 1,
+            "n_err": 9,
+            "wer": 900.0,
+            "ref": "Sales",
+            "hyp": "Imagine mesmo que foi o faliço mais gosto que."
+          },
+          {
+            "idx": 197,
+            "n_words": 4,
+            "n_err": 8,
+            "wer": 200.0,
+            "ref": "Todos os aldeões aplaudiram.",
+            "hyp": "Todos não tem o ainda que é um dia."
+          },
+          {
+            "idx": 63,
+            "n_words": 6,
+            "n_err": 7,
+            "wer": 116.7,
+            "ref": "Ela viu um caracol na mesa.",
+            "hyp": "Carlos e o Carlicol não é mesmo."
+          },
+          {
+            "idx": 222,
+            "n_words": 11,
+            "n_err": 7,
+            "wer": 63.6,
+            "ref": "Um cão bronzeado persegue um cão branco através da grama frondosa",
+            "hyp": "O cão broziador saiu cão bra através da grana frontosa."
+          },
+          {
+            "idx": 29,
+            "n_words": 6,
+            "n_err": 6,
+            "wer": 100.0,
+            "ref": "há um conjunto limitado de tipos",
+            "hyp": "Ambos outros limitados tipo"
+          },
+          {
+            "idx": 108,
+            "n_words": 6,
+            "n_err": 5,
+            "wer": 83.3,
+            "ref": "Petra, Machu Picchu, Coliseu, Taj Mahal",
+            "hyp": "Petra, bate o pitch, coliseu, Tasmarral."
+          },
+          {
+            "idx": 51,
+            "n_words": 4,
+            "n_err": 4,
+            "wer": 100.0,
+            "ref": "Carmelia de Brito Sales",
+            "hyp": "Carmelia deve ter o Charles."
+          },
+          {
+            "idx": 1,
+            "n_words": 5,
+            "n_err": 4,
+            "wer": 80.0,
+            "ref": "Amoritas, caldeus, elamitas, cuneiforme, zigurates",
+            "hyp": "Amoritas, Cadeus, Elamitas, Unneiformes e Grats."
+          },
+          {
+            "idx": 205,
+            "n_words": 5,
+            "n_err": 4,
+            "wer": 80.0,
+            "ref": "Sua prima é uma juíza.",
+            "hyp": "Sua tem mais um juízo."
+          },
+          {
+            "idx": 235,
+            "n_words": 9,
+            "n_err": 4,
+            "wer": 44.4,
+            "ref": "O jogador de beisebol dá um soco na bola.",
+            "hyp": "O jogador de David vai dar um suco na bola."
+          }
+        ]
+      },
+      "cv_test_spk": {
+        "n_clips": 300,
+        "total_words": 1921,
+        "total_errors": 285,
+        "norm_wer_pct": 14.84,
+        "ops": {
+          "eq": 1683,
+          "sub": 213,
+          "del": 25,
+          "ins": 47
+        },
+        "ops_share_of_wer_pp": {
+          "sub": 11.09,
+          "del": 1.3,
+          "ins": 2.45
+        },
+        "error_categories_count": {
+          "near_miss_morphology_or_phonetic": 59,
+          "oov_or_proper_noun": 58,
+          "other_content_substitution": 56,
+          "ins_short_function_word": 27,
+          "short_function_word": 20,
+          "ins_content_word": 16,
+          "del_short_function_word": 16,
+          "number_digit_format": 12,
+          "del_content_word": 9,
+          "split_or_merge_boundary": 8,
+          "diacritic_only": 4
+        },
+        "error_categories_wer_pp": {
+          "near_miss_morphology_or_phonetic": 3.07,
+          "oov_or_proper_noun": 3.02,
+          "other_content_substitution": 2.92,
+          "ins_short_function_word": 1.41,
+          "short_function_word": 1.04,
+          "ins_content_word": 0.83,
+          "del_short_function_word": 0.83,
+          "number_digit_format": 0.62,
+          "del_content_word": 0.47,
+          "split_or_merge_boundary": 0.42,
+          "diacritic_only": 0.21
+        },
+        "error_categories_pct_of_errors": {
+          "near_miss_morphology_or_phonetic": 20.7,
+          "oov_or_proper_noun": 20.4,
+          "other_content_substitution": 19.6,
+          "ins_short_function_word": 9.5,
+          "short_function_word": 7.0,
+          "ins_content_word": 5.6,
+          "del_short_function_word": 5.6,
+          "number_digit_format": 4.2,
+          "del_content_word": 3.2,
+          "split_or_merge_boundary": 2.8,
+          "diacritic_only": 1.4
+        },
+        "vocab_strata": {
+          "oov_words": 49,
+          "oov_word_error_rate_pct": 69.4,
+          "oov_share_of_all_errors_pct": 11.9,
+          "rare_le5_words": 119,
+          "rare_le5_word_error_rate_pct": 61.3,
+          "rare_le5_share_of_all_errors_pct": 25.6,
+          "proper_noun_words": 79,
+          "proper_noun_error_rate_pct": 40.5,
+          "proper_noun_share_of_all_errors_pct": 11.2,
+          "in_vocab_common_words": 1800,
+          "in_vocab_common_error_rate_pct": 9.94
+        },
+        "length_buckets": {
+          "short_1_6w": {
+            "n_clips": 154,
+            "words": 573,
+            "wer_pct": 21.99
+          },
+          "med_7_15w": {
+            "n_clips": 146,
+            "words": 1348,
+            "wer_pct": 11.8
+          },
+          "long_16_30w": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          },
+          "xlong_31plus": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          }
+        },
+        "punct_breakdown": {
+          ".": {
+            "tp": 149,
+            "fp": 103,
+            "fn": 2,
+            "prec_pct": 59.1,
+            "rec_pct": 98.7,
+            "f1_pct": 73.9
+          },
+          ",": {
+            "tp": 58,
+            "fp": 15,
+            "fn": 16,
+            "prec_pct": 79.5,
+            "rec_pct": 78.4,
+            "f1_pct": 78.9
+          },
+          "?": {
+            "tp": 16,
+            "fp": 1,
+            "fn": 14,
+            "prec_pct": 94.1,
+            "rec_pct": 53.3,
+            "f1_pct": 68.1
+          },
+          "!": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 5,
+            "prec_pct": 0.0,
+            "rec_pct": 0.0,
+            "f1_pct": 0.0
+          }
+        },
+        "exact_norm_matches_with_tc_mismatch": 71,
+        "exact_norm_punct_only_mismatch": 56,
+        "exact_norm_case_only_mismatch": 13,
+        "top_25_confusions": [
+          {
+            "ref": "à",
+            "hyp": "a",
+            "count": 3
+          },
+          {
+            "ref": "no",
+            "hyp": "do",
+            "count": 2
+          },
+          {
+            "ref": "em",
+            "hyp": "e",
+            "count": 2
+          },
+          {
+            "ref": "um",
+            "hyp": "o",
+            "count": 2
+          },
+          {
+            "ref": "quatro",
+            "hyp": "4",
+            "count": 1
+          },
+          {
+            "ref": "caldeus",
+            "hyp": "cadeus",
+            "count": 1
+          },
+          {
+            "ref": "cuneiforme",
+            "hyp": "e",
+            "count": 1
+          },
+          {
+            "ref": "zigurates",
+            "hyp": "gurates",
+            "count": 1
+          },
+          {
+            "ref": "alcoólicas",
+            "hyp": "alcoórcas",
+            "count": 1
+          },
+          {
+            "ref": "ato",
+            "hyp": "tem",
+            "count": 1
+          },
+          {
+            "ref": "também",
+            "hyp": "um",
+            "count": 1
+          },
+          {
+            "ref": "foi",
+            "hyp": "deck",
+            "count": 1
+          },
+          {
+            "ref": "feito",
+            "hyp": "4",
+            "count": 1
+          },
+          {
+            "ref": "em",
+            "hyp": "uma",
+            "count": 1
+          },
+          {
+            "ref": "frente",
+            "hyp": "empresa",
+            "count": 1
+          },
+          {
+            "ref": "à",
+            "hyp": "que",
+            "count": 1
+          },
+          {
+            "ref": "embaixada",
+            "hyp": "baixar",
+            "count": 1
+          },
+          {
+            "ref": "prestarão",
+            "hyp": "estarão",
+            "count": 1
+          },
+          {
+            "ref": "barman",
+            "hyp": "barnen",
+            "count": 1
+          },
+          {
+            "ref": "fêmea",
+            "hyp": "tênie",
+            "count": 1
+          },
+          {
+            "ref": "um",
+            "hyp": "em",
+            "count": 1
+          },
+          {
+            "ref": "mantém",
+            "hyp": "mantenha",
+            "count": 1
+          },
+          {
+            "ref": "no",
+            "hyp": "em",
+            "count": 1
+          },
+          {
+            "ref": "shiva",
+            "hyp": "chuva",
+            "count": 1
+          },
+          {
+            "ref": "longá",
+            "hyp": "longar",
+            "count": 1
+          }
+        ],
+        "top_10_worst_clips": [
+          {
+            "idx": 10,
+            "n_words": 9,
+            "n_err": 9,
+            "wer": 100.0,
+            "ref": "O ato também foi feito em frente à embaixada",
+            "hyp": "O Atle tem um deck 4, uma empresa que baixar."
+          },
+          {
+            "idx": 63,
+            "n_words": 6,
+            "n_err": 7,
+            "wer": 116.7,
+            "ref": "Ela viu um caracol na mesa.",
+            "hyp": "Cala de o Carrecol não é mesmo."
+          },
+          {
+            "idx": 214,
+            "n_words": 7,
+            "n_err": 7,
+            "wer": 100.0,
+            "ref": "opioides endógenos, exógenos, neurotransmissor, agonistas, narcóticos, opiáceos",
+            "hyp": "O pior é diz endógenos, exógenos, neurotransmissor, aguistas, laricos, copiaços."
+          },
+          {
+            "idx": 198,
+            "n_words": 14,
+            "n_err": 7,
+            "wer": 50.0,
+            "ref": "Ele tomava o chá de cacto de peyote, uma droga alucinógena e psicodélica legal",
+            "hyp": "Ele tomava o chat carcto de payote, uma droga dos sinos nepsicodélica legal."
+          },
+          {
+            "idx": 197,
+            "n_words": 4,
+            "n_err": 6,
+            "wer": 150.0,
+            "ref": "Todos os aldeões aplaudiram.",
+            "hyp": "Todos já o de homem daquele dia."
+          },
+          {
+            "idx": 29,
+            "n_words": 6,
+            "n_err": 6,
+            "wer": 100.0,
+            "ref": "há um conjunto limitado de tipos",
+            "hyp": "Angusultro noitavo tio."
+          },
+          {
+            "idx": 222,
+            "n_words": 11,
+            "n_err": 6,
+            "wer": 54.5,
+            "ref": "Um cão bronzeado persegue um cão branco através da grama frondosa",
+            "hyp": "O cão broziador saiu cão bra através da grama frontosa."
+          },
+          {
+            "idx": 244,
+            "n_words": 1,
+            "n_err": 5,
+            "wer": 500.0,
+            "ref": "Sales",
+            "hyp": "Imagine mesmo que foi isso."
+          },
+          {
+            "idx": 200,
+            "n_words": 4,
+            "n_err": 5,
+            "wer": 125.0,
+            "ref": "Astrum, altimo, elektronika, euroset",
+            "hyp": "Ástron áltimo electrônica é orosset."
+          },
+          {
+            "idx": 108,
+            "n_words": 6,
+            "n_err": 5,
+            "wer": 83.3,
+            "ref": "Petra, Machu Picchu, Coliseu, Taj Mahal",
+            "hyp": "Petra, mate o Pictio, Coliseu, Tasmahal."
+          }
+        ]
+      }
+    },
+    "w4a8_beam4_lm": {
+      "fleurs_test_clean": {
+        "n_clips": 909,
+        "total_words": 20487,
+        "total_errors": 1797,
+        "norm_wer_pct": 8.77,
+        "ops": {
+          "eq": 19332,
+          "sub": 968,
+          "del": 187,
+          "ins": 642
+        },
+        "ops_share_of_wer_pp": {
+          "sub": 4.72,
+          "del": 0.91,
+          "ins": 3.13
+        },
+        "error_categories_count": {
+          "oov_or_proper_noun": 402,
+          "ins_short_function_word": 334,
+          "ins_content_word": 296,
+          "near_miss_morphology_or_phonetic": 203,
+          "other_content_substitution": 125,
+          "del_short_function_word": 113,
+          "number_digit_format": 107,
+          "short_function_word": 70,
+          "split_or_merge_boundary": 66,
+          "del_content_word": 53,
+          "diacritic_only": 28
+        },
+        "error_categories_wer_pp": {
+          "oov_or_proper_noun": 1.96,
+          "ins_short_function_word": 1.63,
+          "ins_content_word": 1.44,
+          "near_miss_morphology_or_phonetic": 0.99,
+          "other_content_substitution": 0.61,
+          "del_short_function_word": 0.55,
+          "number_digit_format": 0.52,
+          "short_function_word": 0.34,
+          "split_or_merge_boundary": 0.32,
+          "del_content_word": 0.26,
+          "diacritic_only": 0.14
+        },
+        "error_categories_pct_of_errors": {
+          "oov_or_proper_noun": 22.4,
+          "ins_short_function_word": 18.6,
+          "ins_content_word": 16.5,
+          "near_miss_morphology_or_phonetic": 11.3,
+          "other_content_substitution": 7.0,
+          "del_short_function_word": 6.3,
+          "number_digit_format": 6.0,
+          "short_function_word": 3.9,
+          "split_or_merge_boundary": 3.7,
+          "del_content_word": 2.9,
+          "diacritic_only": 1.6
+        },
+        "vocab_strata": {
+          "oov_words": 396,
+          "oov_word_error_rate_pct": 65.9,
+          "oov_share_of_all_errors_pct": 14.5,
+          "rare_le5_words": 1043,
+          "rare_le5_word_error_rate_pct": 41.0,
+          "rare_le5_share_of_all_errors_pct": 23.8,
+          "proper_noun_words": 1186,
+          "proper_noun_error_rate_pct": 30.6,
+          "proper_noun_share_of_all_errors_pct": 20.2,
+          "in_vocab_common_words": 19087,
+          "in_vocab_common_error_rate_pct": 3.61
+        },
+        "length_buckets": {
+          "short_1_6w": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          },
+          "med_7_15w": {
+            "n_clips": 157,
+            "words": 1918,
+            "wer_pct": 17.52
+          },
+          "long_16_30w": {
+            "n_clips": 612,
+            "words": 13619,
+            "wer_pct": 8.5
+          },
+          "xlong_31plus": {
+            "n_clips": 140,
+            "words": 4950,
+            "wer_pct": 6.14
+          }
+        },
+        "punct_breakdown": {
+          ".": {
+            "tp": 1064,
+            "fp": 84,
+            "fn": 49,
+            "prec_pct": 92.7,
+            "rec_pct": 95.6,
+            "f1_pct": 94.1
+          },
+          ",": {
+            "tp": 1113,
+            "fp": 244,
+            "fn": 202,
+            "prec_pct": 82.0,
+            "rec_pct": 84.6,
+            "f1_pct": 83.3
+          },
+          "?": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 2,
+            "prec_pct": 100.0,
+            "rec_pct": 33.3,
+            "f1_pct": 50.0
+          },
+          "!": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "prec_pct": 0.0,
+            "rec_pct": 0.0,
+            "f1_pct": 0.0
+          }
+        },
+        "exact_norm_matches_with_tc_mismatch": 124,
+        "exact_norm_punct_only_mismatch": 52,
+        "exact_norm_case_only_mismatch": 69,
+        "top_25_confusions": [
+          {
+            "ref": "têm",
+            "hyp": "tem",
+            "count": 11
+          },
+          {
+            "ref": "de",
+            "hyp": "da",
+            "count": 9
+          },
+          {
+            "ref": "à",
+            "hyp": "a",
+            "count": 7
+          },
+          {
+            "ref": "o",
+            "hyp": "um",
+            "count": 7
+          },
+          {
+            "ref": "km",
+            "hyp": "quilômetros",
+            "count": 6
+          },
+          {
+            "ref": "de",
+            "hyp": "do",
+            "count": 5
+          },
+          {
+            "ref": "gizé",
+            "hyp": "gise",
+            "count": 5
+          },
+          {
+            "ref": "seções",
+            "hyp": "sessões",
+            "count": 5
+          },
+          {
+            "ref": "a",
+            "hyp": "à",
+            "count": 5
+          },
+          {
+            "ref": "blogues",
+            "hyp": "blogs",
+            "count": 5
+          },
+          {
+            "ref": "um",
+            "hyp": "o",
+            "count": 4
+          },
+          {
+            "ref": "000",
+            "hyp": "mil",
+            "count": 4
+          },
+          {
+            "ref": "raque",
+            "hyp": "hack",
+            "count": 4
+          },
+          {
+            "ref": "mau",
+            "hyp": "mal",
+            "count": 4
+          },
+          {
+            "ref": "chacras",
+            "hyp": "chakras",
+            "count": 3
+          },
+          {
+            "ref": "bisqueque",
+            "hyp": "biske",
+            "count": 3
+          },
+          {
+            "ref": "tensão",
+            "hyp": "atenção",
+            "count": 3
+          },
+          {
+            "ref": "todas",
+            "hyp": "todos",
+            "count": 3
+          },
+          {
+            "ref": "a",
+            "hyp": "uma",
+            "count": 3
+          },
+          {
+            "ref": "o",
+            "hyp": "ao",
+            "count": 3
+          },
+          {
+            "ref": "ohio",
+            "hyp": "raio",
+            "count": 3
+          },
+          {
+            "ref": "élevé",
+            "hyp": "educado",
+            "count": 3
+          },
+          {
+            "ref": "erik",
+            "hyp": "eric",
+            "count": 3
+          },
+          {
+            "ref": "mashhad",
+            "hyp": "machad",
+            "count": 3
+          },
+          {
+            "ref": "dezessete",
+            "hyp": "17",
+            "count": 3
+          }
+        ],
+        "top_10_worst_clips": [
+          {
+            "idx": 729,
+            "n_words": 24,
+            "n_err": 22,
+            "wer": 91.7,
+            "ref": "Viajantes que visitam países com impostos altos às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas e tabaco.",
+            "hyp": "Viajantes que visitam países com impostos altos, às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas. Viajantes que visitam países com impostos altos às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas e tabaco."
+          },
+          {
+            "idx": 206,
+            "n_words": 21,
+            "n_err": 21,
+            "wer": 100.0,
+            "ref": "Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica.",
+            "hyp": "Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica. Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica."
+          },
+          {
+            "idx": 55,
+            "n_words": 27,
+            "n_err": 19,
+            "wer": 70.4,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O platô de GZ, uma necrópole DG no Vale dos Mortos Egípcio, conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho. Diversas tumbas pequenas, diversos tempos e a grandes unge."
+          },
+          {
+            "idx": 749,
+            "n_words": 34,
+            "n_err": 15,
+            "wer": 44.1,
+            "ref": "Existem vários horários de saída de ônibus da estação rodoviária interdistrital (do outro lado do rio) durante o dia, mas a maioria, especialmente os que vão para o leste e Jakar/Bumthang, sai entre 06:30 e 07:30.",
+            "hyp": "Existem vários horários de saída de ônibus da estação rodoviária e interdistrital, do outro lado do rio durante o dia, mas a maioria, especialmente os que vão para o leste e Jacar Ban Tang, saem entre 6h30 e 7 e meia."
+          },
+          {
+            "idx": 644,
+            "n_words": 12,
+            "n_err": 14,
+            "wer": 116.7,
+            "ref": "Seja firme ao recusar homens. Não tenha medo de se manter firme (seja por diferenças culturais ou não, isso não significa que esteja tudo bem!).",
+            "hyp": "Seja firme ou recusar homens. Não tenha medo de se manter firme, seja por diferenças culturais ou não. Isso não significa que esteja tudo bem."
+          },
+          {
+            "idx": 622,
+            "n_words": 27,
+            "n_err": 14,
+            "wer": 51.9,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O platô de Gise, ou a necrópole de Gise, no Vale dos Mortos, Egípcio, conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho, diversas tumbas pequenas, diversos tempos e a grande esfinge."
+          },
+          {
+            "idx": 512,
+            "n_words": 34,
+            "n_err": 14,
+            "wer": 41.2,
+            "ref": "Existem vários horários de saída de ônibus da estação rodoviária interdistrital (do outro lado do rio) durante o dia, mas a maioria, especialmente os que vão para o leste e Jakar/Bumthang, sai entre 06:30 e 07:30.",
+            "hyp": "Existem vários horários de saída de ônibus da estação rodoviária interdistrital, do outro lado do rio durante o dia, mas a maioria, especialmente os que vão para o leste e jacar Buntang, saem entre 6 e 6 e 7 e 6."
+          },
+          {
+            "idx": 48,
+            "n_words": 8,
+            "n_err": 13,
+            "wer": 162.5,
+            "ref": "Cuidado para não deixar o tecido esquentar muito (o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras).",
+            "hyp": "Cuidado para não deixar o tecido esquentar muito, o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras."
+          },
+          {
+            "idx": 461,
+            "n_words": 8,
+            "n_err": 13,
+            "wer": 162.5,
+            "ref": "Cuidado para não deixar o tecido esquentar muito (o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras).",
+            "hyp": "Cuidado para não deixar o tecido esquentar muito, o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras."
+          },
+          {
+            "idx": 478,
+            "n_words": 11,
+            "n_err": 13,
+            "wer": 118.2,
+            "ref": "A proporção de tela desse formato (dividindo por doze para obter a menor razão entre números inteiros) é, portanto, de 3:2.",
+            "hyp": "A proporção de tela desse formato, dividindo por 12 para obter a menor razão entre os números inteiros, é, portanto, de 3 para 2."
+          }
+        ]
+      },
+      "fleurs_test_spk": {
+        "n_clips": 909,
+        "total_words": 20487,
+        "total_errors": 1989,
+        "norm_wer_pct": 9.71,
+        "ops": {
+          "eq": 19165,
+          "sub": 1116,
+          "del": 206,
+          "ins": 667
+        },
+        "ops_share_of_wer_pp": {
+          "sub": 5.45,
+          "del": 1.01,
+          "ins": 3.26
+        },
+        "error_categories_count": {
+          "oov_or_proper_noun": 426,
+          "ins_short_function_word": 351,
+          "ins_content_word": 305,
+          "near_miss_morphology_or_phonetic": 243,
+          "other_content_substitution": 185,
+          "del_short_function_word": 121,
+          "number_digit_format": 113,
+          "short_function_word": 99,
+          "del_content_word": 70,
+          "split_or_merge_boundary": 52,
+          "diacritic_only": 24
+        },
+        "error_categories_wer_pp": {
+          "oov_or_proper_noun": 2.08,
+          "ins_short_function_word": 1.71,
+          "ins_content_word": 1.49,
+          "near_miss_morphology_or_phonetic": 1.19,
+          "other_content_substitution": 0.9,
+          "del_short_function_word": 0.59,
+          "number_digit_format": 0.55,
+          "short_function_word": 0.48,
+          "del_content_word": 0.34,
+          "split_or_merge_boundary": 0.25,
+          "diacritic_only": 0.12
+        },
+        "error_categories_pct_of_errors": {
+          "oov_or_proper_noun": 21.4,
+          "ins_short_function_word": 17.6,
+          "ins_content_word": 15.3,
+          "near_miss_morphology_or_phonetic": 12.2,
+          "other_content_substitution": 9.3,
+          "del_short_function_word": 6.1,
+          "number_digit_format": 5.7,
+          "short_function_word": 5.0,
+          "del_content_word": 3.5,
+          "split_or_merge_boundary": 2.6,
+          "diacritic_only": 1.2
+        },
+        "vocab_strata": {
+          "oov_words": 396,
+          "oov_word_error_rate_pct": 67.9,
+          "oov_share_of_all_errors_pct": 13.5,
+          "rare_le5_words": 1043,
+          "rare_le5_word_error_rate_pct": 44.2,
+          "rare_le5_share_of_all_errors_pct": 23.2,
+          "proper_noun_words": 1186,
+          "proper_noun_error_rate_pct": 33.1,
+          "proper_noun_share_of_all_errors_pct": 19.7,
+          "in_vocab_common_words": 19087,
+          "in_vocab_common_error_rate_pct": 4.3
+        },
+        "length_buckets": {
+          "short_1_6w": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          },
+          "med_7_15w": {
+            "n_clips": 157,
+            "words": 1918,
+            "wer_pct": 18.3
+          },
+          "long_16_30w": {
+            "n_clips": 612,
+            "words": 13619,
+            "wer_pct": 9.49
+          },
+          "xlong_31plus": {
+            "n_clips": 140,
+            "words": 4950,
+            "wer_pct": 6.99
+          }
+        },
+        "punct_breakdown": {
+          ".": {
+            "tp": 1066,
+            "fp": 85,
+            "fn": 47,
+            "prec_pct": 92.6,
+            "rec_pct": 95.8,
+            "f1_pct": 94.2
+          },
+          ",": {
+            "tp": 1111,
+            "fp": 244,
+            "fn": 204,
+            "prec_pct": 82.0,
+            "rec_pct": 84.5,
+            "f1_pct": 83.2
+          },
+          "?": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "prec_pct": 0.0,
+            "rec_pct": 0.0,
+            "f1_pct": 0.0
+          },
+          "!": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "prec_pct": 0.0,
+            "rec_pct": 0.0,
+            "f1_pct": 0.0
+          }
+        },
+        "exact_norm_matches_with_tc_mismatch": 110,
+        "exact_norm_punct_only_mismatch": 43,
+        "exact_norm_case_only_mismatch": 63,
+        "top_25_confusions": [
+          {
+            "ref": "têm",
+            "hyp": "tem",
+            "count": 11
+          },
+          {
+            "ref": "de",
+            "hyp": "da",
+            "count": 9
+          },
+          {
+            "ref": "o",
+            "hyp": "um",
+            "count": 9
+          },
+          {
+            "ref": "um",
+            "hyp": "o",
+            "count": 7
+          },
+          {
+            "ref": "de",
+            "hyp": "do",
+            "count": 6
+          },
+          {
+            "ref": "km",
+            "hyp": "quilômetros",
+            "count": 6
+          },
+          {
+            "ref": "gizé",
+            "hyp": "gise",
+            "count": 4
+          },
+          {
+            "ref": "à",
+            "hyp": "a",
+            "count": 4
+          },
+          {
+            "ref": "seções",
+            "hyp": "sessões",
+            "count": 4
+          },
+          {
+            "ref": "000",
+            "hyp": "mil",
+            "count": 4
+          },
+          {
+            "ref": "raque",
+            "hyp": "hack",
+            "count": 4
+          },
+          {
+            "ref": "com",
+            "hyp": "como",
+            "count": 4
+          },
+          {
+            "ref": "a",
+            "hyp": "à",
+            "count": 4
+          },
+          {
+            "ref": "blogues",
+            "hyp": "blogs",
+            "count": 4
+          },
+          {
+            "ref": "chacras",
+            "hyp": "chakras",
+            "count": 3
+          },
+          {
+            "ref": "como",
+            "hyp": "com",
+            "count": 3
+          },
+          {
+            "ref": "tensão",
+            "hyp": "atenção",
+            "count": 3
+          },
+          {
+            "ref": "picchu",
+            "hyp": "pitch",
+            "count": 3
+          },
+          {
+            "ref": "todas",
+            "hyp": "todos",
+            "count": 3
+          },
+          {
+            "ref": "a",
+            "hyp": "ao",
+            "count": 3
+          },
+          {
+            "ref": "ohio",
+            "hyp": "raio",
+            "count": 3
+          },
+          {
+            "ref": "extorsão",
+            "hyp": "extorção",
+            "count": 3
+          },
+          {
+            "ref": "dezessete",
+            "hyp": "17",
+            "count": 3
+          },
+          {
+            "ref": "lorde",
+            "hyp": "lord",
+            "count": 3
+          },
+          {
+            "ref": "usado",
+            "hyp": "usada",
+            "count": 3
+          }
+        ],
+        "top_10_worst_clips": [
+          {
+            "idx": 729,
+            "n_words": 24,
+            "n_err": 23,
+            "wer": 95.8,
+            "ref": "Viajantes que visitam países com impostos altos às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas e tabaco.",
+            "hyp": "Viajante que visitam países com impostos altos, às vezes podem economizar uma plantia considerável de dinheiro, especialmente em produtos como os bebidas alcoólicas. Viajantes que visitam países com impostos altos às vezes podem economizar uma quantia considerável de dinheiro, especialmente em produtos como bebidas alcoólicas e tabaco."
+          },
+          {
+            "idx": 206,
+            "n_words": 21,
+            "n_err": 21,
+            "wer": 100.0,
+            "ref": "Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica.",
+            "hyp": "Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica. Ligas são simplesmente uma mistura de dois ou mais metais. Não se esqueça de que existem muitos elementos na tabela periódica."
+          },
+          {
+            "idx": 55,
+            "n_words": 27,
+            "n_err": 21,
+            "wer": 77.8,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O platô de GZ, uma crópole DX do Vale dos Mortos Egípcio conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho. Diversas turmas pequenas, diversos tempos e a grande espunge."
+          },
+          {
+            "idx": 622,
+            "n_words": 27,
+            "n_err": 15,
+            "wer": 55.6,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O platô de Gise, ou a necrópole de Gisele, no Vale dos Mortos, Egípcio, conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho, diversas tumbas pequenas, diversos tempos e a grande sprint."
+          },
+          {
+            "idx": 644,
+            "n_words": 12,
+            "n_err": 14,
+            "wer": 116.7,
+            "ref": "Seja firme ao recusar homens. Não tenha medo de se manter firme (seja por diferenças culturais ou não, isso não significa que esteja tudo bem!).",
+            "hyp": "Seja firme, recusar homens. Não tenha medo de se manter firme, seja por diferenças culturais ou não. Isso não significa que esteja tudo bem."
+          },
+          {
+            "idx": 37,
+            "n_words": 27,
+            "n_err": 14,
+            "wer": 51.9,
+            "ref": "O Platô de Gizé, ou a \"Necrópole de Gizé\", no Vale dos Mortos egípcio, conta com diversas pirâmides (dentre as quais a Grande Pirâmide é a de maior tamanho), diversas tumbas pequenas, diversos templos e a grande Esfinge.",
+            "hyp": "O platô de Gise, ou a necrópoli de Gise, no Vale dos Mortos Egípcio, conta com diversas pirâmides, dentre as quais a grande pirâmide é a de maior tamanho, diversas tumbas pequenas, diversos templos e a grande esfinge."
+          },
+          {
+            "idx": 512,
+            "n_words": 34,
+            "n_err": 14,
+            "wer": 41.2,
+            "ref": "Existem vários horários de saída de ônibus da estação rodoviária interdistrital (do outro lado do rio) durante o dia, mas a maioria, especialmente os que vão para o leste e Jakar/Bumthang, sai entre 06:30 e 07:30.",
+            "hyp": "Existem vários horários de saída de ônibus da estação rodoviária interdistrital, do outro lado do rio durante o dia, mas a maioria, especialmente os que vão para o leste e Jacar Buntang, saem entre 6 e 6 e 7 e 6."
+          },
+          {
+            "idx": 749,
+            "n_words": 34,
+            "n_err": 14,
+            "wer": 41.2,
+            "ref": "Existem vários horários de saída de ônibus da estação rodoviária interdistrital (do outro lado do rio) durante o dia, mas a maioria, especialmente os que vão para o leste e Jakar/Bumthang, sai entre 06:30 e 07:30.",
+            "hyp": "Existem vários horários de saída de ônibus da estação rodoviária e interdistrital do outro lado do rio durante o dia. Mas a maioria, especialmente os que vão para o leste e Jacar Ban Tang, saem entre 6h30 e 7h30."
+          },
+          {
+            "idx": 48,
+            "n_words": 8,
+            "n_err": 13,
+            "wer": 162.5,
+            "ref": "Cuidado para não deixar o tecido esquentar muito (o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras).",
+            "hyp": "Cuidado para não deixar o tecido esquentar muito, o que pode fazê-la encolher ou, em casos mais graves, causar queimaduras."
+          },
+          {
+            "idx": 461,
+            "n_words": 8,
+            "n_err": 13,
+            "wer": 162.5,
+            "ref": "Cuidado para não deixar o tecido esquentar muito (o que pode fazê-lo encolher ou, em casos mais graves, causar queimaduras).",
+            "hyp": "Cuidado para não deixar o tecido esquentar muito, o que pode fazê-lo encolher ou em casos mais graves causar queimaduras."
+          }
+        ]
+      },
+      "cv_test_clean": {
+        "n_clips": 300,
+        "total_words": 1921,
+        "total_errors": 208,
+        "norm_wer_pct": 10.83,
+        "ops": {
+          "eq": 1751,
+          "sub": 150,
+          "del": 20,
+          "ins": 38
+        },
+        "ops_share_of_wer_pp": {
+          "sub": 7.81,
+          "del": 1.04,
+          "ins": 1.98
+        },
+        "error_categories_count": {
+          "oov_or_proper_noun": 49,
+          "other_content_substitution": 35,
+          "near_miss_morphology_or_phonetic": 35,
+          "ins_short_function_word": 24,
+          "del_short_function_word": 13,
+          "ins_content_word": 10,
+          "short_function_word": 10,
+          "number_digit_format": 9,
+          "diacritic_only": 8,
+          "split_or_merge_boundary": 8,
+          "del_content_word": 7
+        },
+        "error_categories_wer_pp": {
+          "oov_or_proper_noun": 2.55,
+          "other_content_substitution": 1.82,
+          "near_miss_morphology_or_phonetic": 1.82,
+          "ins_short_function_word": 1.25,
+          "del_short_function_word": 0.68,
+          "ins_content_word": 0.52,
+          "short_function_word": 0.52,
+          "number_digit_format": 0.47,
+          "diacritic_only": 0.42,
+          "split_or_merge_boundary": 0.42,
+          "del_content_word": 0.36
+        },
+        "error_categories_pct_of_errors": {
+          "oov_or_proper_noun": 23.6,
+          "other_content_substitution": 16.8,
+          "near_miss_morphology_or_phonetic": 16.8,
+          "ins_short_function_word": 11.5,
+          "del_short_function_word": 6.2,
+          "ins_content_word": 4.8,
+          "short_function_word": 4.8,
+          "number_digit_format": 4.3,
+          "diacritic_only": 3.8,
+          "split_or_merge_boundary": 3.8,
+          "del_content_word": 3.4
+        },
+        "vocab_strata": {
+          "oov_words": 49,
+          "oov_word_error_rate_pct": 67.3,
+          "oov_share_of_all_errors_pct": 15.9,
+          "rare_le5_words": 119,
+          "rare_le5_word_error_rate_pct": 52.1,
+          "rare_le5_share_of_all_errors_pct": 29.8,
+          "proper_noun_words": 79,
+          "proper_noun_error_rate_pct": 32.9,
+          "proper_noun_share_of_all_errors_pct": 12.5,
+          "in_vocab_common_words": 1800,
+          "in_vocab_common_error_rate_pct": 6.56
+        },
+        "length_buckets": {
+          "short_1_6w": {
+            "n_clips": 154,
+            "words": 573,
+            "wer_pct": 20.07
+          },
+          "med_7_15w": {
+            "n_clips": 146,
+            "words": 1348,
+            "wer_pct": 6.9
+          },
+          "long_16_30w": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          },
+          "xlong_31plus": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          }
+        },
+        "punct_breakdown": {
+          ".": {
+            "tp": 150,
+            "fp": 131,
+            "fn": 1,
+            "prec_pct": 53.4,
+            "rec_pct": 99.3,
+            "f1_pct": 69.4
+          },
+          ",": {
+            "tp": 63,
+            "fp": 22,
+            "fn": 11,
+            "prec_pct": 74.1,
+            "rec_pct": 85.1,
+            "f1_pct": 79.2
+          },
+          "?": {
+            "tp": 17,
+            "fp": 3,
+            "fn": 13,
+            "prec_pct": 85.0,
+            "rec_pct": 56.7,
+            "f1_pct": 68.0
+          },
+          "!": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 5,
+            "prec_pct": 0.0,
+            "rec_pct": 0.0,
+            "f1_pct": 0.0
+          }
+        },
+        "exact_norm_matches_with_tc_mismatch": 98,
+        "exact_norm_punct_only_mismatch": 76,
+        "exact_norm_case_only_mismatch": 20,
+        "top_25_confusions": [
+          {
+            "ref": "à",
+            "hyp": "a",
+            "count": 5
+          },
+          {
+            "ref": "um",
+            "hyp": "o",
+            "count": 3
+          },
+          {
+            "ref": "quatro",
+            "hyp": "4",
+            "count": 1
+          },
+          {
+            "ref": "caldeus",
+            "hyp": "deus",
+            "count": 1
+          },
+          {
+            "ref": "cuneiforme",
+            "hyp": "e",
+            "count": 1
+          },
+          {
+            "ref": "zigurates",
+            "hyp": "guratas",
+            "count": 1
+          },
+          {
+            "ref": "ônibus",
+            "hyp": "ônus",
+            "count": 1
+          },
+          {
+            "ref": "prestarão",
+            "hyp": "estarão",
+            "count": 1
+          },
+          {
+            "ref": "barman",
+            "hyp": "barm",
+            "count": 1
+          },
+          {
+            "ref": "um",
+            "hyp": "em",
+            "count": 1
+          },
+          {
+            "ref": "mantém",
+            "hyp": "mantenha",
+            "count": 1
+          },
+          {
+            "ref": "no",
+            "hyp": "mas",
+            "count": 1
+          },
+          {
+            "ref": "estômago",
+            "hyp": "toma",
+            "count": 1
+          },
+          {
+            "ref": "shiva",
+            "hyp": "chuva",
+            "count": 1
+          },
+          {
+            "ref": "longá",
+            "hyp": "autolongar",
+            "count": 1
+          },
+          {
+            "ref": "filipe",
+            "hyp": "felipe",
+            "count": 1
+          },
+          {
+            "ref": "citi",
+            "hyp": "city",
+            "count": 1
+          },
+          {
+            "ref": "bank",
+            "hyp": "back",
+            "count": 1
+          },
+          {
+            "ref": "cento",
+            "hyp": "100",
+            "count": 1
+          },
+          {
+            "ref": "conjunto",
+            "hyp": "ambos",
+            "count": 1
+          },
+          {
+            "ref": "limitado",
+            "hyp": "outros",
+            "count": 1
+          },
+          {
+            "ref": "de",
+            "hyp": "limitados",
+            "count": 1
+          },
+          {
+            "ref": "tipos",
+            "hyp": "tipo",
+            "count": 1
+          },
+          {
+            "ref": "derenda",
+            "hyp": "nussaderenda",
+            "count": 1
+          },
+          {
+            "ref": "virgulino",
+            "hyp": "virgolino",
+            "count": 1
+          }
+        ],
+        "top_10_worst_clips": [
+          {
+            "idx": 244,
+            "n_words": 1,
+            "n_err": 7,
+            "wer": 700.0,
+            "ref": "Sales",
+            "hyp": "Imaginei mesmo que foi só mais doces."
+          },
+          {
+            "idx": 29,
+            "n_words": 6,
+            "n_err": 6,
+            "wer": 100.0,
+            "ref": "há um conjunto limitado de tipos",
+            "hyp": "Ambos outros limitados, tipo."
+          },
+          {
+            "idx": 63,
+            "n_words": 6,
+            "n_err": 6,
+            "wer": 100.0,
+            "ref": "Ela viu um caracol na mesa.",
+            "hyp": "Carlos, o Carlicol não é mesmo?"
+          },
+          {
+            "idx": 200,
+            "n_words": 4,
+            "n_err": 5,
+            "wer": 125.0,
+            "ref": "Astrum, altimo, elektronika, euroset",
+            "hyp": "Astrumáltimo electrônica é o seto."
+          },
+          {
+            "idx": 205,
+            "n_words": 5,
+            "n_err": 5,
+            "wer": 100.0,
+            "ref": "Sua prima é uma juíza.",
+            "hyp": "Só tem mais um juízo."
+          },
+          {
+            "idx": 108,
+            "n_words": 6,
+            "n_err": 5,
+            "wer": 83.3,
+            "ref": "Petra, Machu Picchu, Coliseu, Taj Mahal",
+            "hyp": "Petra, bate o pitch, coliseu, Tasmahal."
+          },
+          {
+            "idx": 214,
+            "n_words": 7,
+            "n_err": 5,
+            "wer": 71.4,
+            "ref": "opioides endógenos, exógenos, neurotransmissor, agonistas, narcóticos, opiáceos",
+            "hyp": "O pioides endógenos, exógenos, neurotransmissor, agonistas, arcoóticos ou piástros."
+          },
+          {
+            "idx": 222,
+            "n_words": 11,
+            "n_err": 5,
+            "wer": 45.5,
+            "ref": "Um cão bronzeado persegue um cão branco através da grama frondosa",
+            "hyp": "O cão broziador saiu o cão branco através da grama frontal."
+          },
+          {
+            "idx": 1,
+            "n_words": 5,
+            "n_err": 4,
+            "wer": 80.0,
+            "ref": "Amoritas, caldeus, elamitas, cuneiforme, zigurates",
+            "hyp": "Amoritas, Deus, elamitas, puneiformes e guratas."
+          },
+          {
+            "idx": 242,
+            "n_words": 6,
+            "n_err": 4,
+            "wer": 66.7,
+            "ref": "A ganância comeu o bolo inteiro.",
+            "hyp": "A ganância como eu boleitei."
+          }
+        ]
+      },
+      "cv_test_spk": {
+        "n_clips": 300,
+        "total_words": 1921,
+        "total_errors": 273,
+        "norm_wer_pct": 14.21,
+        "ops": {
+          "eq": 1696,
+          "sub": 194,
+          "del": 31,
+          "ins": 48
+        },
+        "ops_share_of_wer_pp": {
+          "sub": 10.1,
+          "del": 1.61,
+          "ins": 2.5
+        },
+        "error_categories_count": {
+          "oov_or_proper_noun": 54,
+          "other_content_substitution": 53,
+          "near_miss_morphology_or_phonetic": 52,
+          "ins_short_function_word": 28,
+          "del_short_function_word": 20,
+          "ins_content_word": 16,
+          "short_function_word": 15,
+          "del_content_word": 11,
+          "number_digit_format": 10,
+          "split_or_merge_boundary": 8,
+          "diacritic_only": 6
+        },
+        "error_categories_wer_pp": {
+          "oov_or_proper_noun": 2.81,
+          "other_content_substitution": 2.76,
+          "near_miss_morphology_or_phonetic": 2.71,
+          "ins_short_function_word": 1.46,
+          "del_short_function_word": 1.04,
+          "ins_content_word": 0.83,
+          "short_function_word": 0.78,
+          "del_content_word": 0.57,
+          "number_digit_format": 0.52,
+          "split_or_merge_boundary": 0.42,
+          "diacritic_only": 0.31
+        },
+        "error_categories_pct_of_errors": {
+          "oov_or_proper_noun": 19.8,
+          "other_content_substitution": 19.4,
+          "near_miss_morphology_or_phonetic": 19.0,
+          "ins_short_function_word": 10.3,
+          "del_short_function_word": 7.3,
+          "ins_content_word": 5.9,
+          "short_function_word": 5.5,
+          "del_content_word": 4.0,
+          "number_digit_format": 3.7,
+          "split_or_merge_boundary": 2.9,
+          "diacritic_only": 2.2
+        },
+        "vocab_strata": {
+          "oov_words": 49,
+          "oov_word_error_rate_pct": 71.4,
+          "oov_share_of_all_errors_pct": 12.8,
+          "rare_le5_words": 119,
+          "rare_le5_word_error_rate_pct": 58.0,
+          "rare_le5_share_of_all_errors_pct": 25.3,
+          "proper_noun_words": 79,
+          "proper_noun_error_rate_pct": 38.0,
+          "proper_noun_share_of_all_errors_pct": 11.0,
+          "in_vocab_common_words": 1800,
+          "in_vocab_common_error_rate_pct": 9.28
+        },
+        "length_buckets": {
+          "short_1_6w": {
+            "n_clips": 154,
+            "words": 573,
+            "wer_pct": 23.56
+          },
+          "med_7_15w": {
+            "n_clips": 146,
+            "words": 1348,
+            "wer_pct": 10.24
+          },
+          "long_16_30w": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          },
+          "xlong_31plus": {
+            "n_clips": 0,
+            "words": 0,
+            "wer_pct": 0.0
+          }
+        },
+        "punct_breakdown": {
+          ".": {
+            "tp": 151,
+            "fp": 131,
+            "fn": 0,
+            "prec_pct": 53.5,
+            "rec_pct": 100.0,
+            "f1_pct": 69.7
+          },
+          ",": {
+            "tp": 62,
+            "fp": 22,
+            "fn": 12,
+            "prec_pct": 73.8,
+            "rec_pct": 83.8,
+            "f1_pct": 78.5
+          },
+          "?": {
+            "tp": 16,
+            "fp": 2,
+            "fn": 14,
+            "prec_pct": 88.9,
+            "rec_pct": 53.3,
+            "f1_pct": 66.7
+          },
+          "!": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 5,
+            "prec_pct": 0.0,
+            "rec_pct": 0.0,
+            "f1_pct": 0.0
+          }
+        },
+        "exact_norm_matches_with_tc_mismatch": 78,
+        "exact_norm_punct_only_mismatch": 60,
+        "exact_norm_case_only_mismatch": 16,
+        "top_25_confusions": [
+          {
+            "ref": "à",
+            "hyp": "a",
+            "count": 3
+          },
+          {
+            "ref": "um",
+            "hyp": "o",
+            "count": 2
+          },
+          {
+            "ref": "no",
+            "hyp": "um",
+            "count": 2
+          },
+          {
+            "ref": "cão",
+            "hyp": "o",
+            "count": 2
+          },
+          {
+            "ref": "quatro",
+            "hyp": "4",
+            "count": 1
+          },
+          {
+            "ref": "caldeus",
+            "hyp": "elamitas",
+            "count": 1
+          },
+          {
+            "ref": "elamitas",
+            "hyp": "uniformes",
+            "count": 1
+          },
+          {
+            "ref": "cuneiforme",
+            "hyp": "e",
+            "count": 1
+          },
+          {
+            "ref": "zigurates",
+            "hyp": "guratas",
+            "count": 1
+          },
+          {
+            "ref": "à",
+            "hyp": "atlético",
+            "count": 1
+          },
+          {
+            "ref": "embaixada",
+            "hyp": "mas",
+            "count": 1
+          },
+          {
+            "ref": "prestarão",
+            "hyp": "estarão",
+            "count": 1
+          },
+          {
+            "ref": "barman",
+            "hyp": "barnen",
+            "count": 1
+          },
+          {
+            "ref": "fêmea",
+            "hyp": "tênia",
+            "count": 1
+          },
+          {
+            "ref": "claudenice",
+            "hyp": "cláudenice",
+            "count": 1
+          },
+          {
+            "ref": "um",
+            "hyp": "em",
+            "count": 1
+          },
+          {
+            "ref": "mantém",
+            "hyp": "mantenha",
+            "count": 1
+          },
+          {
+            "ref": "no",
+            "hyp": "não",
+            "count": 1
+          },
+          {
+            "ref": "estômago",
+            "hyp": "estou",
+            "count": 1
+          },
+          {
+            "ref": "shiva",
+            "hyp": "chuva",
+            "count": 1
+          },
+          {
+            "ref": "longá",
+            "hyp": "longar",
+            "count": 1
+          },
+          {
+            "ref": "filipe",
+            "hyp": "felipe",
+            "count": 1
+          },
+          {
+            "ref": "citi",
+            "hyp": "city",
+            "count": 1
+          },
+          {
+            "ref": "bank",
+            "hyp": "back",
+            "count": 1
+          },
+          {
+            "ref": "cento",
+            "hyp": "100",
+            "count": 1
+          }
+        ],
+        "top_10_worst_clips": [
+          {
+            "idx": 214,
+            "n_words": 7,
+            "n_err": 9,
+            "wer": 128.6,
+            "ref": "opioides endógenos, exógenos, neurotransmissor, agonistas, narcóticos, opiáceos",
+            "hyp": "O pior é diz endógenos, exógenos, neurotransmissor, agonistas, não é códigos ou piastros."
+          },
+          {
+            "idx": 10,
+            "n_words": 9,
+            "n_err": 8,
+            "wer": 88.9,
+            "ref": "O ato também foi feito em frente à embaixada",
+            "hyp": "O Atlético, mas."
+          },
+          {
+            "idx": 222,
+            "n_words": 11,
+            "n_err": 8,
+            "wer": 72.7,
+            "ref": "Um cão bronzeado persegue um cão branco através da grama frondosa",
+            "hyp": "O cãobroseado vai sair o câmbio através da grama fantasma."
+          },
+          {
+            "idx": 198,
+            "n_words": 14,
+            "n_err": 7,
+            "wer": 50.0,
+            "ref": "Ele tomava o chá de cacto de peyote, uma droga alucinógena e psicodélica legal",
+            "hyp": "Ele tomava o chat cacto de payote, uma troca dos sinos na psicodélica legal."
+          },
+          {
+            "idx": 29,
+            "n_words": 6,
+            "n_err": 6,
+            "wer": 100.0,
+            "ref": "há um conjunto limitado de tipos",
+            "hyp": "Alguns lucro mental."
+          },
+          {
+            "idx": 205,
+            "n_words": 5,
+            "n_err": 5,
+            "wer": 100.0,
+            "ref": "Sua prima é uma juíza.",
+            "hyp": "Só tem mais um juízo."
+          },
+          {
+            "idx": 63,
+            "n_words": 6,
+            "n_err": 5,
+            "wer": 83.3,
+            "ref": "Ela viu um caracol na mesa.",
+            "hyp": "Cala aqui o caricol da mesa."
+          },
+          {
+            "idx": 108,
+            "n_words": 6,
+            "n_err": 5,
+            "wer": 83.3,
+            "ref": "Petra, Machu Picchu, Coliseu, Taj Mahal",
+            "hyp": "Petra, bate o pitch, coliseu, Tasmahal."
+          },
+          {
+            "idx": 1,
+            "n_words": 5,
+            "n_err": 4,
+            "wer": 80.0,
+            "ref": "Amoritas, caldeus, elamitas, cuneiforme, zigurates",
+            "hyp": "Amoritas, elamitas, uniformes e guratas."
+          },
+          {
+            "idx": 242,
+            "n_words": 6,
+            "n_err": 4,
+            "wer": 66.7,
+            "ref": "A ganância comeu o bolo inteiro.",
+            "hyp": "A ganância como eu coletei."
+          }
+        ]
+      }
+    }
+  }
+}

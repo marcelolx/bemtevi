@@ -1,0 +1,77 @@
+{
+  "beam_size": 8,
+  "splits": {
+    "val_clean": {
+      "n_clips": 385,
+      "avg_unique_hyps": 7.87,
+      "top1_norm_wer": 7.76,
+      "oracle_norm_wer": 6.3,
+      "headroom_norm_pp": 1.46,
+      "top1_keep_parens_wer": 6.42,
+      "oracle_keep_parens_wer": 4.96,
+      "headroom_keep_parens_pp": 1.46,
+      "top1_tc_wer": 10.32,
+      "oracle_tc_wer": 8.88
+    },
+    "val_spk": {
+      "n_clips": 385,
+      "avg_unique_hyps": 7.88,
+      "top1_norm_wer": 8.86,
+      "oracle_norm_wer": 7.12,
+      "headroom_norm_pp": 1.74,
+      "top1_keep_parens_wer": 7.56,
+      "oracle_keep_parens_wer": 5.85,
+      "headroom_keep_parens_pp": 1.71,
+      "top1_tc_wer": 11.31,
+      "oracle_tc_wer": 9.79
+    },
+    "cv_test_clean": {
+      "n_clips": 300,
+      "avg_unique_hyps": 7.95,
+      "top1_norm_wer": 9.84,
+      "oracle_norm_wer": 5.83,
+      "headroom_norm_pp": 4.01,
+      "top1_keep_parens_wer": 9.84,
+      "oracle_keep_parens_wer": 5.83,
+      "headroom_keep_parens_pp": 4.01,
+      "top1_tc_wer": 17.25,
+      "oracle_tc_wer": 13.88
+    },
+    "cv_test_spk": {
+      "n_clips": 300,
+      "avg_unique_hyps": 7.94,
+      "top1_norm_wer": 13.53,
+      "oracle_norm_wer": 8.43,
+      "headroom_norm_pp": 5.1,
+      "top1_keep_parens_wer": 13.53,
+      "oracle_keep_parens_wer": 8.43,
+      "headroom_keep_parens_pp": 5.1,
+      "top1_tc_wer": 21.03,
+      "oracle_tc_wer": 16.82
+    },
+    "fleurs_test_clean": {
+      "n_clips": 909,
+      "avg_unique_hyps": 7.93,
+      "top1_norm_wer": 8.79,
+      "oracle_norm_wer": 7.13,
+      "headroom_norm_pp": 1.65,
+      "top1_keep_parens_wer": 6.76,
+      "oracle_keep_parens_wer": 5.13,
+      "headroom_keep_parens_pp": 1.63,
+      "top1_tc_wer": 11.46,
+      "oracle_tc_wer": 10.07
+    },
+    "fleurs_test_spk": {
+      "n_clips": 909,
+      "avg_unique_hyps": 7.94,
+      "top1_norm_wer": 9.88,
+      "oracle_norm_wer": 8.17,
+      "headroom_norm_pp": 1.71,
+      "top1_keep_parens_wer": 7.87,
+      "oracle_keep_parens_wer": 6.18,
+      "headroom_keep_parens_pp": 1.69,
+      "top1_tc_wer": 12.57,
+      "oracle_tc_wer": 11.02
+    }
+  }
+}
