@@ -73,12 +73,31 @@ On the strictly blind **2,418-clip PT-BR CPU end-to-end shipped-runtime benchmar
 
 ---
 
-## 4. Artifact Inventory & Zero-Idle Verification
+## 5. Step 4.2-LM ($0.00 Local True-Case 4-Gram Subword LM + Beam4 + Zero-Encoder ILM)
+
+Trained strictly on commercial-safe `data/train_v5_clean.jsonl` (`269,270` sentences, `10.09M` tokens, `0` held-out overlap verified against all 793 `val` / `fleurs_test` / `cv_test` texts) over the 1,536-token true-case PT-BR vocabulary (`phase4/lm/ptbr_truecase_4gram_lm.bin.gz`, **`5.13 MiB`** gzipped `uint16/fp16`: `213k` 2-grams, `548k` 3-grams, `258k` 4-grams). Hyperparameters `(lm_weight=0.15, ilm_weight=0.10)` were selected strictly on `data/val.jsonl` (clean + spk: `9.05% → 8.395%` 2-mean norm WER, `val_clean` `8.37% → 7.89%`, `val_spk` `9.74% → 8.90%`) with zero blind test peeking, then evaluated on the locked blind 2,418-clip suite (`phase4/results_42/blind_2418_beam_lm.json`):
+
+| System (Real Binary CPU ORT `1.32.0`, `6 thr`) | Size (MiB) | FLEURS Clean (Norm / CER) | FLEURS-Spk | CV17 Clean | CV17-Spk | **4-Mean Norm WER** | **4-Mean TC WER** | **Punct F1** | 6-thr CPU Speed (FL / CV) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `v2_mckp75` Greedy (Zero LM) | `43.35` | `9.32%` / `4.67%` | `10.65%` | `11.40%` | `14.84%` | `11.55%` | `16.40%` | `68.87%` | `36.2× / 24.3× RT` |
+| `v2_mckp75` Beam4 (Zero LM) | `43.35` | `9.02%` / `4.57%` | `10.20%` | `10.57%` | `14.21%` | `11.00%` | `15.78%` | **`69.85%`** | `23.7× / 18.3× RT` |
+| **`v2_mckp75` Beam4 + LM + ILM** *(Promoted `v2.0.1`)* | **`48.48`** | **`8.83%`** / `4.56%` | **`9.95%`** | **`10.15%`** | **`13.59%`** | **`10.63%`** | **`15.73%`** | `69.18%` | `22.5× / 17.2× RT` |
+| **`v2_w4a8` Beam4 + LM + ILM** | `60.36` | **`8.77%`** / **`4.48%`** | **`9.71%`** | `10.83%` | `14.21%` | `10.88%` | `16.22%` | `67.71%` | `25.3× / 20.0× RT` |
+
+- **10,000-resample paired cluster bootstraps (`blind_2418_beam_lm.json`):**
+  - `mckp75_beam4_lm` vs `mckp75_greedy`: **significant on all 4 blind splits** — FLEURS Clean `-0.48 pp` (`p < 2e-4`, tc `-0.30 pp p = 0.0354`), FLEURS-Spk `-0.70 pp` (`p < 2e-4`, tc `-0.44 pp p = 0.0028`), CV17 Clean `-1.25 pp` (`p = 0.0058`, tc `-1.00 pp p = 0.0594`), CV17-Spk `-1.25 pp` (`p = 0.0126`, tc `-0.95 pp p = 0.0848`); **pooled 2,418 clips `-0.65 pp` norm (`p < 2e-4`) and `-0.42 pp` tc (`p = 0.0006`)**.
+  - `mckp75_beam4_lm` vs `mckp75_beam4` (pure LM+ILM contribution): **significant on FLEURS Clean (`-0.18 pp, p = 0.0332`), FLEURS-Spk (`-0.24 pp, p = 0.0128`), and pooled 2,418 clips (`-0.24 pp, p = 0.0008`)**; CV17 splits show directional gains (`-0.42 / -0.62 pp`, `p = 0.228 / 0.127` ns on 300 clips) and pooled tc WER delta is `-0.12 pp` (`p = 0.241`, ns).
+  - **Shipped publicly** as `v2/lm/ptbr_truecase_4gram_lm.bin.gz` in `marcelolx/bemtevi` and released as `bemtevi v2.0.1` (`48.48 MiB` total — smaller than `v1.0`'s `49.34 MiB`, with `load_lm=False` / `mode="greedy"` retaining the `43.35 MiB` `36× RT` zero-LM mode).
+
+---
+
+## 6. Artifact Inventory & Zero-Idle Verification
 
 - **Tracked Reports (`phase4/results_42/`):**
-  - `blind_2418_benchmark.json`, `stage1_prod_complete.json`, `onnx_zeroshot_report.json`, `stage3_rl_report.json`, `stage2a_qat_w4a8_complete.json`, `onnx_final_w4a8_report.json`, `stage2b_qat_mckp75_complete.json`, `onnx_final_mckp75_report.json`, `prep_state_p1.json`, `prep_state_p2.json`, `prep_report_p3.json`, `runpod_zero_idle_audit.json`.
-- **Local Checkpoints & Real Binary ONNX Bundles (gitignored under `phase4/ckpts_v2/runs/`):**
-  - `bemtevi_v2_98m_qat_mckp75/onnx_final/{encoder_mckp248.onnx, decoder_step_w4a8.onnx, joint_out_w4a8.onnx}` (`43.35 MiB` total — **Recommended Primary Release Candidate**)
-  - `bemtevi_v2_98m_qat_w4a8/onnx_final/{encoder_w4a8.onnx, decoder_step_w4a8.onnx, joint_out_w4a8.onnx}` (`55.23 MiB` total — **High-Accuracy W4A8 Variant**)
+  - `blind_2418_benchmark.json`, `blind_2418_beam_lm.json`, `stage1_prod_complete.json`, `onnx_zeroshot_report.json`, `stage3_rl_report.json`, `stage2a_qat_w4a8_complete.json`, `onnx_final_w4a8_report.json`, `stage2b_qat_mckp75_complete.json`, `onnx_final_mckp75_report.json`, `prep_state_p1.json`, `prep_state_p2.json`, `prep_report_p3.json`, `runpod_zero_idle_audit.json`.
+- **Local Checkpoints & Real Binary ONNX Bundles (gitignored under `phase4/ckpts_v2/runs/` & `phase4/lm/`):**
+  - `bemtevi_v2_98m_qat_mckp75/onnx_final/{encoder_mckp248.onnx, decoder_step_w4a8.onnx, joint_out_w4a8.onnx}` (`43.35 MiB` total — **Published `v2.0` Primary Champion**)
+  - `bemtevi_v2_98m_qat_w4a8/onnx_final/{encoder_w4a8.onnx, decoder_step_w4a8.onnx, joint_out_w4a8.onnx}` (`55.23 MiB` total — **Published `v2.0` W4A8 Flagship**)
+  - `phase4/lm/ptbr_truecase_4gram_lm.bin.gz` (`5.13 MiB` — **Published `v2.0.1` True-Case 4-Gram LM**)
   - All 4 PyTorch checkpoints (`stage1_best_folded.pt`, `stage3_rl.pt`, `stage2_qat_best_ema.pt` × 2).
 - **Zero-Idle Runpod Audit (`phase4/results_42/runpod_zero_idle_audit.json`, `2026-12-27 00:18 UTC`):** `pods = 0`, `network_volumes = 0`, `endpoints = 0`, `remaining_balance_usd = $25.58`, **`$0.00/hr` ongoing cost confirmed**.

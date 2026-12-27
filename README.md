@@ -2,7 +2,7 @@
 
 **Bem-te-vi v2.0** is a **from-scratch 97.9M-parameter Brazilian Portuguese (`pt-BR`) on-device ASR model** with **native true-casing, punctuation (`. , ? !`), and digits**, trained on **8,237 clean hours** (`4.87M` clips) of strictly commercial-safe Portuguese speech (`CC0` / `CC-BY` / `Apache-2.0`).
 
-It ships by default as a **`43.35 MiB` ONNX Runtime `{2,4,8}`-bit Exact DP MCKP QAT bundle** (smaller than `v1.0`'s `46.11 MiB`!) with **zero external LM required**, runs **zero-PyTorch on CPU at 34–38× real-time**, eliminates Whisper/AED repetition loops by design (RNN-T decoder), and achieves **single-digit blind `FLEURS pt_br` norm WER (`9.32%` / `4.67%` CER)** and **`11.55%` 4-split mean norm WER** across 2,418 clean and noisy Brazilian Portuguese clips (`-4.35 pp` vs `v1.0 greedy`, `-3.42 pp` vs `v1.0 beam+LM`, all `p < 2e-4`).
+It ships by default as a **`43.35 MiB` ONNX Runtime `{2,4,8}`-bit Exact DP MCKP QAT bundle** (+ optional **`5.13 MiB`** true-case PT-BR 4-gram subword LM = **`48.48 MiB` total** — still smaller than `v1.0`'s `49.34 MiB`!), runs **zero-PyTorch on CPU at 17–38× real-time**, eliminates Whisper/AED repetition loops by design (RNN-T decoder), and achieves **`8.83%` blind `FLEURS pt_br` Clean WER**, **`9.95%` noisy `FLEURS-Spk` WER**, and **`10.63%` 4-split mean norm WER** across 2,418 clean and noisy Brazilian Portuguese clips (`-3.79 pp` vs `v1.0 beam+LM`, `-5.22 pp` vs `v1.0 greedy`, all `p < 2e-4`).
 
 - **Model Weights & Model Card:** [huggingface.co/marcelolx/bemtevi](https://huggingface.co/marcelolx/bemtevi)
 - **Full Audited Technical Report:** [phase4/PHASE4_42_REPORT.md](phase4/PHASE4_42_REPORT.md) | **Independent Audit:** [phase4/REVIEW_42.md](phase4/REVIEW_42.md)
@@ -35,13 +35,18 @@ Evaluated on Windows x86-64 CPU (`6` threads, real binary ONNX Runtime `1.32.0`,
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `bemtevi v1.0` Greedy | 81.1M | 46.11 | 12.80% / 5.87% | 15.88% | 14.84% | 19.89% | 15.85% | 36.49% | 0.00% | 91.22% | 33.6× / 37.3× RT |
 | `bemtevi v1.0` Beam4+LM | 81.1M | 49.34 | 12.31% / 5.71% | 14.74% | 12.44% | 18.17% | 14.42% | 35.71% | 0.00% | 91.22% | 21.4× / 22.9× RT |
-| **`bemtevi v2.0` W4A8** (0 LM) | 97.9M | 55.23 | **9.22%** / **4.58%** | **10.41%** | 11.71% | 15.20% | 11.64% | 16.89% | 66.96% | 97.99% | 29.2× / 33.3× RT |
-| **`bemtevi v2.0` MCKP75** (0 LM) | 97.9M | **43.35** | **9.32%** / **4.67%** | **10.65%** | **11.40%** | **14.84%** | **11.55%** | **16.40%** | **68.87%** | **98.02%** | **34.2× / 38.5× RT** |
+| `bemtevi v2.0` W4A8 Greedy | 97.9M | 55.23 | 9.22% / 4.58% | 10.41% | 11.71% | 15.20% | 11.64% | 16.89% | 66.96% | 97.99% | 29.2× / 33.3× RT |
+| `bemtevi v2.0` MCKP75 Greedy | 97.9M | **43.35** | 9.32% / 4.67% | 10.65% | 11.40% | 14.84% | 11.55% | 16.40% | 68.87% | 98.02% | **36.2× / 24.3× RT** |
+| `bemtevi v2.0` MCKP75 Beam4 (No LM) | 97.9M | **43.35** | 9.02% / 4.57% | 10.20% | 10.57% | 14.21% | 11.00% | 15.78% | **69.85%** | 98.03% | 23.7× / 18.3× RT |
+| **`bemtevi v2.0` MCKP75 Beam4+LM+ILM** | 97.9M | **48.48** | **8.83%** / 4.56% | **9.95%** | **10.15%** | **13.59%** | **10.63%** | **15.73%** | 69.18% | **98.02%** | 22.5× / 17.2× RT |
+| **`bemtevi v2.0` W4A8 Beam4+LM+ILM** | 97.9M | 60.36 | **8.77%** / **4.48%** | **9.71%** | 10.83% | 14.21% | 10.88% | 16.22% | 67.71% | 97.95% | 25.3× / 20.0× RT |
 
-> **Statistical rigor & honest caveats ([REVIEW_42.md](phase4/REVIEW_42.md)):**
-> - All 10,000-resample paired cluster bootstraps (clustered by normalized reference text, independently reproduced bit-for-bit across all 2,418 clips) confirm `v2_mckp75` and `v2_w4a8` significantly beat both `v1_greedy` (`-4.35` / `-4.48 pp` pooled) and `v1_beam_lm` (`-3.42` / `-3.55 pp` pooled) on every split (**`p < 2e-4`**).
-> - `v2_mckp75` (`43.35 MiB`) is statistically tied with `v2_w4a8` (`55.23 MiB`) on pooled norm WER (`+0.13 pp`, `p = 0.257`) and significantly beats `v2_w4a8` on `cv_test_clean` true-case WER (`-1.47 pp`, `p = 0.0316`).
-> - Blind CV17 punctuation F1 (`61.0–62.6%`) is lower than FLEURS (`75.9–76.3%`) because Common Voice short fragments omit trailing periods more frequently than FLEURS news sentences.
+> **Statistical rigor & honest caveats ([REVIEW_42.md](phase4/REVIEW_42.md), [blind_2418_beam_lm.json](phase4/results_42/blind_2418_beam_lm.json)):**
+> - All 10,000-resample paired cluster bootstraps (clustered by normalized reference text, independently reproduced bit-for-bit across all 2,418 clips) confirm `v2` significantly beats `v1_greedy` and `v1_beam_lm` on every split (**`p < 2e-4`**).
+> - Adding `Beam4` + the `5.13 MiB` commercial-safe true-case 4-gram LM + Zero-Encoder ILM (`lm=0.15, ilm=0.10`, tuned strictly on `val.jsonl`) significantly improves `v2_mckp75` over Greedy on **all 4 blind splits** (`-0.48 pp` FLEURS Clean `p < 2e-4`, `-0.70 pp` FLEURS-Spk `p < 2e-4`, `-1.25 pp` CV17 Clean `p = 0.0058`, `-1.25 pp` CV17-Spk `p = 0.0126`; pooled `-0.65 pp` norm `p < 2e-4` and `-0.42 pp` tc WER `p = 0.0006`).
+> - Over pure `Beam4` (No LM), the `5.13 MiB` LM adds a significant norm WER gain on FLEURS Clean (`-0.18 pp`, `p = 0.0332`), FLEURS-Spk (`-0.24 pp`, `p = 0.0128`), and pooled 2,418 clips (`-0.24 pp`, `p = 0.0008`; pooled tc WER `-0.12 pp`, `p = 0.241` ns).
+> - `v2_mckp75` Beam4+LM (`48.48 MiB`) is statistically tied with `v2_w4a8` Beam4+LM (`60.36 MiB`) on pooled norm WER (`-0.09 pp`, `p = 0.438`) while beating `v2_w4a8` on `cv_test_clean` true-case WER (`-1.52 pp`, `p = 0.0082`) at `11.88 MiB` smaller size.
+> - Blind CV17 punctuation F1 (`59–69%`) is lower than FLEURS (`75–77%`) because Common Voice short fragments omit trailing periods more frequently than FLEURS news sentences.
 
 ---
 
@@ -53,21 +58,22 @@ Evaluated on Windows x86-64 CPU (`6` threads, real binary ONNX Runtime `1.32.0`,
 pip install git+https://github.com/marcelolx/bemtevi.git
 ```
 
-### Python API (Auto-Downloads `43.35 MiB` Champion from Hugging Face)
+### Python API (Auto-Downloads `48.48 MiB` Champion + LM from Hugging Face)
 
 ```python
 from bemtevi import BemTeVi
 
-# Default: v2.0 MCKP75 champion (43.35 MiB, true-case + punctuation, zero LM)
+# Default: v2.0 MCKP75 champion + 5.13 MiB true-case 4-gram LM (48.48 MiB total, best WER)
 asr = BemTeVi()
-res = asr.transcribe("meu_audio.wav")
+res = asr.transcribe("meu_audio.wav")  # mode="auto" -> beam_lm (or pass mode="greedy" for 36x RT)
 
 print(res["text"])
 print(f"{res['duration_sec']}s audio transcribed in {res['wall_sec']*1000:.0f} ms ({res['xrt']}x RT)")
 
-# Optional variants: "w4a8" (55.23 MiB flagship) or "v1" (legacy 1.0 lowercase + LM)
-asr_w4 = BemTeVi(variant="w4a8")
-asr_v1 = BemTeVi(variant="v1")
+# Zero-LM ultra-compact mode (43.35 MiB only) or alternative variants:
+asr_fast = BemTeVi(load_lm=False)          # 43.35 MiB, greedy 36x RT
+asr_w4 = BemTeVi(variant="w4a8")           # 55.23 + 5.13 MiB flagship W4A8
+asr_v1 = BemTeVi(variant="v1")             # legacy v1.0 lowercase + LM
 ```
 
 ### Command-Line Interface

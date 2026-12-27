@@ -272,8 +272,8 @@ class BemTeVi:
         self.frontend = NumpyLogMelFrontend(n_mels=80)
         self.decoder = RNNTDecoder(self.dec_sess, self.jnt_sess, self.sp, lm=self.lm)
 
-        self.default_lm_weight = 0.20 if lm_weight is None else float(lm_weight)
-        self.default_ilm_weight = 0.15 if ilm_weight is None else float(ilm_weight)
+        self.default_lm_weight = (0.15 if self.is_v2 else 0.20) if lm_weight is None else float(lm_weight)
+        self.default_ilm_weight = (0.10 if self.is_v2 else 0.15) if ilm_weight is None else float(ilm_weight)
         self.default_tok_bonus = float(tok_bonus)
         self.default_max_chunk_sec = 20.0 if self.is_v2 else 16.0
 

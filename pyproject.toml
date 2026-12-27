@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bemtevi"
-version = "2.0.0"
-description = "Bem-te-vi v2: From-scratch 97.9M Brazilian Portuguese on-device ASR (43.35 MiB ONNX {2,4,8}-bit MCKP, true-case + punctuation, 34-38x RT on CPU)"
+version = "2.0.1"
+description = "Bem-te-vi v2: From-scratch 97.9M Brazilian Portuguese on-device ASR (43.35 MiB ONNX {2,4,8}-bit MCKP + optional 5.13 MiB true-case LM, 8.83% FLEURS WER, 17-38x RT on CPU)"
 readme = "README.md"
 license = {text = "Apache-2.0"}
 authors = [{name = "Marcelo", email = "marcelolx@users.noreply.github.com"}]

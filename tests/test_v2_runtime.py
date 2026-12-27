@@ -40,7 +40,7 @@ def _load_sample_fleurs(n: int = 5) -> list[tuple[Path, np.ndarray, str]]:
 
 
 def test_version_and_lm_roundtrip() -> None:
-    assert __version__ == "2.0.0"
+    assert __version__ == "2.0.1"
     with tempfile.TemporaryDirectory() as td:
         for vocab in (1024, 1536):
             lm = SubwordNgramLM(
