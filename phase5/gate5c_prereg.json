@@ -1,0 +1,212 @@
+{
+  "gate": "Phase 5 - Gate 5C: Unlabeled PT-BR Speech-JEPA Pretraining (5C.1) + AdaJEPA Online Noise TTA (5C.2)",
+  "branch": "phase5-bemtevi-v3",
+  "created_before_gpu_runs": true,
+  "commercial_safe_clean_room_only": true,
+  "zero_meta_nc_weights": true,
+  "hardware": {
+    "gpu": "NVIDIA GeForce GTX 1650 (4 GB VRAM)",
+    "precision": "fp32",
+    "cuda_memory_fraction": 0.78,
+    "peak_vram_limit_mib": 3200,
+    "cloud_spend_usd": 0.0
+  },
+  "subgate_5c1_speech_jepa": {
+    "description": "4-arm x 2-seed controlled PT-BR unlabeled Speech-JEPA pretraining bake-off + 2612.26987 frozen linear CTC probe + 40h labeled fine-tune (exact Gate 4.1A 41a_g6 config).",
+    "datasets": {
+      "pretrain_unlabeled_jsonl": "data/train_v5_clean.jsonl",
+      "pretrain_waveforms_only": true,
+      "pretrain_excluded_manifests": [
+        "data/val.jsonl",
+        "data/fleurs_test.jsonl",
+        "data/cv_test.jsonl",
+        "phase2/subsets/dev_multidomain_16a.jsonl"
+      ],
+      "pretrain_min_sec": 1.5,
+      "pretrain_max_sec": 18.0,
+      "finetune_train_jsonl": "phase2/subsets/train_16a_40h.jsonl",
+      "eval_val_clean_jsonl": "data/val.jsonl",
+      "eval_val_spk_seed": 12345,
+      "eval_dev_multidomain_jsonl": "phase2/subsets/dev_multidomain_16a.jsonl",
+      "strictly_untouched_in_5c1": [
+        "data/fleurs_test.jsonl",
+        "data/cv_test.jsonl"
+      ]
+    },
+    "model_config": {
+      "architecture": "FastConformerV2ASR (exact 41a_g6)",
+      "tokenizer": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "target_mode": "truecase",
+      "vocab_size": 1536,
+      "n_mels": 80,
+      "stem_channels": 128,
+      "d_model": 256,
+      "n_layers": 8,
+      "n_heads": 4,
+      "ffn_hidden": 640,
+      "max_seq_len": 384,
+      "stu_k": 16,
+      "pred_dim": 256,
+      "joint_dim": 256,
+      "use_g6_attn_gate": true,
+      "g6_init_bias": 2.0,
+      "use_direct_ag": false,
+      "fold_half_width": 31
+    },
+    "pretraining": {
+      "steps": 4000,
+      "max_batch_sec": 96.0,
+      "max_batch_size": 16,
+      "grad_accum": 1,
+      "lr_muon": 0.008,
+      "lr_adamw": 0.0012,
+      "min_lr_mult": 0.05,
+      "wd": 0.01,
+      "warmup_frac": 0.08,
+      "dropout": 0.05,
+      "grad_clip": 1.0,
+      "levjepa": {
+        "frame_drop_ratio": 0.75,
+        "proj_dim": 256,
+        "segment_frames": 6,
+        "sigreg_weight": 0.08,
+        "sigreg_num_slices": 128,
+        "noisy_view_prob": 0.85,
+        "specaug_view2": true
+      },
+      "levjepa_e2ewam": {
+        "frame_drop_ratio": 0.75,
+        "proj_dim": 256,
+        "segment_frames": 6,
+        "sigreg_weight": 0.08,
+        "sigreg_num_slices": 128,
+        "noisy_view_prob": 0.85,
+        "specaug_view2": true,
+        "e2ewam_weight": 0.25,
+        "e2ewam_mod_weight": 0.10,
+        "e2ewam_crop_ratio": 0.30,
+        "silence_energy_quantile": 0.20
+      },
+      "spidr2_logcosh": {
+        "target_layers_0idx": [2, 5, 7],
+        "mask_ratio": 0.50,
+        "mask_span_len": 5,
+        "ema_tau_start": 0.99,
+        "ema_tau_end": 0.999,
+        "noisy_student_prob": 0.75,
+        "loss_fn": "overflow_safe_log_cosh"
+      }
+    },
+    "pre_ft_diagnostics_2612_26987": {
+      "erank_splits": ["val_clean", "val_spk"],
+      "temporal_mod_ratio": true,
+      "frozen_linear_ctc_probe_steps": 300,
+      "probe_lr": 0.01,
+      "probe_wd": 0.0,
+      "probe_batch_sec": 96.0,
+      "probe_max_batch_size": 20,
+      "probe_eval_splits": ["val_clean", "val_spk"]
+    },
+    "finetuning_40h": {
+      "epochs": 4,
+      "max_batch_sec": 96.0,
+      "max_batch_size": 20,
+      "grad_accum": 2,
+      "max_joint_elems": 28000,
+      "lr_muon": 0.01,
+      "lr_adamw": 0.0015,
+      "enc_lr_mult": 1.0,
+      "min_lr_mult": 0.05,
+      "wd": 0.01,
+      "warmup_frac": 0.08,
+      "dropout": 0.05,
+      "ctc_weight": 0.3,
+      "aug_prob": 0.4,
+      "freq_width": 27,
+      "time_masks": 5,
+      "ema_decay": 0.996,
+      "grad_checkpoint": false,
+      "num_workers": 2
+    },
+    "seeds": [42, 43],
+    "arms": [
+      {
+        "name": "5c_scratch",
+        "pretrain_method": "none",
+        "description": "40h supervised from scratch (exact 41a_g6 anchor)"
+      },
+      {
+        "name": "5c_levjepa",
+        "pretrain_method": "levjepa",
+        "description": "LeVJEPA (arXiv:2608.27395): single encoder + MLP projector + SIGReg + SADL + 75% random frame dropping"
+      },
+      {
+        "name": "5c_levjepa_e2ewam",
+        "pretrain_method": "levjepa_e2ewam",
+        "description": "LeVJEPA + E2EWAM (arXiv:2611.41351): adds 5-line rFFT temporal frequency domain loss + modulation guard + silence energy mask"
+      },
+      {
+        "name": "5c_spidr2_logcosh",
+        "pretrain_method": "spidr2_logcosh",
+        "description": "Clean-room SpidR 2.0 (arXiv:2611.01143) + ReJEPA overflow-safe log-cosh (arXiv:2611.31910): multi-layer [2,5,7] EMA teacher + span masking"
+      }
+    ],
+    "evaluation": {
+      "precisions": ["fp32", "fold_k63_w4a8"],
+      "splits": ["val_clean", "val_spk", "dev_multidomain"],
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026,
+      "promotion_rule": "PROMOTE if best pretrained arm achieves >= 1.0 pp improvement on 2-seed mean 3-split FP32 AND W4A8 norm WER vs 5c_scratch with p < 0.05 (10k paired cluster bootstrap) AND non-degraded probe alignment; CONDITIONAL if 0.3-1.0 pp or noise-only win; DROP otherwise."
+    }
+  },
+  "subgate_5c2_adajepa_tta": {
+    "description": "Unsupervised Online Test-Time Speaker & Room Adaptation (TTA) on production 97.9M bemtevi v2 FP32 checkpoint (stage3_rl.pt).",
+    "checkpoint": "phase4/ckpts_v2/runs/bemtevi_v2_98m_stage3_rl/stage3_rl.pt",
+    "tokenizer": "phase4/tokenizer/ptbr_truecase_1536.model",
+    "adapt_param_group": "encoder_rms_norms_and_g6_bias",
+    "grad_checkpoint_during_tta": true,
+    "val_tuning_splits": {
+      "val_clean": "data/val.jsonl",
+      "val_spk": {
+        "jsonl": "data/val.jsonl",
+        "speaker_eval_seed": 12345
+      },
+      "val_spk_session10": {
+        "jsonl": "data/val.jsonl",
+        "session_size": 10,
+        "session_seed": 54321
+      }
+    },
+    "val_sweep_grid": {
+      "arms": ["tta_none", "tta_ctc_ent_div", "tta_adajepa_consist"],
+      "steps": [1, 3],
+      "lrs": [0.0005, 0.002],
+      "ctc_ent_div_lambda_div": 0.3,
+      "ctc_ent_div_lambda_blank": 2.0,
+      "adajepa_mask_ratio": 0.15,
+      "adajepa_alpha_ctc": 0.25,
+      "l2_anchor_weight": 0.01,
+      "max_grad_norm": 1.0
+    },
+    "val_winner_lock_rule": "Select single (arm, steps, lr, mode) config with lowest val_spk norm WER subject to: (1) 0.0% blank-collapse rate on both val_clean and val_spk, (2) val_clean norm WER regression <= +0.15 pp vs tta_none, and (3) strictly improving over tta_none on val_spk (otherwise lock best non-regressing TTA candidate for honest blind verification).",
+    "blind_verification_splits": [
+      {
+        "name": "cv_test_clean",
+        "jsonl": "data/cv_test.jsonl",
+        "speaker_eval_seed": null
+      },
+      {
+        "name": "cv_test_spk",
+        "jsonl": "data/cv_test.jsonl",
+        "speaker_eval_seed": 12345
+      },
+      {
+        "name": "fleurs_test_spk",
+        "jsonl": "data/fleurs_test.jsonl",
+        "speaker_eval_seed": 12345
+      }
+    ],
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 2026
+  }
+}
