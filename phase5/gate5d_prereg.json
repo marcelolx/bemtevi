@@ -1,0 +1,159 @@
+{
+  "gate": "Phase 5 - Gate 5D: bemtevi v3 Architecture Gates (TDT + 40ms Stem + 2:1 SWA+NoPE + Engram Predictor)",
+  "branch": "phase5-bemtevi-v3",
+  "created_before_gpu_runs": true,
+  "commercial_safe_clean_room_only": true,
+  "hardware": {
+    "gpu": "NVIDIA GeForce GTX 1650 (4 GB VRAM)",
+    "precision": "fp32",
+    "cuda_memory_fraction": 0.78,
+    "peak_vram_limit_mib": 3200,
+    "cloud_spend_usd": 0.0
+  },
+  "datasets": {
+    "train_jsonl": "phase2/subsets/train_16a_40h.jsonl",
+    "val_clean_jsonl": "data/val.jsonl",
+    "val_spk_jsonl": "data/val.jsonl",
+    "val_spk_seed": 12345,
+    "dev_multidomain_jsonl": "phase2/subsets/dev_multidomain_16a.jsonl",
+    "strictly_untouched_blind": [
+      "data/fleurs_test.jsonl",
+      "data/cv_test.jsonl"
+    ]
+  },
+  "tokenizer": {
+    "path": "phase4/tokenizer/ptbr_truecase_1536.model",
+    "target_mode": "truecase",
+    "vocab_size": 1536
+  },
+  "base_model_config": {
+    "architecture": "FastConformerV3ASR (exact 41a_g6 anchor parity)",
+    "n_mels": 80,
+    "stem_stride": 8,
+    "stem_channels": 128,
+    "d_model": 256,
+    "n_layers": 8,
+    "n_heads": 4,
+    "ffn_hidden": 640,
+    "max_seq_len_8x": 384,
+    "max_seq_len_4x": 768,
+    "stu_k": 16,
+    "pred_dim": 256,
+    "joint_dim": 256,
+    "use_g6_attn_gate": true,
+    "g6_init_bias": 2.0,
+    "use_direct_ag": false,
+    "fold_half_width_8x": 31,
+    "fold_half_width_4x": 62,
+    "active_param_tolerance_pct": 3.0
+  },
+  "training": {
+    "epochs": 4,
+    "max_batch_sec": 96.0,
+    "max_batch_size": 20,
+    "grad_accum": 2,
+    "max_joint_elems": 28000,
+    "lr_muon": 0.01,
+    "lr_adamw": 0.0015,
+    "lr_engram_sparse": 0.003,
+    "engram_sparse_betas": [0.9, 0.95],
+    "engram_sparse_wd": 0.0,
+    "min_lr_mult": 0.05,
+    "wd": 0.01,
+    "warmup_frac": 0.08,
+    "dropout": 0.05,
+    "ctc_weight": 0.3,
+    "aug_prob": 0.4,
+    "freq_width": 27,
+    "time_masks": 5,
+    "ema_decay": 0.996,
+    "grad_clip_dense": 1.0,
+    "num_workers": 2
+  },
+  "seeds": [42, 43],
+  "arms": [
+    {
+      "name": "5d_anchor_v2",
+      "description": "Locked bemtevi v2 41a_g6 anchor (8x 80ms stem, Full-RoPE + g6 + Hankel STU K=16, standard RNN-T + 0.3 CTC)",
+      "active_params": 13901344,
+      "active_delta_pct": 0.0,
+      "grad_checkpoint": false
+    },
+    {
+      "name": "5d_tdt",
+      "description": "Clean-room Token-and-Duration Transducer (D={0,1,2,3,4}, exact log-space forward-backward loss + frame-skipping greedy decoder)",
+      "tdt_durations": [0, 1, 2, 3, 4],
+      "active_params": 13902629,
+      "active_delta_pct": 0.009,
+      "grad_checkpoint": false
+    },
+    {
+      "name": "5d_stem4x_40ms",
+      "description": "Higher-resolution 4x (40ms) 2-stage stride-2 stem + max_seq_len=768 (30.72s) + fold_half_width=62 (5.00s), grad_checkpoint=true for <3200 MiB VRAM at exact matched batch size",
+      "stem_stride": 4,
+      "max_seq_len": 768,
+      "fold_half_width": 62,
+      "active_params": 14211232,
+      "active_delta_pct": 2.229,
+      "grad_checkpoint": true
+    },
+    {
+      "name": "5d_swa_nope_g6",
+      "description": "2:1 Local-SWA-RoPE (radius R=16 -> W=33 frames = 2.64s, exact O(T*W) block-chunked SDPA) + Global-NoPE (layers 2,5,7) + all-layer g6 + Hankel STU",
+      "attn_arch": "hybrid_swa_nope",
+      "global_layers": [2, 5, 7],
+      "swa_radius": 16,
+      "swa_chunk_size": 32,
+      "active_params": 13901344,
+      "active_delta_pct": 0.0,
+      "grad_checkpoint": false
+    },
+    {
+      "name": "5d_engram_pred",
+      "description": "HashTrace Tall-Narrow Engram (2g+3g, 2 tables x 32,768 x 32 = 1.00 MiB packed INT4 + 0.125 MiB FP16 scales, SparseAdam wd=0) inside RNN-T prediction network",
+      "engram_orders": [2, 3],
+      "engram_heads": 1,
+      "engram_num_rows": 32768,
+      "engram_table_dim": 32,
+      "engram_conv_kernel": 4,
+      "engram_sparse": true,
+      "active_params": 13936161,
+      "engram_table_params": 2097152,
+      "active_delta_pct": 0.25,
+      "grad_checkpoint": false
+    }
+  ],
+  "bonus_combo_rule": {
+    "condition": "Run 1 exploratory composition seed (s42) combining the winning Gate 5D mechanisms (`5d_v3_combo`) ONLY IF >= 2 arms significantly beat `5d_anchor_v2` at p < 0.05 (10k paired cluster bootstrap on pooled 2-seed 3-split FP32 or W4A8 norm WER, or non-inferior WER with >= 1.25x decoder speedup for TDT plus >= 1 WER-winning arm).",
+    "seed": 42
+  },
+  "evaluation": {
+    "precisions": ["fp32", "fold_w4a8"],
+    "splits": ["val_clean", "val_spk", "dev_multidomain"],
+    "metrics": ["norm_wer_pct", "norm_cer_pct", "tc_wer_pct", "punct_f1_pct", "case_acc_pct"],
+    "cpu_latency_bench": {
+      "split": "val_clean",
+      "n_clips": 50,
+      "warmup_clips": 3,
+      "batch_size": 1,
+      "num_threads": 4
+    },
+    "long_audio_bench": {
+      "durations_sec": [30, 60],
+      "warmup_iters": 2,
+      "timed_iters": 5,
+      "num_threads": 4
+    },
+    "engram_causal_ablation": {
+      "modes": ["engram_on", "engram_off"],
+      "verify_packed_int4_host_ram_parity_on_val_clean": true
+    },
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 2026,
+    "decision_rules": {
+      "PROMOTE": "Statistically significant (p < 0.05 on 10k paired cluster bootstrap) improvement on pooled 2-seed 3-split FP32 AND W4A8 norm WER (or >= 1.25x real CPU decoder speedup with statistically non-inferior WER <= +0.30 pp for TDT) with acceptable CPU xRT & deployed byte trade-off.",
+      "CONDITIONAL": "Significant improvement on subset of splits/precisions, or significant WER gain with > 1.5x CPU latency / > 1.2x memory trade-off, or non-significant favorable trend with meaningful systems/long-audio benefit.",
+      "DROP": "No meaningful WER or latency advantage, or statistically significant regression vs 5d_anchor_v2."
+    }
+  }
+}
