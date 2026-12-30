@@ -205,28 +205,31 @@ def chunked_batched_tdt_backward(
     with torch.no_grad():
         pred_out_ng, _ = pred_net(pred_in_full)
         for i, j, sub_t, sub_u in ranges:
-            e_sub = enc_det[i:j, :sub_t].contiguous()
             p_sub = pred_out_ng[i:j, : sub_u + 1].contiguous()
-            j_sub = joint_net(e_sub, p_sub).float()
-            V = j_sub.size(-1) - n_dur
-            z_tok = j_sub[..., :V]
-            z_dur = j_sub[..., V:]
-            log_p_tok = F.log_softmax(z_tok, dim=-1)
-            log_p_dur_nb = F.log_softmax(z_dur, dim=-1)
-            log_p_dur_b = F.log_softmax(z_dur[..., 1:], dim=-1)
+            t_step = max(1, max_joint_elems // max(1, (j - i) * (sub_u + 1)))
+            for t0 in range(0, sub_t, t_step):
+                t1 = min(sub_t, t0 + t_step)
+                e_ch = enc_det[i:j, t0:t1].contiguous()
+                j_sub = joint_net(e_ch, p_sub).float()
+                V = j_sub.size(-1) - n_dur
+                z_tok = j_sub[..., :V]
+                z_dur = j_sub[..., V:]
+                log_p_tok = F.log_softmax(z_tok, dim=-1)
+                log_p_dur_nb = F.log_softmax(z_dur, dim=-1)
+                log_p_dur_b = F.log_softmax(z_dur[..., 1:], dim=-1)
 
-            lp_blank_tok = log_p_tok[..., blank]
-            blank_trans[i:j, :sub_t, : sub_u + 1] = lp_blank_tok.unsqueeze(-1) + log_p_dur_b
-            if sub_u > 0:
-                t_sub_safe = tgt_l[i:j, :sub_u].clamp(0, V - 1)
-                idx_g = t_sub_safe.view(j - i, 1, sub_u, 1).expand(j - i, sub_t, sub_u, 1)
-                lp_emit_tok = torch.gather(log_p_tok[:, :, :sub_u, :], dim=-1, index=idx_g).squeeze(-1)
-                v_eu = valid_emit_u[i:j, :sub_u].unsqueeze(1)
-                emit0[i:j, :sub_t, :sub_u] = (lp_emit_tok + log_p_dur_nb[:, :, :sub_u, 0]).masked_fill(~v_eu, NEG_INF)
-                emit_trans[i:j, :sub_t, :sub_u] = (
-                    lp_emit_tok.unsqueeze(-1) + log_p_dur_nb[:, :, :sub_u, 1:]
-                ).masked_fill(~v_eu.unsqueeze(-1), NEG_INF)
-            del j_sub, z_tok, z_dur, log_p_tok, log_p_dur_nb, log_p_dur_b
+                lp_blank_tok = log_p_tok[..., blank]
+                blank_trans[i:j, t0:t1, : sub_u + 1] = lp_blank_tok.unsqueeze(-1) + log_p_dur_b
+                if sub_u > 0:
+                    t_sub_safe = tgt_l[i:j, :sub_u].clamp(0, V - 1)
+                    idx_g = t_sub_safe.view(j - i, 1, sub_u, 1).expand(j - i, t1 - t0, sub_u, 1)
+                    lp_emit_tok = torch.gather(log_p_tok[:, :, :sub_u, :], dim=-1, index=idx_g).squeeze(-1)
+                    v_eu = valid_emit_u[i:j, :sub_u].unsqueeze(1)
+                    emit0[i:j, t0:t1, :sub_u] = (lp_emit_tok + log_p_dur_nb[:, :, :sub_u, 0]).masked_fill(~v_eu, NEG_INF)
+                    emit_trans[i:j, t0:t1, :sub_u] = (
+                        lp_emit_tok.unsqueeze(-1) + log_p_dur_nb[:, :, :sub_u, 1:]
+                    ).masked_fill(~v_eu.unsqueeze(-1), NEG_INF)
+                del j_sub, z_tok, z_dur, log_p_tok, log_p_dur_nb, log_p_dur_b
         del pred_out_ng
 
     # ------------------------------------------------------------------
@@ -339,46 +342,54 @@ def chunked_batched_tdt_backward(
     del alpha, beta, emit0, blank_trans, emit_trans
 
     # ------------------------------------------------------------------
-    # Pass 2 (with autograd): Exact logit gradients per VRAM-safe sub-batch
+    # Pass 2 (with autograd): Exact logit gradients per VRAM-safe (sub-batch, t_chunk)
     # ------------------------------------------------------------------
     for i, j, sub_t, sub_u in ranges:
-        e_sub = enc_det[i:j, :sub_t].contiguous()
         t_sub = tgt_l[i:j, :sub_u].contiguous()
         p_in = torch.cat([sos[i:j], t_sub], dim=1) if sub_u > 0 else sos[i:j]
         p_sub, _ = pred_net(p_in)
-        j_sub = joint_net(e_sub, p_sub)
-        V = j_sub.size(-1) - n_dur
+        p_det = p_sub.detach().requires_grad_(True)
+        t_step = max(1, max_joint_elems // max(1, (j - i) * (sub_u + 1)))
 
-        with torch.no_grad():
-            z_tok = j_sub[..., :V].float()
-            z_dur = j_sub[..., V:].float()
-            log_p_tok = F.log_softmax(z_tok, dim=-1)
-            p_dur_nb = F.softmax(z_dur, dim=-1)
-            p_dur_b = F.softmax(z_dur[..., 1:], dim=-1)
+        for t0 in range(0, sub_t, t_step):
+            t1 = min(sub_t, t0 + t_step)
+            e_ch = enc_det[i:j, t0:t1].contiguous()
+            j_sub = joint_net(e_ch, p_det)
+            V = j_sub.size(-1) - n_dur
 
-            gb_s = gamma_b[i:j, :sub_t, : sub_u + 1]
-            gnb_s = gamma_nb[i:j, :sub_t, : sub_u + 1]
-            vn_s = valid_node[i:j, :sub_t, : sub_u + 1]
-            Gb = gb_s.sum(dim=-1)
-            Gnb = gnb_s.sum(dim=-1)
-            Gtot = Gb + Gnb
+            with torch.no_grad():
+                z_tok = j_sub[..., :V].float()
+                z_dur = j_sub[..., V:].float()
+                p_dur_nb = F.softmax(z_dur, dim=-1)
+                p_dur_b = F.softmax(z_dur[..., 1:], dim=-1)
 
-            grad_logits = torch.empty_like(j_sub, dtype=dtype)
-            g_tok = grad_logits[..., :V]
-            torch.exp(log_p_tok, out=g_tok)
-            g_tok.mul_(Gtot.unsqueeze(-1))
-            g_tok[..., blank].sub_(Gb)
-            if sub_u > 0:
-                t_safe = t_sub.clamp(0, V - 1)
-                idx_sc = t_safe.view(j - i, 1, sub_u, 1).expand(j - i, sub_t, sub_u, 1)
-                g_tok[:, :, :sub_u, :].scatter_add_(dim=-1, index=idx_sc, src=-Gnb[:, :, :sub_u].unsqueeze(-1))
+                gb_s = gamma_b[i:j, t0:t1, : sub_u + 1]
+                gnb_s = gamma_nb[i:j, t0:t1, : sub_u + 1]
+                vn_s = valid_node[i:j, t0:t1, : sub_u + 1]
+                Gb = gb_s.sum(dim=-1)
+                Gnb = gnb_s.sum(dim=-1)
+                Gtot = Gb + Gnb
 
-            g_dur = grad_logits[..., V:]
-            g_dur.copy_(Gnb.unsqueeze(-1) * p_dur_nb - gnb_s)
-            g_dur[..., 1:].add_(Gb.unsqueeze(-1) * p_dur_b - gb_s)
-            grad_logits.mul_(vn_s.unsqueeze(-1).to(dtype))
+                grad_logits = torch.empty_like(j_sub, dtype=dtype)
+                g_tok = grad_logits[..., :V]
+                g_tok.copy_(F.softmax(z_tok, dim=-1))
+                g_tok.mul_(Gtot.unsqueeze(-1))
+                g_tok[..., blank].sub_(Gb)
+                if sub_u > 0:
+                    t_safe = t_sub.clamp(0, V - 1)
+                    idx_sc = t_safe.view(j - i, 1, sub_u, 1).expand(j - i, t1 - t0, sub_u, 1)
+                    g_tok[:, :, :sub_u, :].scatter_add_(dim=-1, index=idx_sc, src=-Gnb[:, :, :sub_u].unsqueeze(-1))
 
-        j_sub.backward(grad_logits)
-        del j_sub, p_sub, grad_logits
+                g_dur = grad_logits[..., V:]
+                g_dur.copy_(Gnb.unsqueeze(-1) * p_dur_nb - gnb_s)
+                g_dur[..., 1:].add_(Gb.unsqueeze(-1) * p_dur_b - gb_s)
+                grad_logits.mul_(vn_s.unsqueeze(-1).to(dtype))
+
+            j_sub.backward(grad_logits)
+            del j_sub, grad_logits
+
+        if p_det.grad is not None:
+            p_sub.backward(p_det.grad)
+        del p_sub, p_det
 
     return loss_sum, True

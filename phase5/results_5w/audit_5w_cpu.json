@@ -1,0 +1,53 @@
+{
+  "audit_mode": "read_only_cpu_only",
+  "cuda_available": false,
+  "elapsed_sec": 17.8,
+  "overall_verdict": "PASS",
+  "check_1_prereg_chronology": {
+    "prereg_sha256": "b20b4753134365c29d8795a26a9acccf0eed5b3b0fd35b4557b90969604ced0c",
+    "prereg_commit": "c1853f85c718066ceb52bb1f13b6ca9c4ecd4e8c",
+    "prereg_commit_iso": "2026-12-30 02:56:57 -0300",
+    "committed_sha_matches_working_lf": true,
+    "n_fresh_result_jsons_checked_chronology": 7,
+    "n_reused_gate5d_s42_utts_excluded_from_mtime": 2,
+    "earliest_fresh_result_iso": "2026-12-30T04:17:27",
+    "chronology_strictly_after_prereg": true,
+    "tdt_fast_fp64_dp_max_diff": 6.8833827526759706e-15,
+    "tdt_fast_time_chunked_loss_diff": 1.14e-05,
+    "tdt_fast_time_chunked_enc_grad_diff": 1e-07,
+    "pass": true
+  },
+  "check_2_rfc8259_json": {
+    "n_jsons_validated": 39,
+    "n_invalid_nan_inf": 0,
+    "invalid_files": [],
+    "pass": true
+  },
+  "check_3_track5w1": {
+    "blind_splits_untouched": true,
+    "s42_reuse_sha256_bit_exact": true,
+    "max_peak_vram_reserved_mib": 3164.0,
+    "total_skipped_microbatches": 0,
+    "per_run_metrics_reproduced": "120/120",
+    "bootstraps_10k_reproduced": "96/96",
+    "cpu_causal_encoder_leak": 7.152557373046875e-07,
+    "cpu_latentlab_trap_naive_erank": 42.82,
+    "cpu_latentlab_trap_bc_std": 9.7e-05,
+    "verdict_H5W_1a": "PROMOTE",
+    "verdict_H5W_1b": "DROP",
+    "pass": true
+  },
+  "check_4_track5w2": {
+    "clean_room_zero_hydrastream_code": true,
+    "val_selection_rules_deterministic_zero_blind_peek": true,
+    "live_cpu_trie_rollback_exact": true,
+    "live_cpu_onnx_empty_trie_diffs_5": 0,
+    "live_cpu_rff_null_orth_err": 1e-07,
+    "live_cpu_rff_hard_rayleigh_drift": 0.0,
+    "arm_a_bootstraps_10k_reproduced": "65/65",
+    "arm_b_bootstraps_10k_reproduced": "5/5",
+    "verdict_H5W_2a": "CONDITIONAL_PROMOTE",
+    "verdict_H5W_2b": "DROP",
+    "pass": true
+  }
+}
