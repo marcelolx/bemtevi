@@ -9,7 +9,7 @@ Bem-te-vi v2.0 is a 97.9M-parameter FastConformer + RNN-T model trained from scr
 
 - **Weights & Model Card:** [huggingface.co/marcelolx/bemtevi](https://huggingface.co/marcelolx/bemtevi)
 - **Technical Report & Audit:** [phase4/PHASE4_42_REPORT.md](phase4/PHASE4_42_REPORT.md) · [phase4/REVIEW_42.md](phase4/REVIEW_42.md)
-- **Next-Gen Research (`v2.1` & `v3`):** [phase5/BEMTEVI_V3_ROADMAP.md](phase5/BEMTEVI_V3_ROADMAP.md)
+- **Phase 5 Architecture & Rescoring Audits:** [phase5/GATE5D_REPORT.md](phase5/GATE5D_REPORT.md) · [phase5/GATE5W_REPORT.md](phase5/GATE5W_REPORT.md)
 
 ---
 
@@ -116,7 +116,7 @@ All models were evaluated on the exact same held-out waveforms on x86-64 CPU (`6
 
 ## What's Next (`v2.1` & `v3` Research)
 
-Our completed Phase 5 local R&D gates (audited in [phase5/BEMTEVI_V3_ROADMAP.md](phase5/BEMTEVI_V3_ROADMAP.md)) established two major upgrades:
+Our completed Phase 5 local R&D gates (audited in [phase5/GATE5D_REPORT.md](phase5/GATE5D_REPORT.md) and [phase5/GATE5W_REPORT.md](phase5/GATE5W_REPORT.md)) established two major upgrades:
 
 1. **`bemtevi v2.1` (Zero Retraining):** Swapping the 4-gram LM for our audited `11.35 MiB` zero-PyTorch ONNX neural rescorer (`5p_ptbr_15m_100mtok`) drops blind 4-split mean WER from **`10.63% -> 9.45%`** (`8.25%` FLEURS / **`6.24%`** Spoken, `8.54%` CV17 Clean, `+12.65 ms/clip` CPU), and an opt-in rollback-safe hotword trie (`+0 B` neural weights) cuts domain proper-noun WER by **`-23` to `-43 pp`**.
 2. **`bemtevi v3.0` (Next Cloud Training Run):** Moving to a **`4× 40ms` stem + clean-room TDT (`D={0..4}`)** delivered **`-13.33 pp` FP32 / `-12.84 pp` W4A8** over `v2`'s architecture in 2-seed 40h controlled ablations (`p < 2e-4`) while skipping **52.6%** of `40ms` frames during decoding.
