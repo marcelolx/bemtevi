@@ -1,0 +1,248 @@
+{
+  "gate": "Phase 5.5 - Gate 5W: bemtevi v3 2-Seed 40ms+TDT Confirmation + Wave 3 LeT Audio vMF Speech-JEPA & Zero-Drift Proper-Noun Personalization",
+  "branch": "phase5-bemtevi-v3",
+  "created_before_gpu_runs_and_blind_eval": true,
+  "commercial_safe_clean_room_only": true,
+  "license_hygiene": {
+    "LeT_vMF_MixtureHead": "Apache-2.0 (SihanXU/let) clean implementation with attribution",
+    "LatentLab_batch_center_tokens": "Apache-2.0 (WayneJin0918/LatentLab) clean implementation with attribution",
+    "Bochner_RFF_NullSpace_BetaEdit_Rayleigh": "100% clean-room from first-principles linear algebra and Bochner RFF math (zero HydraStream code copied)"
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce GTX 1650 (4 GB VRAM)",
+    "precision": "fp32",
+    "cuda_memory_fraction": 0.78,
+    "peak_vram_limit_mib": 3200,
+    "cloud_spend_usd": 0.0
+  },
+  "track_5w1": {
+    "description": "2-Seed confirmation of bemtevi v3 (4x 40ms stem + TDT D={0,1,2,3,4}) vs Gate 5D baselines + Wave 3 causal LeT vMF Speech-JEPA pretraining vs scratch",
+    "datasets": {
+      "train_jsonl": "phase2/subsets/train_16a_40h.jsonl",
+      "unlabeled_pretrain_jsonl": "data/train_v5_clean.jsonl",
+      "unlabeled_excluded_manifests": [
+        "data/val.jsonl",
+        "phase2/subsets/dev_multidomain_16a.jsonl",
+        "data/fleurs_test.jsonl",
+        "data/cv_test.jsonl"
+      ],
+      "unlabeled_transcripts_read": false,
+      "unlabeled_min_sec": 1.5,
+      "unlabeled_max_sec": 18.0,
+      "val_clean_jsonl": "data/val.jsonl",
+      "val_spk_jsonl": "data/val.jsonl",
+      "val_spk_seed": 12345,
+      "dev_multidomain_jsonl": "phase2/subsets/dev_multidomain_16a.jsonl",
+      "strictly_untouched_blind": [
+        "data/fleurs_test.jsonl",
+        "data/cv_test.jsonl"
+      ]
+    },
+    "tokenizer": {
+      "path": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "target_mode": "truecase",
+      "vocab_size": 1536
+    },
+    "model_config": {
+      "architecture": "FastConformerV3ASR (bemtevi v3 blueprint: 4x 40ms stem + Full-RoPE + g6 + Hankel STU + TDT)",
+      "n_mels": 80,
+      "stem_stride": 4,
+      "stem_channels": 128,
+      "d_model": 256,
+      "n_layers": 8,
+      "n_heads": 4,
+      "ffn_hidden": 640,
+      "max_seq_len": 768,
+      "stu_k": 16,
+      "pred_dim": 256,
+      "joint_dim": 256,
+      "use_g6_attn_gate": true,
+      "g6_init_bias": 2.0,
+      "use_direct_ag": false,
+      "use_tdt": true,
+      "tdt_durations": [0, 1, 2, 3, 4],
+      "fold_half_width": 62,
+      "grad_checkpoint": true,
+      "active_params": 14212517
+    },
+    "seeds": [42, 43],
+    "arms": [
+      {
+        "name": "5w_v3_scratch",
+        "description": "4x 40ms + TDT D={0..4} from scratch: seed 42 reuses exact audited 5d_v3_combo_s42 artifacts + fresh seed 43",
+        "reuse_s42_from_gate5d": "phase5/runs/gate5d/5d_v3_combo_s42/eval_results.json",
+        "reuse_s42_utts_fp32": "phase5/results_5d/utts/5d_v3_combo_s42_fp32_utts.json",
+        "reuse_s42_utts_w4a8": "phase5/results_5d/utts/5d_v3_combo_s42_w4a8_utts.json"
+      },
+      {
+        "name": "5w_v3_let_vmf_jepa",
+        "description": "Causal Wave 3 LeT vMF MixtureHead unlabeled pretraining (2000 steps, K=1024, kappa=8*sqrt(D), gate_stopgrad=True, unit-RMS embed_output_norm, delta=2 80ms non-overlapping clean mel-patch target, zero SIGReg/EMA) + matched 40h TDT fine-tune (encoder_lr_mult=0.5)"
+      }
+    ],
+    "let_pretrain": {
+      "steps": 2000,
+      "max_batch_sec": 48.0,
+      "max_batch_size": 12,
+      "noisy_prob": 0.85,
+      "num_codes": 1024,
+      "kappa_mult": 8.0,
+      "gate_stopgrad": true,
+      "unit_rms_embed_output_norm": true,
+      "target_delta_frames": 2,
+      "target_patch_frames": 4,
+      "target_proj_seed": 20265,
+      "lr_muon": 0.008,
+      "lr_adamw": 0.0012,
+      "min_lr_mult": 0.05,
+      "warmup_frac": 0.08,
+      "wd": 0.01,
+      "grad_clip": 1.0,
+      "grad_checkpoint": true
+    },
+    "pre_ft_diagnostics": {
+      "latentlab_batch_center_tokens": true,
+      "min_count_per_pos": 8,
+      "frozen_linear_ctc_probe_steps": 300,
+      "frozen_linear_ctc_probe_lr": 0.005,
+      "compare_against_random_init_scratch": true
+    },
+    "finetune": {
+      "epochs": 4,
+      "max_batch_sec": 96.0,
+      "max_batch_size": 20,
+      "grad_accum": 2,
+      "max_joint_elems": 28000,
+      "lr_muon": 0.01,
+      "lr_adamw": 0.0015,
+      "pretrained_encoder_lr_mult": 0.5,
+      "min_lr_mult": 0.05,
+      "wd": 0.01,
+      "warmup_frac": 0.08,
+      "dropout": 0.05,
+      "ctc_weight": 0.3,
+      "aug_prob": 0.4,
+      "ema_decay": 0.996,
+      "grad_clip_dense": 1.0,
+      "per_epoch_resume_checkpoint": true,
+      "num_workers": 2
+    },
+    "evaluation": {
+      "precisions": ["fp32", "fold_fp32_val_clean", "fold_w4a8"],
+      "splits": ["val_clean", "val_spk", "dev_multidomain"],
+      "cpu_latency_bench": {
+        "split": "val_clean",
+        "n_clips": 50,
+        "warmup_clips": 3,
+        "batch_size": 1,
+        "num_threads": 4
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    "hypotheses": {
+      "H5W_1a": {
+        "statement": "2-seed 5w_v3_scratch (4x 40ms + TDT) beats BOTH 2-seed 5d_anchor_v2 (>= -10.0 pp, p < 1e-3) AND 2-seed 5d_stem4x_40ms (>= -2.5 pp, p < 1e-3) on pooled 3-split FP32 and W4A8 WER while keeping frames_eval_ratio <= 0.55.",
+        "min_gain_vs_anchor_pp": -10.0,
+        "min_gain_vs_stem4x_pp": -2.5,
+        "max_p_value": 0.001,
+        "max_frames_eval_ratio": 0.55
+      },
+      "H5W_1b": {
+        "statement": "5w_v3_let_vmf_jepa avoids Gate 5C.1 blank collapse (WER < 75%, batch-centered eRank > 20, frozen linear CTC probe beats random-init probe) AND beats 5w_v3_scratch by >= -1.0 pp pooled 3-split WER at p < 0.05 (otherwise honestly DROP unlabeled Speech-JEPA for bemtevi v3).",
+        "max_wer_no_collapse_pct": 75.0,
+        "min_batch_centered_erank": 20.0,
+        "min_gain_vs_scratch_pp": -1.0,
+        "max_p_value": 0.05
+      }
+    }
+  },
+  "track_5w2": {
+    "description": "Zero-Drift Proper-Noun & Domain Personalization on Production bemtevi v2.0.1: Arm A (Rollback-Safe Decoder Hotword Trie) vs Arm B (Clean-Room Bochner RFF + Null-Space BetaEdit + Rayleigh Gate)",
+    "production_assets": {
+      "onnx_mckp75_dir": "phase4/ckpts_v2/runs/bemtevi_v2_98m_qat_mckp75/onnx_final",
+      "tokenizer": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "lm_4gram": "phase4/lm/ptbr_truecase_4gram_lm.bin.gz",
+      "fp32_stage3_rl_ckpt": "phase4/ckpts_v2/runs/bemtevi_v2_98m_stage3_rl/stage3_rl.pt",
+      "lm_weight": 0.15,
+      "ilm_weight": 0.10
+    },
+    "arm_a_hotword_trie": {
+      "val_tuning_splits": ["val_clean", "val_spk"],
+      "val_spk_seed": 12345,
+      "val_grid": {
+        "bias_weight": [0.8, 1.2, 1.6, 2.0],
+        "min_subword_len": [2, 3],
+        "beam_size": [4, 8],
+        "trie_acoustic_margin": 5.5,
+        "max_phrase_bonus": 12.0
+      },
+      "val_selection_rule": "Among configs with val unrelated-domain M=200 pooled drift <= +0.05 pp, pick highest val M=200 targeted proper-noun WER gain (prefer beam=4 if within 0.5 pp proper-noun WER of beam=8; also report locked beam=4 and beam=8 side-by-side if beam=8 wins).",
+      "blind_splits": [
+        {"name": "fleurs_test_clean", "jsonl": "data/fleurs_test.jsonl", "speaker_seed": null, "domain": "fleurs"},
+        {"name": "fleurs_test_spk", "jsonl": "data/fleurs_test.jsonl", "speaker_seed": 12345, "domain": "fleurs"},
+        {"name": "cv_test_clean", "jsonl": "data/cv_test.jsonl", "speaker_seed": null, "domain": "cv"},
+        {"name": "cv_test_spk", "jsonl": "data/cv_test.jsonl", "speaker_seed": 12345, "domain": "cv"}
+      ],
+      "positive_lexicon_protocol": {
+        "per_clip_oracle_forbidden": true,
+        "lexicon_sizes_M": [50, 200, 500],
+        "max_targets_by_M": {"50": 15, "200": 50, "500": 50},
+        "target_selection": "Deterministic domain capitalized mid-sentence proper nouns (len >= 4, rarest first by train_v5_clean count, alphabetical tie-break), padded with deterministic disjoint train_v5_clean capitalized proper-noun distractors (0 overlap with any eval/test split).",
+        "distractor_seed": 20265
+      },
+      "unrelated_drift_protocol": {
+        "lexicon_sizes_M": [200, 500],
+        "zero_overlap_asserted_against": ["data/val.jsonl", "data/fleurs_test.jsonl", "data/cv_test.jsonl"],
+        "distractor_seed": 20269
+      },
+      "cpu_overhead_bench": {
+        "split": "val_clean",
+        "n_clips": 50,
+        "threads": 4
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026,
+      "hypothesis_H5W_2a": {
+        "statement": "At realistic M=200 lexicon size, rollback-safe subword Trie biasing cuts targeted proper-noun WER by >= -5.0 pp absolute (p < 1e-3) AND keeps unrelated-domain 2,418-clip drift <= +0.05 pp at < 1.0 ms/clip decoder overhead.",
+        "min_proper_noun_wer_cut_pp": -5.0,
+        "max_p_value": 0.001,
+        "max_unrelated_drift_pp": 0.05,
+        "max_decoder_overhead_ms_per_clip": 1.0
+      }
+    },
+    "arm_b_rff_betaedit": {
+      "d_in": 512,
+      "d_rff": 1024,
+      "gamma": 1.5,
+      "rff_seed": 20265,
+      "c_gen_source": "phase2/subsets/train_16a_40h.jsonl",
+      "c_gen_num_clips": 2000,
+      "c_gen_sample_seed": 20265,
+      "ctc_target_step_eta": 0.5,
+      "ctc_target_max_delta_norm": 1.5,
+      "adaptation_protocol": {
+        "zero_blind_test_overlap": true,
+        "source": "val.jsonl deterministic speaker split (clip 0 per multi-speaker ref -> adapt_pool; speakers 1..k -> adapt_holdout) + val_spk_retest (noisy re-recording of adapt_pool error clips) + val_clean_untouched (single-speaker val clips never edited); select all baseline error clips in adapt_pool (N=50..100).",
+        "head_to_head_vs_arm_a_on_same_holdout": true
+      },
+      "val_grid": {
+        "lambda_gen": [50.0, 200.0],
+        "null_topk": [0, 64],
+        "rayleigh_quantile_thresh": [0.95, 0.99, 0.999],
+        "alpha": [0.25, 0.5, 1.0]
+      },
+      "val_selection_rule": "Among configs with val_clean_untouched WER drift <= +0.05 pp, select highest average WER reduction on (val_adapt_holdout, val_spk_retest).",
+      "blind_drift_splits": [
+        {"name": "fleurs_test_clean", "jsonl": "data/fleurs_test.jsonl"},
+        {"name": "cv_test_clean", "jsonl": "data/cv_test.jsonl"}
+      ],
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026,
+      "hypothesis_H5W_2b": {
+        "statement": "Closed-form < 100 ms Cholesky Null-Space BetaEdit + Rayleigh Gate achieves <= +0.05 pp general-speech drift on blind fleurs_test_clean & cv_test_clean while recovering targeted acoustic errors, and honestly compares practical ROI against Arm A Decoder Hotword Trie.",
+        "max_cholesky_solve_ms": 100.0,
+        "max_blind_general_drift_pp": 0.05
+      }
+    }
+  }
+}
