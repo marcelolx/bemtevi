@@ -901,6 +901,9 @@ class FastConformerV3ASR(nn.Module):
     ) -> tuple[list[str], dict]:
         """Exact streaming greedy decoder for BOTH standard RNN-T and TDT (+ optional Engram pred_net).
 
+        Note (standard Xu et al. / NeMo TDT greedy convention): while training enforces exact terminal
+        absorption at `t + d == T_b`, greedy decoding terminates cleanly whenever `t += d >= T_b`.
+
         Returns:
             texts: list of decoded strings
             stats: dict with exact frame/joint-step counts (total_frames, frames_evaluated, joint_evals,
