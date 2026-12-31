@@ -23,4 +23,5 @@ phase4/ckpts_v2/
 phase4/results_42/pred_cache/
 phase5/nbest_k8/
 phase5/runs/
+phase6/runs/
 hf_staging/

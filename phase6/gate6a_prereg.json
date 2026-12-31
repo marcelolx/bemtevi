@@ -1,0 +1,223 @@
+{
+  "gate": "Phase 6 - Gate 6A: bemtevi v3 Frontier (Deep Cross-Layer Attention 2612.39586, NorMuon + Polar Express 2510.05491/2505.16932, Confidence-Gated Looping, & SUTA-LM 2506.11121)",
+  "branch": "phase6-gate6a",
+  "created_before_gpu_runs_and_blind_eval": true,
+  "commercial_safe_clean_room_only": true,
+  "license_hygiene": {
+    "Deep_Cross_Layer_Attention_DCA": "100% clean-room implementation from arXiv:2612.39586 frame-aligned multi-layer cross-layer attention equations",
+    "NorMuon_Polar_Express": "100% clean-room implementation from arXiv:2510.05491 (NorMuon) and arXiv:2505.16932 (Polar Express Remez minimax quintic coefficients)",
+    "SUTA_LM": "100% clean-room implementation reusing bemtevi Gate 5C.2 episodic tta_ctc_ent_div + bemtevi v2 4-gram LM & Zero-Encoder ILM"
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce GTX 1650 (4 GB VRAM)",
+    "precision": "fp32",
+    "cuda_memory_fraction": 0.78,
+    "peak_vram_limit_mib": 3200,
+    "cloud_spend_usd": 0.0
+  },
+  "track_6a1": {
+    "description": "2-seed (42, 43) 4x 40ms + TDT frontier bake-off on 40h PT-BR (strict parity with audited Gate 5W 5w_v3_scratch) + zero-training-cost Confidence-Gated Encoder Looping diagnostic on trained 6a_dca checkpoints",
+    "baseline_anchor_reused": {
+      "arm": "5w_v3_scratch",
+      "source_summary": "phase5/results_5w/track5w1_summary.json",
+      "source_utts_fp32": [
+        "phase5/results_5w/utts/5w_v3_scratch_s42_fp32_utts.json.gz",
+        "phase5/results_5w/utts/5w_v3_scratch_s43_fp32_utts.json.gz"
+      ],
+      "source_utts_w4a8": [
+        "phase5/results_5w/utts/5w_v3_scratch_s42_w4a8_utts.json.gz",
+        "phase5/results_5w/utts/5w_v3_scratch_s43_w4a8_utts.json.gz"
+      ],
+      "secondary_reference_arm": "5d_anchor_v2",
+      "fp32_pooled_norm_wer_pct": 56.82,
+      "fold_w4a8_pooled_norm_wer_pct": 59.56,
+      "cpu_xrt": 82.97,
+      "val_clean_feval": 0.4745
+    },
+    "datasets": {
+      "train_jsonl": "phase2/subsets/train_16a_40h.jsonl",
+      "val_clean_jsonl": "data/val.jsonl",
+      "val_spk_jsonl": "data/val.jsonl",
+      "val_spk_seed": 12345,
+      "dev_multidomain_jsonl": "phase2/subsets/dev_multidomain_16a.jsonl",
+      "strictly_untouched_blind": [
+        "data/fleurs_test.jsonl",
+        "data/cv_test.jsonl"
+      ]
+    },
+    "tokenizer": {
+      "path": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "target_mode": "truecase",
+      "vocab_size": 1536
+    },
+    "model_base_config": {
+      "architecture": "FastConformerV3ASR (4x 40ms stem + Full-RoPE + g6 + Hankel STU + TDT D={0..4})",
+      "n_mels": 80,
+      "stem_stride": 4,
+      "stem_channels": 128,
+      "d_model": 256,
+      "n_layers": 8,
+      "n_heads": 4,
+      "ffn_hidden": 640,
+      "max_seq_len": 768,
+      "stu_k": 16,
+      "pred_dim": 256,
+      "joint_dim": 256,
+      "use_g6_attn_gate": true,
+      "g6_init_bias": 2.0,
+      "use_direct_ag": false,
+      "use_tdt": true,
+      "tdt_durations": [0, 1, 2, 3, 4],
+      "fold_half_width": 62,
+      "grad_checkpoint": true,
+      "base_active_params": 14212517
+    },
+    "dca_config": {
+      "early_layers": ["stem", "block_0", "block_1"],
+      "num_early": 3,
+      "target_upper_layers": [4, 5, 6, 7],
+      "d_qk_head": 8,
+      "full_rank_per_head_proj": true,
+      "gate_rank": 16,
+      "gate_init_bias": -2.0,
+      "extra_params": 142120,
+      "extra_params_pct": 0.99996
+    },
+    "normuon_pe_config": {
+      "polar_express_steps": 5,
+      "polar_express_l0": 0.002,
+      "polar_express_safety": 1.005,
+      "normuon_beta2": 0.95,
+      "normuon_bias_corrected": true,
+      "normuon_frob_preserve": true,
+      "extra_params": 0,
+      "extra_inference_bytes": 0
+    },
+    "diagnostic_6a1c_looping": {
+      "source_arm": "6a_dca",
+      "loop_layers": [6, 7],
+      "extra_passes": 1,
+      "gate_metric": "mean_frame_ctc_entropy",
+      "threshold_calibration_split": "val_clean",
+      "top_entropy_frac": 0.25
+    },
+    "seeds": [42, 43],
+    "arms": [
+      {
+        "name": "6a_dca",
+        "description": "Clean-room Deep Cross-Layer Attention (arXiv:2612.39586) on upper blocks [4..7] attending to RMSNorm early acoustic bank [h_stem, h_0, h_1]"
+      },
+      {
+        "name": "6a_normuon_pe",
+        "description": "Clean-room NorMuon (arXiv:2510.05491) + Polar Express (arXiv:2505.16932) drop-in optimizer on exact 5w_v3_scratch architecture (+0 B inference)"
+      }
+    ],
+    "training": {
+      "epochs": 4,
+      "max_batch_sec": 96.0,
+      "max_batch_size": 20,
+      "grad_accum": 2,
+      "max_joint_elems": 28000,
+      "lr_muon": 0.01,
+      "lr_adamw": 0.0015,
+      "min_lr_mult": 0.05,
+      "wd": 0.01,
+      "warmup_frac": 0.08,
+      "dropout": 0.05,
+      "ctc_weight": 0.3,
+      "aug_prob": 0.4,
+      "ema_decay": 0.996,
+      "grad_clip_dense": 1.0,
+      "per_epoch_resume_checkpoint": true,
+      "num_workers": 2
+    },
+    "evaluation": {
+      "precisions": ["fp32", "fold_fp32_val_clean", "fold_w4a8"],
+      "splits": ["val_clean", "val_spk", "dev_multidomain"],
+      "cpu_latency_bench": {
+        "split": "val_clean",
+        "n_clips": 50,
+        "warmup_clips": 3,
+        "batch_size": 1,
+        "num_threads": 4
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    "hypotheses": {
+      "H6A_1a": {
+        "statement": "2-seed 6a_dca beats 2-seed 5w_v3_scratch on pooled 3-split FP32 AND Folded W4A8 Norm WER by <= -0.50 pp (10k paired cluster bootstrap p < 0.05) with real CPU RTF >= 75.0x RT.",
+        "min_gain_vs_scratch_pp": -0.50,
+        "max_p_value": 0.05,
+        "min_cpu_xrt": 75.0
+      },
+      "H6A_1b": {
+        "statement": "2-seed 6a_normuon_pe beats 2-seed 5w_v3_scratch on pooled 3-split FP32 AND Folded W4A8 Norm WER by <= -0.40 pp (10k paired cluster bootstrap p < 0.05) with 0 B extra model size and 0 ms inference overhead.",
+        "min_gain_vs_scratch_pp": -0.40,
+        "max_p_value": 0.05
+      }
+    }
+  },
+  "track_6a2": {
+    "description": "SUTA-LM (arXiv:2506.11121) stack test on production bemtevi v2.0.1 (stage3_rl.pt): test whether exact Gate 5C.2 episodic TTA stacks additively with external LM rescoring on blind noisy PT-BR speech",
+    "production_assets": {
+      "fp32_stage3_rl_ckpt": "phase4/ckpts_v2/runs/bemtevi_v2_98m_stage3_rl/stage3_rl.pt",
+      "tokenizer": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "lm_4gram": "phase4/lm/ptbr_truecase_4gram_lm.bin.gz",
+      "neural_rescorer_local_availability": "Absent on Windows (5p_ptbr_15m_100mtok ONNX/PT lives on Mac /Users/marcelolx/projects/math-for-llms); cleanly using bemtevi's audited 5.133 MiB true-case 4-gram LM + exact Zero-Encoder ILM per spec."
+    },
+    "tta_config": {
+      "arm": "tta_ctc_ent_div",
+      "mode": "episodic",
+      "steps": 3,
+      "lr": 0.0005,
+      "lr_audit_note": "Exact audited Gate 5C.2 locked winner lr=5e-4 (tta_ctc_ent_div_st3_lr0.0005, which produced -0.361 pp p<2e-4 on pooled 1,209 blind noisy clips).",
+      "adapt_params": 52352,
+      "ctc_ent_div_lambda_div": 0.3,
+      "ctc_ent_div_lambda_blank": 2.0,
+      "l2_anchor_weight": 0.01,
+      "max_grad_norm": 1.0
+    },
+    "beam_config": {
+      "beam_size": 8,
+      "proposal_lm_weight": 0.15,
+      "proposal_ilm_weight": 0.10,
+      "max_sym_per_frame": 3,
+      "fast_blank_thresh": 0.98,
+      "prune_margin": 10.0
+    },
+    "cpu_beam_threads": 4,
+    "val_tuning": {
+      "jsonl": "data/val.jsonl",
+      "speaker_eval_seed": 12345,
+      "n_clips": 385,
+      "grid": {
+        "alpha_lm": [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40],
+        "beta_ilm": [0.0, 0.05, 0.10, 0.15, 0.20]
+      },
+      "selection_rule": "Among grid pairs (alpha_lm, beta_ilm) with beta_ilm <= alpha_lm, lock the single (alpha_lm*, beta_ilm*) minimizing No-TTA val_spk Norm WER (tie-break: closest to production (0.15, 0.10), then smallest alpha_lm), and apply identically to both No-TTA and TTA on blind noisy test splits."
+    },
+    "blind_splits": [
+      {
+        "name": "cv_test_spk",
+        "jsonl": "data/cv_test.jsonl",
+        "speaker_eval_seed": 12345,
+        "n_clips": 300
+      },
+      {
+        "name": "fleurs_test_spk",
+        "jsonl": "data/fleurs_test.jsonl",
+        "speaker_eval_seed": 12345,
+        "n_clips": 909
+      }
+    ],
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 2026,
+    "hypothesis_H6A_2": {
+      "statement": "TTA + LM beats No-TTA + LM on pooled blind 1,209 noisy clips (fleurs_test_spk 909 + cv_test_spk 300) by <= -0.25 pp (10k paired cluster bootstrap p < 0.05) with 0.0% blank collapse.",
+      "min_gain_tta_lm_vs_notta_lm_pp": -0.25,
+      "max_p_value": 0.05,
+      "max_blank_collapse_rate_pct": 0.0
+    }
+  }
+}
