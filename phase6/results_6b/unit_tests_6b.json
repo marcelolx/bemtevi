@@ -1,0 +1,82 @@
+{
+  "device": "NVIDIA GeForce GTX 1650",
+  "zipformer_unet": {
+    "active_params": 14345893,
+    "deployed_w4a8_mib": 8.714,
+    "folded_kernels": [
+      125,
+      125,
+      63,
+      63,
+      63,
+      63,
+      125,
+      125
+    ],
+    "fold_interior_max_diff": 1.67e-06,
+    "max_valid_pad_leak": 0.0,
+    "max_padded_frame_abs": 0.0,
+    "pad_leak_by_T40": {
+      "13": {
+        "audio_garbage_valid_leak": 0.0,
+        "feats_garbage_valid_leak": 0.0,
+        "batched_vs_unpadded_max_diff": 1.67e-06,
+        "padded_frame_max_abs": 0.0
+      },
+      "14": {
+        "audio_garbage_valid_leak": 0.0,
+        "feats_garbage_valid_leak": 0.0,
+        "batched_vs_unpadded_max_diff": 1.19e-06,
+        "padded_frame_max_abs": 0.0
+      },
+      "79": {
+        "audio_garbage_valid_leak": 0.0,
+        "feats_garbage_valid_leak": 0.0,
+        "batched_vs_unpadded_max_diff": 1.91e-06,
+        "padded_frame_max_abs": 0.0
+      },
+      "80": {
+        "audio_garbage_valid_leak": 0.0,
+        "feats_garbage_valid_leak": 0.0,
+        "batched_vs_unpadded_max_diff": 1.49e-06,
+        "padded_frame_max_abs": 0.0
+      },
+      "151": {
+        "audio_garbage_valid_leak": 0.0,
+        "feats_garbage_valid_leak": 0.0,
+        "batched_vs_unpadded_max_diff": 1.31e-06,
+        "padded_frame_max_abs": 0.0
+      }
+    },
+    "gpu_96s_peak_vram_reserved_mib": 1672.0,
+    "pass": true
+  },
+  "sc_ctc": {
+    "shared_tensors_bit_identical": 248,
+    "active_params": 14999461,
+    "deployed_w4a8_mib": 9.154,
+    "step0_max_abs_diff_vs_6a_normuon_pe": 0.0,
+    "valid_frame_pad_leak": 0.0,
+    "padded_frame_max_abs": 0.0,
+    "sc_proj_2_grad_norm": 0.064195,
+    "sc_proj_5_grad_norm": 0.043076,
+    "ctc_head_grad_norm": 91.669357,
+    "detached_backward_max_grad_diff": 9.5e-07,
+    "gpu_96s_peak_vram_reserved_mib": 1732.0,
+    "pass": true
+  },
+  "delib_k8": {
+    "delib_audio_params": 2558464,
+    "delib_audio_w4a8_mib": 1.818,
+    "delib_audio_all_w4_mib": 1.262,
+    "delib_textonly_params": 1902080,
+    "delib_textonly_w4a8_mib": 1.494,
+    "audio_pad_leak": 0.0,
+    "causal_leak_audio": 0.0,
+    "causal_leak_textonly": 0.0,
+    "shared_kv_beam_parity_diff": 9.5e-07,
+    "gpu_peak_vram_reserved_mib": 172.0,
+    "pass": true
+  },
+  "all_passed": true
+}
