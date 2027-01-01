@@ -1,0 +1,349 @@
+{
+  "gate": "Phase 6 - Gate 6C: bemtevi v3 Stateless HAINAN-TDT + SVFormer/Canon-D, Entity-Weighted GRPO on v2.0.1, & Bidirectional 320ms Masked-Span LeT vMF Probe Gate",
+  "branch": "phase6-gate6c",
+  "base_commit": "adc66cc",
+  "created_before_unit_tests_gpu_runs_and_blind_eval": true,
+  "commercial_safe_clean_room_only": true,
+  "license_hygiene": {
+    "Stateless_HAINAN_TDT": "100% clean-room Stateless Causal Conv1d(k=2) Predictor + HAINAN (arXiv:2505.23670) 20% predictor masking on FastConformerV3SCCTCASR + TDT D={0..4}",
+    "SVFormer_CanonD": "100% clean-room SVFormer Early-Acoustic Shared-V Highway (V_l = V_1 for l in {4..7}) + zero-init Bidirectional Canon-D (arXiv:2512.17351) inside SwiGLU on FastConformerV3SCCTCASR",
+    "Entity_GRPO": "100% clean-room clipped importance-sampled GRPO (eps=0.2, beta_kl=0.02, 0.20 RNN-T CE anchor) on frozen-lower production bemtevi v2.0.1 (stage3_rl.pt)",
+    "Bidir_320ms_LeT_vMF": "100% clean-room Bidirectional 320ms (8-frame) Masked-Span LeT vMF MixtureHead (SihanXU/let Apache-2.0) + LatentLab #69 batch-centered eRank diagnostics (Apache-2.0)"
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce GTX 1650 (4 GB VRAM)",
+    "precision": "fp32",
+    "cuda_memory_fraction": 0.78,
+    "peak_vram_limit_mib": 3200,
+    "cloud_spend_usd": 0.0
+  },
+  "track_6c1": {
+    "description": "2-seed (42, 43) bemtevi v3 frontier on 40h PT-BR built directly on audited Gate 6B champion 6b_sc_ctc (4x 40ms + TDT D={0..4} + HybridNorMuonPE + SC-CTC at layers 2 & 5)",
+    "baseline_anchor_reused": {
+      "arm": "6b_sc_ctc",
+      "source_summary": "phase6/results_6b/track6b1_summary.json",
+      "source_utts_fp32": [
+        "phase6/results_6b/utts/6b_sc_ctc_s42_fp32_utts.json.gz",
+        "phase6/results_6b/utts/6b_sc_ctc_s43_fp32_utts.json.gz"
+      ],
+      "source_utts_w4a8": [
+        "phase6/results_6b/utts/6b_sc_ctc_s42_w4a8_utts.json.gz",
+        "phase6/results_6b/utts/6b_sc_ctc_s43_w4a8_utts.json.gz"
+      ],
+      "fp32_pooled_norm_wer_pct": 52.515,
+      "fold_w4a8_pooled_norm_wer_pct": 55.537,
+      "fp32_val_clean_wer_pct": 47.69,
+      "fp32_val_spk_wer_pct": 54.89,
+      "fp32_dev_multidomain_wer_pct": 57.41,
+      "fold_w4a8_val_clean_wer_pct": 50.61,
+      "fold_w4a8_val_spk_wer_pct": 58.33,
+      "fold_w4a8_dev_multidomain_wer_pct": 59.78,
+      "cpu_total_ms_per_clip": 148.5,
+      "cpu_encode_ms_per_clip": 110.97,
+      "cpu_decode_ms_per_clip": 37.52,
+      "cpu_xrt": 81.3,
+      "deployed_w4a8_mib": 9.154,
+      "active_params": 14999461
+    },
+    "datasets": {
+      "train_jsonl": "phase2/subsets/train_16a_40h.jsonl",
+      "val_clean_jsonl": "data/val.jsonl",
+      "val_spk_jsonl": "data/val.jsonl",
+      "val_spk_seed": 12345,
+      "dev_multidomain_jsonl": "phase2/subsets/dev_multidomain_16a.jsonl",
+      "strictly_untouched_blind": [
+        "data/fleurs_test.jsonl",
+        "data/cv_test.jsonl"
+      ]
+    },
+    "tokenizer": {
+      "path": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "target_mode": "truecase",
+      "vocab_size": 1536
+    },
+    "model_base_config": {
+      "architecture": "FastConformerV3SCCTCASR (4x 40ms stem + 8 blocks + Full-RoPE + g6 + Hankel STU + SC-CTC layers {2,5} + TDT D={0..4})",
+      "n_mels": 80,
+      "stem_stride": 4,
+      "stem_channels": 128,
+      "d_model": 256,
+      "n_layers": 8,
+      "n_heads": 4,
+      "ffn_hidden": 640,
+      "max_seq_len_40ms": 768,
+      "stu_k": 16,
+      "joint_dim": 256,
+      "use_g6_attn_gate": true,
+      "g6_init_bias": 2.0,
+      "use_direct_ag": false,
+      "use_tdt": true,
+      "tdt_durations": [0, 1, 2, 3, 4],
+      "fold_half_width_40ms": 62,
+      "grad_checkpoint": true,
+      "sc_layers": [2, 5],
+      "ctc_weight_final": 0.20,
+      "ctc_weight_inter_each": 0.10,
+      "ctc_weight_total": 0.40
+    },
+    "stateless_hainan_config": {
+      "pred_dim": 384,
+      "context_kernel_size": 2,
+      "architecture": "Embedding(1536, 384) -> left-pad 1 blank token (0) -> depthwise Conv1d(384, 384, k=2, groups=384, bias=False) -> pointwise QATLinear(384, 384, bias=False, group_size=128) -> RMSNorm(384) -> SiLU -> joint.pred_proj(384, 256)",
+      "hainan_mask_prob": 0.20,
+      "hainan_mask_granularity": "per_utterance_deterministic_across_tdt_passes_no_inverted_scale",
+      "nar_inference_mode": "pred_out = 0 -> pred_p = joint.pred_proj.bias (zero predictor compute)"
+    },
+    "svformer_canon_config": {
+      "pred_dim": 256,
+      "svformer_independent_v_layers": [0, 1, 2, 3],
+      "svformer_shared_v_layers": [4, 5, 6, 7],
+      "svformer_shared_v_source_layer": 1,
+      "canon_d_kernel_size": 3,
+      "canon_d_zero_init": true,
+      "canon_d_placement": "Bidirectional mask-safe depthwise Conv1d(ffn_hidden, ffn_hidden, k=3, padding=1, groups=ffn_hidden, bias=False) residual on w_gate(h) inside both ffn1 and ffn2 of all 8 blocks"
+    },
+    "seeds": [42, 43],
+    "arms": [
+      {
+        "name": "6c_stateless_hainan",
+        "description": "Clean-room Stateless Conv1d(k=2) predictor (d_pred=384) + HAINAN 20% predictor masking on 6b_sc_ctc (evaluated in AR Stateless + NAR diagnostic modes)"
+      },
+      {
+        "name": "6c_svformer_canon",
+        "description": "Clean-room SVFormer Shared-V Highway (V_l = V_1 for l in 4..7) + Bidirectional zero-init Canon-D inside SwiGLU on 6b_sc_ctc"
+      }
+    ],
+    "training": {
+      "optimizer": "HybridNorMuonPE",
+      "polar_express_steps": 5,
+      "normuon_beta2": 0.95,
+      "epochs": 4,
+      "max_batch_sec": 96.0,
+      "max_batch_size": 20,
+      "grad_accum": 2,
+      "max_joint_elems": 28000,
+      "lr_muon": 0.01,
+      "lr_adamw": 0.0015,
+      "min_lr_mult": 0.05,
+      "wd": 0.01,
+      "warmup_frac": 0.08,
+      "dropout": 0.05,
+      "aug_prob": 0.4,
+      "ema_decay": 0.996,
+      "grad_clip_dense": 1.0,
+      "per_epoch_resume_checkpoint": true,
+      "num_workers": 2
+    },
+    "evaluation": {
+      "precisions": ["fp32", "fold_fp32_val_clean", "fold_w4a8"],
+      "splits": ["val_clean", "val_spk", "dev_multidomain"],
+      "cpu_latency_bench": {
+        "split": "val_clean",
+        "n_clips": 50,
+        "warmup_clips": 3,
+        "batch_size": 1,
+        "num_threads": 4
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    "hypotheses": {
+      "H6C_1a_stateless_hainan": {
+        "statement": "PROMOTE if (a) beats 6b_sc_ctc (52.515% FP32 / 55.537% W4A8) by <= -0.35 pp FP32 OR Folded W4A8 (p < 0.05, no > +0.35 pp regression on the other), OR (b) Decoder Pareto Win: stays within <= +0.30 pp FP32 AND <= +0.30 pp W4A8 while cutting dec_ms by >= 25% (<= 28.14 ms/clip), total CPU B=1 faster than 148.5 ms/clip, and smaller W4A8 footprint (< 9.154 MiB). CONDITIONAL if within +0.30 to +0.80 pp with >= 25% decoder speedup, or -0.15 to -0.35 pp non-significant gain. DROP otherwise.",
+        "wer_win_pp": -0.35,
+        "wer_win_max_other_regress_pp": 0.35,
+        "max_p_value": 0.05,
+        "pareto_max_wer_regress_pp": 0.30,
+        "pareto_min_dec_speedup_pct": 25.0,
+        "pareto_max_total_cpu_ms": 148.5,
+        "pareto_max_w4a8_mib": 9.154,
+        "conditional_max_wer_regress_pp": 0.80,
+        "conditional_wer_gain_lo_pp": -0.35,
+        "conditional_wer_gain_hi_pp": -0.15
+      },
+      "H6C_1b_svformer_canon": {
+        "statement": "PROMOTE if pooled 3-split WER beats 6b_sc_ctc (52.515% FP32 / 55.537% W4A8) by <= -0.45 pp FP32 OR <= -0.45 pp Folded W4A8 (p < 0.05, no > +0.25 pp regression on the other) at <= +5% CPU latency (<= 155.93 ms/clip). CONDITIONAL if statistically significant W4A8 gain (<= -0.45 pp, p < 0.05) with neutral FP32, or -0.20 to -0.45 pp trend with smaller/faster model. DROP otherwise.",
+        "min_gain_pp": -0.45,
+        "max_other_regress_pp": 0.25,
+        "max_p_value": 0.05,
+        "max_cpu_latency_overhead_pct": 5.0,
+        "conditional_trend_lo_pp": -0.45,
+        "conditional_trend_hi_pp": -0.20
+      }
+    }
+  },
+  "track_6c2a": {
+    "description": "Entity-Weighted GRPO (6c_grpo_entity) vs Matched Uniform-WER GRPO Control (6c_grpo_uniform) on production bemtevi v2.0.1 (stage3_rl.pt)",
+    "production_assets": {
+      "fp32_stage3_rl_ckpt": "phase4/ckpts_v2/runs/bemtevi_v2_98m_stage3_rl/stage3_rl.pt",
+      "tokenizer": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "lm_4gram": "phase4/lm/ptbr_truecase_4gram_lm.bin.gz"
+    },
+    "entity_detector_locked": {
+      "freq_table_source": "phase2/subsets/train_16a_40h.jsonl",
+      "freq_table_normalizer": "normalize_ptbr_eval",
+      "top_k_common_words": 1000,
+      "tie_break": "descending count then ascending lexicographic word",
+      "strict_proper_rules": [
+        "non-sentence-initial capitalized word in normalize_ptbr_truecase(ref_raw)",
+        "all-caps acronym/abbreviation with length >= 2",
+        "hyphenated compound containing '-' with length >= 3",
+        "numeric token containing any digit 0-9"
+      ],
+      "entity_word_rule": "is_strict_proper(w) OR (w not in top_1000_train_16a_40h)",
+      "entity_wer_definition": "Levenshtein word alignment of normalize_ptbr_eval(ref) vs normalize_ptbr_eval(hyp); count (sub + del) on ref words flagged is_entity divided by total flagged ref words (0.0 if 0 flagged words)"
+    },
+    "training": {
+      "seed": 42,
+      "train_jsonl": "phase2/subsets/train_16a_40h.jsonl",
+      "zero_overlap_verified_against": [
+        "data/val.jsonl",
+        "data/fleurs_test.jsonl",
+        "data/cv_test.jsonl"
+      ],
+      "n_selected_clips": 2000,
+      "clip_duration_range_sec": [2.0, 15.0],
+      "selection_rule": "Deterministic seed=42 selection of 2,000 entity-rich clips from train_16a_40h.jsonl within [2.0s, 15.0s], prioritizing clips with >= 1 strict proper noun/compound/number (or >= 2 entity words), verified 0 overlap with val/blind",
+      "beam_rollout_config": {
+        "beam_size": 8,
+        "proposal_lm_weight": 0.15,
+        "proposal_ilm_weight": 0.10,
+        "max_sym_per_frame": 3,
+        "fast_blank_thresh": 0.98,
+        "prune_margin": 10.0
+      },
+      "trainable_modules": ["blocks.12", "blocks.13", "blocks.14", "blocks.15", "enc_norm", "pred_net", "joint_net"],
+      "optimizer": "AdamW",
+      "lr": 5e-5,
+      "min_lr_mult": 0.10,
+      "warmup_frac": 0.10,
+      "weight_decay": 0.01,
+      "grad_clip": 1.0,
+      "epochs": 3,
+      "batch_size_clips": 8,
+      "grpo_clip_eps": 0.20,
+      "grpo_beta_kl": 0.02,
+      "rnnt_ce_anchor_weight": 0.20,
+      "length_normalized_log_ratio": true,
+      "arms": [
+        {
+          "name": "6c_grpo_uniform",
+          "reward_formula": "R_i = -WER_norm(hyp_i, ref)"
+        },
+        {
+          "name": "6c_grpo_entity",
+          "reward_formula": "R_i = -(WER_norm(hyp_i, ref) + 2.0 * WER_entity(hyp_i, ref))"
+        }
+      ]
+    },
+    "eval_decode_config": {
+      "beam_size": 4,
+      "alpha_4g": 0.20,
+      "beta_ilm": 0.15,
+      "proposal_lm_weight": 0.15,
+      "proposal_ilm_weight": 0.10,
+      "max_sym_per_frame": 3,
+      "fast_blank_thresh": 0.98,
+      "prune_margin": 10.0,
+      "min_chunk_sec": 8.0,
+      "max_chunk_sec": 20.0
+    },
+    "val_lock": {
+      "splits": [
+        {"name": "val_clean", "jsonl": "data/val.jsonl", "speaker_eval_seed": null, "n_clips": 385},
+        {"name": "val_spk", "jsonl": "data/val.jsonl", "speaker_eval_seed": 12345, "n_clips": 385}
+      ],
+      "pooled_n_clips": 770,
+      "lock_artifact": "phase6/results_6c/track6c2a_val_lock.json",
+      "selection_rule_uniform": "Select best epoch in {1, 2, 3} minimizing pooled val_clean+val_spk beam4+LM Norm WER (tie-break: lowest greedy Norm WER)",
+      "selection_rule_entity": "Select best epoch in {1, 2, 3} minimizing pooled val_clean+val_spk composite score (beam4+LM Norm WER + 2.0 * Entity WER) subject to beam4+LM Norm WER <= baseline_val_norm_wer + 0.20 pp (fallback: lowest beam4+LM Norm WER)"
+    },
+    "blind_splits": [
+      {"name": "fleurs_test_clean", "jsonl": "data/fleurs_test.jsonl", "speaker_eval_seed": null, "n_clips": 909},
+      {"name": "fleurs_test_spk", "jsonl": "data/fleurs_test.jsonl", "speaker_eval_seed": 12345, "n_clips": 909},
+      {"name": "cv_test_clean", "jsonl": "data/cv_test.jsonl", "speaker_eval_seed": null, "n_clips": 300},
+      {"name": "cv_test_spk", "jsonl": "data/cv_test.jsonl", "speaker_eval_seed": 12345, "n_clips": 300}
+    ],
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 2026,
+    "hypothesis_H6C_2a": {
+      "statement": "PROMOTE if 6c_grpo_entity cuts Blind Entity WER by <= -0.80 pp (p < 0.05) with <= +0.05 pp drift on overall 4-split macro WER, OR improves overall 4-split macro WER by <= -0.25 pp (p < 0.05) vs stage3_rl.pt (evaluated on primary beam4+LM+ILM and reported on greedy as well). CONDITIONAL if Blind Entity WER improves -0.40 to -0.80 pp with neutral overall WER (<= +0.10 pp). DROP otherwise.",
+      "entity_wer_promote_pp": -0.80,
+      "max_macro_wer_drift_pp": 0.05,
+      "overall_macro_wer_promote_pp": -0.25,
+      "max_p_value": 0.05,
+      "entity_wer_conditional_hi_pp": -0.40,
+      "conditional_max_macro_drift_pp": 0.10
+    }
+  },
+  "track_6c2b": {
+    "description": "Fast 25-minute Probe Gate: Bidirectional 320ms (8-frame) Masked-Span LeT vMF Speech-JEPA vs Gate 5W.1 Causal 80ms LeT vMF & Random-Init on Frozen Linear CTC Probe",
+    "datasets": {
+      "train_jsonl": "phase2/subsets/train_16a_40h.jsonl",
+      "val_clean_jsonl": "data/val.jsonl",
+      "val_spk_jsonl": "data/val.jsonl",
+      "val_spk_seed": 12345,
+      "transcripts_read_during_pretrain": false,
+      "strictly_untouched_blind": [
+        "data/fleurs_test.jsonl",
+        "data/cv_test.jsonl"
+      ]
+    },
+    "tokenizer": {
+      "path": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "target_mode": "truecase",
+      "vocab_size": 1536
+    },
+    "baseline_5w1_loaded": {
+      "source_file": "phase5/results_5w/track5w1_summary.json",
+      "causal_80ms_s42_probe300_val_clean_wer_pct": 99.53,
+      "causal_80ms_mean_probe300_val_clean_wer_pct": 99.75,
+      "causal_80ms_s42_probe300_ctc_loss": 6.3996,
+      "causal_80ms_s42_bc_erank_clean": 20.72,
+      "causal_80ms_mean_bc_erank_clean": 20.08,
+      "random_init_s42_probe300_val_clean_wer_pct": 98.42
+    },
+    "pretrain_config": {
+      "seed": 42,
+      "architecture": "FastConformerV3ASR 4x 40ms encoder (build_v3_40ms_tdt_config(42), bidirectional blocks, NO EMA, NO SIGReg)",
+      "epochs": 2,
+      "max_batch_sec": 96.0,
+      "max_batch_size": 20,
+      "mask_ratio": 0.50,
+      "mask_span_frames": 8,
+      "mask_span_ms": 320,
+      "vmf_num_codes": 1024,
+      "vmf_kappa_mult": 8.0,
+      "vmf_gate_stopgrad": true,
+      "target_patch_frames": 4,
+      "target_proj_seed": 20265,
+      "context_consistency_delta_frames": 4,
+      "context_consistency_weight": 0.05,
+      "optimizer": "HybridNorMuonPE",
+      "lr_muon": 0.008,
+      "lr_adamw": 0.001,
+      "min_lr_mult": 0.05,
+      "warmup_frac": 0.08,
+      "wd": 0.01,
+      "grad_clip": 1.0,
+      "aug_prob": 0.4,
+      "per_epoch_resume_checkpoint": true
+    },
+    "probe_config": {
+      "seed": 42,
+      "epochs": 1,
+      "step_300_checkpoint_eval": true,
+      "max_batch_sec": 64.0,
+      "max_batch_size": 12,
+      "lr": 0.005,
+      "weight_decay": 0.0,
+      "grad_clip": 5.0
+    },
+    "hypothesis_H6C_2b": {
+      "statement": "PROMOTE_TO_FULL_GATE_6D ONLY if Bidirectional 320ms Masked-Span LeT vMF beats Gate 5W.1 causal 80ms LeT vMF frozen linear CTC probe (99.53% s42 / 99.75% mean at 300 steps; also checked at full 1-epoch against random-init) by <= -10.0 pp val_clean CTC WER (i.e., <= 89.53% val_clean CTC WER) with batch-centered eRank >= 15.0 and < 5% blank-collapse rate (non-empty decoded clips >= 95% or blank frame ratio < 95%). DROP otherwise.",
+      "min_wer_gain_vs_5w1_pp": -10.0,
+      "min_bc_erank_clean": 15.0,
+      "max_blank_collapse_pct": 5.0
+    }
+  }
+}
