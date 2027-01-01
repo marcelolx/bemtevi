@@ -1,0 +1,300 @@
+{
+  "gate": "Phase 6 - Gate 6B: bemtevi v3 Zipformer U-Net + SC-CTC & Audio-Conditioned Deliberation Rescorer (Delib-K8)",
+  "branch": "phase6-gate6b",
+  "base_commit": "bf5708f",
+  "created_before_gpu_runs_and_blind_eval": true,
+  "commercial_safe_clean_room_only": true,
+  "license_hygiene": {
+    "Zipformer_UNet": "100% clean-room implementation of multi-scale 40ms->80ms->40ms encoder U-Net on FastConformerV3ASR + TDT D={0..4}",
+    "SC_CTC": "100% clean-room implementation of Self-Conditioned Intermediate CTC (Nozaki & Komatsu 2021) with weight-tied CTC projection & zero-init feedback",
+    "Delib_K8": "100% clean-room compact 2-layer causal Transformer cross-attention deliberation rescorer listening to frozen bemtevi v2.0.1 encoder frames"
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce GTX 1650 (4 GB VRAM)",
+    "precision": "fp32",
+    "cuda_memory_fraction": 0.78,
+    "peak_vram_limit_mib": 3200,
+    "cloud_spend_usd": 0.0
+  },
+  "track_6b1": {
+    "description": "2-seed (42, 43) bemtevi v3 encoder frontier bake-off on 40h PT-BR using HybridNorMuonPE (Gate 6A promoted default) + fast batched TDT D={0..4}, anchored directly against audited Gate 6A 6a_normuon_pe",
+    "baseline_anchor_reused": {
+      "arm": "6a_normuon_pe",
+      "source_summary": "phase6/results_6a/track6a1_summary.json",
+      "source_utts_fp32": [
+        "phase6/results_6a/utts/6a_normuon_pe_s42_fp32_utts.json.gz",
+        "phase6/results_6a/utts/6a_normuon_pe_s43_fp32_utts.json.gz"
+      ],
+      "source_utts_w4a8": [
+        "phase6/results_6a/utts/6a_normuon_pe_s42_w4a8_utts.json.gz",
+        "phase6/results_6a/utts/6a_normuon_pe_s43_w4a8_utts.json.gz"
+      ],
+      "fp32_pooled_norm_wer_pct": 55.586,
+      "fold_w4a8_pooled_norm_wer_pct": 58.593,
+      "cpu_total_ms_per_clip": 144.78,
+      "cpu_xrt": 83.37,
+      "deployed_w4a8_mib": 8.767,
+      "active_params": 14212517
+    },
+    "datasets": {
+      "train_jsonl": "phase2/subsets/train_16a_40h.jsonl",
+      "val_clean_jsonl": "data/val.jsonl",
+      "val_spk_jsonl": "data/val.jsonl",
+      "val_spk_seed": 12345,
+      "dev_multidomain_jsonl": "phase2/subsets/dev_multidomain_16a.jsonl",
+      "strictly_untouched_blind": [
+        "data/fleurs_test.jsonl",
+        "data/cv_test.jsonl"
+      ]
+    },
+    "tokenizer": {
+      "path": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "target_mode": "truecase",
+      "vocab_size": 1536
+    },
+    "model_base_config": {
+      "architecture": "FastConformerV3ASR (4x 40ms stem + Full-RoPE + g6 + Hankel STU + TDT D={0..4})",
+      "n_mels": 80,
+      "stem_stride": 4,
+      "stem_channels": 128,
+      "d_model": 256,
+      "n_layers": 8,
+      "n_heads": 4,
+      "ffn_hidden": 640,
+      "max_seq_len_40ms": 768,
+      "max_seq_len_80ms": 384,
+      "stu_k": 16,
+      "pred_dim": 256,
+      "joint_dim": 256,
+      "use_g6_attn_gate": true,
+      "g6_init_bias": 2.0,
+      "use_direct_ag": false,
+      "use_tdt": true,
+      "tdt_durations": [0, 1, 2, 3, 4],
+      "fold_half_width_40ms": 62,
+      "fold_half_width_80ms": 31,
+      "grad_checkpoint": true
+    },
+    "zipformer_unet_config": {
+      "stage1_40ms_blocks": [0, 1],
+      "stage2_80ms_blocks": [2, 3, 4, 5],
+      "stage3_40ms_blocks": [6, 7],
+      "downsample": "mask-safe depthwise Conv1d(d, d, k=3, stride=2, padding=1, groups=d, bias=False) + QATLinear(d, d, bias=False) + RMSNorm(d), lengths_80=(lengths+1)//2",
+      "upsample": "mask-safe repeat_interleave(2)[:, :T] + QATLinear(d, d, bias=False) + depthwise Conv1d(d, d, k=3, padding=1, groups=d, bias=False) + RMSNorm(d)",
+      "gated_skip": "h = (h_skip + sigmoid(up_gate) * h_up) * mask_40, up_gate init=0.0",
+      "ctc_weight": 0.30
+    },
+    "sc_ctc_config": {
+      "sc_layers": [2, 5],
+      "weight_tied_ctc_head": true,
+      "sc_proj_zero_init": true,
+      "ctc_weight_final": 0.20,
+      "ctc_weight_inter_each": 0.10,
+      "ctc_weight_total": 0.40
+    },
+    "seeds": [42, 43],
+    "arms": [
+      {
+        "name": "6b_zipformer_unet",
+        "description": "Clean-room Zipformer-style multi-scale U-Net (40ms->80ms->40ms) 8-block FastConformerV3 + TDT + HybridNorMuonPE"
+      },
+      {
+        "name": "6b_sc_ctc",
+        "description": "Clean-room Self-Conditioned Intermediate CTC (layers 2 & 5, weight-tied CTC head, zero-init feedback) + TDT + HybridNorMuonPE"
+      }
+    ],
+    "training": {
+      "optimizer": "HybridNorMuonPE",
+      "polar_express_steps": 5,
+      "normuon_beta2": 0.95,
+      "epochs": 4,
+      "max_batch_sec": 96.0,
+      "max_batch_size": 20,
+      "grad_accum": 2,
+      "max_joint_elems": 28000,
+      "lr_muon": 0.01,
+      "lr_adamw": 0.0015,
+      "min_lr_mult": 0.05,
+      "wd": 0.01,
+      "warmup_frac": 0.08,
+      "dropout": 0.05,
+      "aug_prob": 0.4,
+      "ema_decay": 0.996,
+      "grad_clip_dense": 1.0,
+      "per_epoch_resume_checkpoint": true,
+      "num_workers": 2
+    },
+    "evaluation": {
+      "precisions": ["fp32", "fold_fp32_val_clean", "fold_w4a8"],
+      "splits": ["val_clean", "val_spk", "dev_multidomain"],
+      "cpu_latency_bench": {
+        "split": "val_clean",
+        "n_clips": 50,
+        "warmup_clips": 3,
+        "batch_size": 1,
+        "num_threads": 4
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    "hypotheses": {
+      "H6B_1a_zipformer_unet": {
+        "statement": "PROMOTE if (a) beats 6a_normuon_pe by <= -0.35 pp FP32 OR W4A8 (p < 0.05, and no > +0.35 pp regression on the other), OR (b) Pareto Speedup Win: stays within <= +0.40 pp FP32 AND <= +0.40 pp W4A8 while cutting CPU B=1 latency by >= 15% (<= 123.06 ms/clip, >= 98x RT). CONDITIONAL if speedup >= 15% with +0.40 to +1.00 pp WER tradeoff, or -0.15 to -0.35 pp non-significant WER improvement. DROP otherwise.",
+        "wer_win_pp": -0.35,
+        "wer_win_max_other_regress_pp": 0.35,
+        "max_p_value": 0.05,
+        "pareto_max_wer_regress_pp": 0.40,
+        "pareto_min_speedup_pct": 15.0,
+        "pareto_max_cpu_ms_per_clip": 123.06,
+        "pareto_min_cpu_xrt": 98.0,
+        "conditional_max_wer_regress_pp": 1.00,
+        "conditional_wer_gain_lo_pp": -0.35,
+        "conditional_wer_gain_hi_pp": -0.15
+      },
+      "H6B_1b_sc_ctc": {
+        "statement": "PROMOTE if pooled 3-split WER beats 6a_normuon_pe by <= -0.50 pp FP32 AND <= -0.50 pp Folded W4A8 (p < 0.05 on 10k paired cluster bootstrap) with <= +10% CPU B=1 latency overhead. CONDITIONAL if either FP32 or W4A8 beats by <= -0.50 pp (p < 0.05) without the other regressing. DROP otherwise.",
+        "min_gain_pp": -0.50,
+        "max_p_value": 0.05,
+        "max_cpu_latency_overhead_pct": 10.0
+      }
+    }
+  },
+  "track_6b2": {
+    "description": "Audio-Conditioned Cross-Attention Second-Pass Deliberation Rescorer (Delib-K8) vs matched-capacity Text-Only Control (Delib-TextOnly) on production bemtevi v2.0.1 (stage3_rl.pt) K=8 beams",
+    "production_assets": {
+      "fp32_stage3_rl_ckpt": "phase4/ckpts_v2/runs/bemtevi_v2_98m_stage3_rl/stage3_rl.pt",
+      "tokenizer": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "lm_4gram": "phase4/lm/ptbr_truecase_4gram_lm.bin.gz",
+      "enc_dim": 512,
+      "vocab_size": 1536,
+      "bos_id": 2,
+      "eos_id": 3,
+      "pad_id": 0
+    },
+    "model_config": {
+      "d_model": 256,
+      "n_layers": 2,
+      "n_heads": 4,
+      "ffn_hidden": 640,
+      "dropout": 0.05,
+      "weight_tied_lm_head": true,
+      "enc_dim": 512,
+      "quant_convention": "QATLinear block-128 symmetric INT4 weight + A8 activation fake-quant (exact bemtevi W4A8 convention)",
+      "arms": [
+        {
+          "name": "6b_delib_audio",
+          "use_audio": true,
+          "description": "2-layer causal Transformer with RoPE self-attn, Cross-Attention to projected frozen stage3_rl H_enc, SwiGLU FFN, tied 1536 emb"
+        },
+        {
+          "name": "6b_delib_textonly",
+          "use_audio": false,
+          "description": "Exact-capacity matched text-only 2-layer causal Transformer with enc_proj & Cross-Attention removed"
+        }
+      ]
+    },
+    "beam_config": {
+      "beam_size": 8,
+      "proposal_lm_weight": 0.15,
+      "proposal_ilm_weight": 0.10,
+      "max_sym_per_frame": 3,
+      "fast_blank_thresh": 0.98,
+      "prune_margin": 10.0,
+      "min_chunk_sec": 8.0,
+      "max_chunk_sec": 20.0
+    },
+    "training": {
+      "seed": 42,
+      "train_jsonl": "phase2/subsets/train_16a_40h.jsonl",
+      "zero_overlap_verified_against": [
+        "data/val.jsonl",
+        "data/fleurs_test.jsonl",
+        "data/cv_test.jsonl"
+      ],
+      "stage_a_ce": {
+        "epochs": 6,
+        "n_clips": 18299,
+        "aug_prob": 0.4,
+        "max_batch_sec": 96.0,
+        "max_batch_size": 24,
+        "grad_accum": 2,
+        "optimizer": "HybridNorMuonPE",
+        "lr_muon": 0.008,
+        "lr_adamw": 0.001,
+        "min_lr_mult": 0.05,
+        "warmup_frac": 0.08,
+        "weight_decay": 0.01,
+        "label_smoothing": 0.05,
+        "grad_clip": 1.0,
+        "ema_decay": 0.995
+      },
+      "stage_b_mwer": {
+        "epochs": 3,
+        "n_stratified_clips": 2500,
+        "stratify_field": "source",
+        "stratify_seed": 42,
+        "batch_size_clips": 8,
+        "grad_accum": 2,
+        "optimizer": "AdamW",
+        "lr": 0.0002,
+        "min_lr_mult": 0.10,
+        "warmup_frac": 0.10,
+        "weight_decay": 0.01,
+        "mwer_tau": 1.0,
+        "mwer_alpha_delib_scale": 0.20,
+        "mwer_proposal_lm_weight": 0.15,
+        "mwer_proposal_ilm_weight": 0.10,
+        "ce_anchor_weight": 0.25,
+        "grad_clip": 1.0
+      }
+    },
+    "val_lock": {
+      "splits": [
+        {"name": "val_clean", "jsonl": "data/val.jsonl", "speaker_eval_seed": null, "n_clips": 385},
+        {"name": "val_spk", "jsonl": "data/val.jsonl", "speaker_eval_seed": 12345, "n_clips": 385}
+      ],
+      "pooled_n_clips": 770,
+      "lock_artifact": "phase6/results_6b/track6b2_val_lock.json",
+      "grids": {
+        "4gram_only": {
+          "alpha_4g": [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35],
+          "beta_ilm": [0.0, 0.05, 0.10, 0.15, 0.20, 0.25]
+        },
+        "delib_only": {
+          "alpha_delib": [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50, 0.60, 0.80],
+          "beta_ilm": [0.0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
+        },
+        "4gram_plus_delib": {
+          "alpha_4g": [0.0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30],
+          "alpha_delib": [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50, 0.60],
+          "beta_ilm": [0.0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
+        }
+      },
+      "selection_rule": "Minimize pooled val_clean + val_spk (770 clips) Norm WER with constraint beta_ilm <= alpha_4g + alpha_delib (tie-break: lowest pooled val True-Case WER, then smallest alpha_delib + alpha_4g, then smallest beta_ilm)."
+    },
+    "blind_splits": [
+      {"name": "fleurs_test_clean", "jsonl": "data/fleurs_test.jsonl", "speaker_eval_seed": null, "n_clips": 909},
+      {"name": "fleurs_test_spk", "jsonl": "data/fleurs_test.jsonl", "speaker_eval_seed": 12345, "n_clips": 909},
+      {"name": "cv_test_clean", "jsonl": "data/cv_test.jsonl", "speaker_eval_seed": null, "n_clips": 300},
+      {"name": "cv_test_spk", "jsonl": "data/cv_test.jsonl", "speaker_eval_seed": 12345, "n_clips": 300}
+    ],
+    "cpu_rescore_latency_bench": {
+      "split": "val_clean",
+      "n_clips": 50,
+      "warmup_clips": 3,
+      "batch_size": 1,
+      "num_threads": 4
+    },
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 2026,
+    "hypothesis_H6B_2": {
+      "statement": "PROMOTE if 4gram + Delib-Audio (W4A8) beats 4gram_only by <= -0.35 pp on 4-split macro (or pooled 2,418-clip) blind Norm WER (p < 0.01) AND beats 4gram + Delib-TextOnly (W4A8) by <= -0.20 pp (p < 0.05) at <= 25 ms/clip CPU rescore latency and <= 3.0 MiB W4A8. CONDITIONAL if Delib-Audio clearly beats Delib-TextOnly (<= -0.20 pp, p < 0.05) proving audio cross-attention works, even if total gain vs 4-gram is smaller or needs larger training data (8,237h). DROP otherwise.",
+      "min_gain_vs_4gram_pp": -0.35,
+      "max_p_vs_4gram": 0.01,
+      "min_gain_vs_textonly_pp": -0.20,
+      "max_p_vs_textonly": 0.05,
+      "max_cpu_rescore_ms_per_clip": 25.0,
+      "max_w4a8_mib": 3.0
+    }
+  }
+}
