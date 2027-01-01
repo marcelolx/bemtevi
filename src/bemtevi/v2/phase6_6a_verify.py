@@ -196,17 +196,17 @@ def test_polar_express_and_normuon() -> dict:
             O_out = normuon_row_normalize(O_skew, v_row, step=step, beta2=0.95)
         frob_orig = O_skew.norm(dim=(-2, -1))
         frob_out = O_out.norm(dim=(-2, -1))
-        frob_diff = float((frob_orig - frob_out).abs().max().item())
+        frob_rel_diff = float(((frob_orig - frob_out).abs() / frob_orig.clamp_min(1e-8)).max().item())
 
         row_rms_before = O_skew.pow(2).mean(dim=-1).sqrt()
         row_rms_after = O_out.pow(2).mean(dim=-1).sqrt()
         cv_before = float((row_rms_before.std(dim=-1) / row_rms_before.mean(dim=-1)).mean().item())
         cv_after = float((row_rms_after.std(dim=-1) / row_rms_after.mean(dim=-1)).mean().item())
 
-        assert frob_diff < 1e-4, f"NorMuon Frobenius norm drift on {shape_name}: {frob_diff}"
+        assert frob_rel_diff < 1e-5, f"NorMuon Frobenius norm rel drift on {shape_name}: {frob_rel_diff}"
         assert cv_after < 0.01 and cv_after < cv_before * 0.05, f"NorMuon failed to equalize row RMS on {shape_name}"
         normuon_checks[shape_name] = {
-            "frob_norm_max_diff": round(frob_diff, 8),
+            "frob_norm_max_rel_diff": round(frob_rel_diff, 8),
             "row_rms_cv_before": round(cv_before, 5),
             "row_rms_cv_after": round(cv_after, 6),
         }

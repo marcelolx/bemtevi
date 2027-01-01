@@ -1,0 +1,166 @@
+{
+  "audit_mode": "read_only_cpu_only",
+  "cuda_visible_devices": "-1",
+  "cuda_available": false,
+  "check_1_prereg_chronology": {
+    "prereg_sha256": "4b7d4c629880fc0c80f629f2582a67ec2b44cfd5350c74b550dae2a6c7c28b14",
+    "prereg_commit": "77bafdfde8ddf8d23c4988818381fe7ea4f3d7c4",
+    "prereg_commit_iso": "2026-12-31 14:47:00 -0300",
+    "committed_sha_matches_working_lf": true,
+    "n_result_files_checked_chronology": 18,
+    "earliest_result_iso": "2026-12-31T14:48:08",
+    "chronology_strictly_after_prereg": true,
+    "pass": true
+  },
+  "check_2_rfc8259_json": {
+    "n_jsons_validated": 19,
+    "n_invalid_nan_inf": 0,
+    "invalid_files": [],
+    "pass": true
+  },
+  "check_3_live_cpu_math": {
+    "dca_cpu": {
+      "shared_tensors_bit_identical": 248,
+      "base_params": 14212517,
+      "dca_params": 14354637,
+      "extra_params": 142120,
+      "extra_params_pct": 0.99996,
+      "step0_rel_perturbation": 0.009234,
+      "valid_frame_pad_leak": 0.0,
+      "padded_frame_max_abs": 0.0,
+      "fold_k125_interior_max_diff": 9.5e-07,
+      "gpu_96s_peak_vram_reserved_mib": 0.0,
+      "pass": true
+    },
+    "polar_express_normuon_cpu": {
+      "remez_coeff_max_diff": 0.0,
+      "polar_express_vs_ns5": {
+        "512x512_rand": {
+          "ns5_orth_err_frob": 7.2802,
+          "pe5_orth_err_frob": 2.65774,
+          "improvement_ratio": 2.739,
+          "ns5_sv_range": [
+            0.0137,
+            1.2022
+          ],
+          "pe5_sv_range": [
+            0.0201,
+            1.0245
+          ]
+        },
+        "640x256_swiglu": {
+          "ns5_orth_err_frob": 4.70308,
+          "pe5_orth_err_frob": 0.54595,
+          "improvement_ratio": 8.615,
+          "ns5_sv_range": [
+            0.6818,
+            1.1343
+          ],
+          "pe5_sv_range": [
+            0.9755,
+            1.0245
+          ]
+        },
+        "256x256_ill_cond100": {
+          "ns5_orth_err_frob": 7.30906,
+          "pe5_orth_err_frob": 4.78116,
+          "improvement_ratio": 1.529,
+          "ns5_sv_range": [
+            0.0147,
+            1.2024
+          ],
+          "pe5_sv_range": [
+            0.0216,
+            1.0245
+          ]
+        }
+      },
+      "normuon_row_norm_and_frob": {
+        "2d_256x256": {
+          "frob_norm_max_rel_diff": 2.9e-07,
+          "row_rms_cv_before": 1.16819,
+          "row_rms_cv_after": 0.0
+        },
+        "3d_4x128x64": {
+          "frob_norm_max_rel_diff": 1e-07,
+          "row_rms_cv_before": 1.18019,
+          "row_rms_cv_after": 0.0
+        }
+      },
+      "optimizer_smoke_finite": true,
+      "pass": true
+    },
+    "fast_tdt_parity_cpu": {
+      "loss_ref": 189.83134,
+      "loss_fast": 189.83133,
+      "loss_abs_diff": 1.34e-05,
+      "enc_grad_max_diff": 1.4e-07,
+      "pass": true
+    },
+    "pass": true
+  },
+  "check_4_track6a1_recompute": {
+    "peak_vram_max_mib": 3132.0,
+    "vram_under_3200_mib": true,
+    "bootstraps_recomputed": 144,
+    "max_bootstrap_abs_diff": 0.0,
+    "verdicts_verified": {
+      "H6A_1a_dca": {
+        "passed": false,
+        "verdict": "CONDITIONAL",
+        "fp32_vs_5w_scratch_pp": -0.311,
+        "fp32_vs_5w_scratch_p": 0.3848,
+        "w4a8_vs_5w_scratch_pp": -0.837,
+        "w4a8_vs_5w_scratch_p": 0.0164,
+        "cpu_xrt": 82.43
+      },
+      "H6A_1b_normuon_pe": {
+        "passed": true,
+        "verdict": "PROMOTE",
+        "fp32_vs_5w_scratch_pp": -1.235,
+        "fp32_vs_5w_scratch_p": 0.0004,
+        "w4a8_vs_5w_scratch_pp": -0.97,
+        "w4a8_vs_5w_scratch_p": 0.0072,
+        "extra_model_bytes": 0
+      },
+      "diag_6a1c_confidence_gated_looping": {
+        "fp32_vs_6a_dca_pp": 4.551,
+        "fp32_vs_6a_dca_p": 0.0,
+        "w4a8_vs_6a_dca_pp": 4.119,
+        "w4a8_vs_6a_dca_p": 0.0,
+        "cpu_latency_delta_ms_per_clip": 17.89,
+        "cpu_xrt": 73.45
+      }
+    },
+    "pass": true
+  },
+  "check_5_track6a2_recompute": {
+    "val_lock_precedes_blind": true,
+    "locked_params": {
+      "alpha_lm": 0.2,
+      "beta_ilm": 0.2,
+      "selection_rule": "Among grid pairs (alpha_lm, beta_ilm) with beta_ilm <= alpha_lm, lock the single (alpha_lm*, beta_ilm*) minimizing No-TTA val_spk Norm WER (tie-break: closest to production (0.15, 0.10), then smallest alpha_lm), and apply identically to both No-TTA and TTA on blind noisy test splits."
+    },
+    "n_pooled_blind_clips": 1209,
+    "peak_vram_max_mib": 828.0,
+    "bootstraps_recomputed": 8,
+    "max_bootstrap_abs_diff": 0.0,
+    "verdict_H6A_2_verified": {
+      "passed": true,
+      "verdict": "PROMOTE",
+      "pooled_tta_lm_vs_notta_lm_pp": -0.335,
+      "pooled_p_value": 0.0,
+      "pooled_ci95": [
+        -0.471,
+        -0.203
+      ],
+      "blank_collapse_rate_pct": 0.0,
+      "tta_additivity_retention_ratio": 0.928
+    },
+    "pass": true
+  },
+  "results_6a_bytes_pre_audit_json": 2429704,
+  "results_6a_mib": 2.317,
+  "results_under_5mb": true,
+  "all_checks_passed": true
+}
