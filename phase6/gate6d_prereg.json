@@ -1,0 +1,256 @@
+{
+  "gate": "Phase 6 - Gate 6D: bemtevi v3 E-Branchformer Parallel Attn || Hankel-STU, +0B/+0ms Unigram Subword Regularization + SC-CTC Self-Distillation, & Zero-PyTorch ONNX MatMulNBits W4A8 + Stateless TDT LM/Hotword Integration Proof",
+  "branch": "phase6-gate6d",
+  "base_commit": "edfcc56",
+  "created_before_unit_tests_gpu_runs_and_evals": true,
+  "commercial_safe_clean_room_only": true,
+  "license_hygiene": {
+    "EBranchformer_V3": "100% clean-room E-Branchformer (arXiv:2210.00077) Parallel Full-RoPE+QK-Norm+g6 Attn || Bidirectional Unit-Norm Hankel STU (folded k=125) + Mask-Safe Depthwise Conv1d(k=3) & QATLinear(2d->d) Merge on 6c_stateless_hainan",
+    "SubwordReg_SCCTC_SelfDistill": "100% clean-room SentencePiece Unigram Subword Regularization (Kudo 2018, model_type=1, nbest_size=-1, alpha=0.50) + Final-to-Intermediate SC-CTC Frame-Level KL Self-Distillation (lambda_kl=0.05) on exact 6c_stateless_hainan (+0 B / +0 ms)",
+    "ZeroPyTorch_ONNX_TDT_LM_Trie": "100% clean-room ONNX Runtime 1.32.0 MatMulNBits (bits=4, block_size=128, accuracy_level=4) export of bemtevi v3 Stateless HAINAN-TDT + pure-NumPy/ORT Duration-Aware TDT Modified Beam Search (K=4) + 5.13 MiB PT-BR 4-Gram LM + Stateless Zero-Encoder ILM + Rollback-Safe Subword Hotword Prefix Trie"
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce GTX 1650 (4 GB VRAM)",
+    "precision": "fp32",
+    "cuda_memory_fraction": 0.78,
+    "peak_vram_limit_mib": 3200,
+    "cloud_spend_usd": 0.0
+  },
+  "track_6d1": {
+    "description": "2-seed (42, 43) bemtevi v3 frontier on 40h PT-BR built directly on audited Gate 6C champion 6c_stateless_hainan (4x 40ms + 8 FastConformerV3 blocks + SC-CTC {2,5} + TDT D={0..4} + Stateless Conv1d(k=2) + HAINAN 20% + HybridNorMuonPE)",
+    "baseline_anchor_reused": {
+      "arm": "6c_stateless_hainan",
+      "source_summary": "phase6/results_6c/track6c1_summary.json",
+      "source_utts_fp32": [
+        "phase6/results_6c/utts/6c_stateless_hainan_s42_fp32_utts.json.gz",
+        "phase6/results_6c/utts/6c_stateless_hainan_s43_fp32_utts.json.gz"
+      ],
+      "source_utts_w4a8": [
+        "phase6/results_6c/utts/6c_stateless_hainan_s42_w4a8_utts.json.gz",
+        "phase6/results_6c/utts/6c_stateless_hainan_s43_w4a8_utts.json.gz"
+      ],
+      "fp32_pooled_norm_wer_pct": 52.622,
+      "fold_w4a8_pooled_norm_wer_pct": 54.327,
+      "fp32_val_clean_wer_pct": 48.12,
+      "fp32_val_spk_wer_pct": 55.40,
+      "fp32_dev_multidomain_wer_pct": 56.04,
+      "fold_w4a8_val_clean_wer_pct": 49.61,
+      "fold_w4a8_val_spk_wer_pct": 56.98,
+      "fold_w4a8_dev_multidomain_wer_pct": 58.44,
+      "fp32_macro_punct_f1_pct": 27.57,
+      "fold_w4a8_macro_punct_f1_pct": 25.73,
+      "cpu_total_ms_per_clip": 136.20,
+      "cpu_encode_ms_per_clip": 112.22,
+      "cpu_decode_ms_per_clip": 23.98,
+      "cpu_xrt": 88.59,
+      "deployed_w4a8_mib": 8.616,
+      "active_params": 14850853
+    },
+    "datasets": {
+      "train_jsonl": "phase2/subsets/train_16a_40h.jsonl",
+      "val_clean_jsonl": "data/val.jsonl",
+      "val_spk_jsonl": "data/val.jsonl",
+      "val_spk_seed": 12345,
+      "dev_multidomain_jsonl": "phase2/subsets/dev_multidomain_16a.jsonl",
+      "strictly_untouched_blind": [
+        "data/fleurs_test.jsonl",
+        "data/cv_test.jsonl"
+      ]
+    },
+    "tokenizer": {
+      "path": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "model_type": "UNIGRAM (model_type=1)",
+      "target_mode": "truecase",
+      "vocab_size": 1536
+    },
+    "model_base_config": {
+      "architecture": "FastConformerV3StatelessHainanASR (4x 40ms stem + 8 blocks + Full-RoPE + QK-Norm + g6 + Hankel STU + SC-CTC layers {2,5} + Stateless Conv1d(k=2) d_pred=384 + HAINAN 20% + TDT D={0..4})",
+      "n_mels": 80,
+      "stem_stride": 4,
+      "stem_channels": 128,
+      "d_model": 256,
+      "n_layers": 8,
+      "n_heads": 4,
+      "ffn_hidden": 640,
+      "max_seq_len_40ms": 768,
+      "stu_k": 16,
+      "pred_dim": 384,
+      "joint_dim": 256,
+      "use_g6_attn_gate": true,
+      "g6_init_bias": 2.0,
+      "use_direct_ag": false,
+      "use_tdt": true,
+      "tdt_durations": [0, 1, 2, 3, 4],
+      "fold_half_width_40ms": 62,
+      "grad_checkpoint": true,
+      "sc_layers": [2, 5],
+      "ctc_weight_final": 0.20,
+      "ctc_weight_inter_each": 0.10,
+      "ctc_weight_total": 0.40,
+      "hainan_mask_prob": 0.20
+    },
+    "ebranchformer_config": {
+      "block_structure": "0.5 * SwiGLU_FFN1 -> Parallel(Full-RoPE+QK-Norm+g6 Attn || Bidir Unit-Norm Hankel STU) -> concat [h_attn, h_stu] (2d=512) -> mask-zero -> depthwise Conv1d(512, 512, k=3, padding=1, groups=512, bias=False) residual -> mask-zero -> QATLinear(512, 256, bias=False, group_size=128) -> residual add -> 0.5 * SwiGLU_FFN2 -> RMSNorm * mask",
+      "ffn1_hidden_per_layer": [512, 512, 512, 512, 512, 512, 512, 512],
+      "ffn2_hidden_per_layer": [512, 512, 512, 512, 640, 640, 640, 640],
+      "all_qat_linear_in_features_divisible_by_128": true,
+      "iso_param_tolerance_pct": 2.0,
+      "expected_active_params": 14732069,
+      "expected_param_delta_vs_anchor_pct": -0.80,
+      "merge_conv_kernel_size": 3
+    },
+    "bpedrop_sdistill_config": {
+      "architecture_changes": "ZERO (+0 B, +0 ms, bit-identical step-0 forward vs 6c_stateless_hainan)",
+      "subword_regularization": {
+        "train_only": true,
+        "eval_strictly_deterministic": true,
+        "tokenizer_model_type": "UNIGRAM (SentencePiece model_type=1)",
+        "enable_sampling": true,
+        "nbest_size": -1,
+        "alpha": 0.50,
+        "rationale": "ptbr_truecase_1536.model is SentencePiece Unigram (model_type=1), where alpha is inverse temperature rather than BPE merge-dropout rate. Unigram alpha=0.10 inflates sequence length by +67.3% (near-character level, degrading Conv1d k=2 bigram context), whereas alpha=0.50 with nbest_size=-1 yields +8.0% length inflation, 92.5% draw diversity, and 100% exact round-trip sp.decode(ids)==text, matching BPE-Dropout p=0.10 (coordinator-approved before lock).",
+        "deterministic_per_epoch_clip_seed": true
+      },
+      "sc_ctc_self_distillation": {
+        "lambda_kl": 0.05,
+        "source": "p_final = softmax(ctc_logits_final.detach().float(), dim=-1)",
+        "targets": "intermediate SC-CTC layers l in {2, 5}",
+        "formula": "0.05 * 0.5 * (KL(p_final || p_2) + KL(p_final || p_5)), summed over vocab V=1536 and averaged strictly over valid non-padded frames (exact 0.0 padded-frame contribution), token-scaled by n_tok prior to inv_tok gradient normalization so effective loss weight is exact 0.05"
+      }
+    },
+    "seeds": [42, 43],
+    "arms": [
+      {
+        "name": "6d_ebranchformer",
+        "description": "Clean-room iso-param E-Branchformer parallel Attn || Hankel-STU + mask-safe depthwise k=3 merge on 6c_stateless_hainan"
+      },
+      {
+        "name": "6d_bpedrop_sdistill",
+        "description": "+0 B / +0 ms training-only SentencePiece Unigram subword regularization (alpha=0.50, nbest_size=-1) + final-to-mid SC-CTC KL self-distillation (lambda_kl=0.05) on exact 6c_stateless_hainan"
+      }
+    ],
+    "training": {
+      "optimizer": "HybridNorMuonPE",
+      "polar_express_steps": 5,
+      "normuon_beta2": 0.95,
+      "epochs": 4,
+      "max_batch_sec": 96.0,
+      "max_batch_size": 20,
+      "grad_accum": 2,
+      "max_joint_elems": 28000,
+      "lr_muon": 0.01,
+      "lr_adamw": 0.0015,
+      "min_lr_mult": 0.05,
+      "wd": 0.01,
+      "warmup_frac": 0.08,
+      "dropout": 0.05,
+      "aug_prob": 0.4,
+      "ema_decay": 0.996,
+      "grad_clip_dense": 1.0,
+      "per_epoch_resume_checkpoint": true,
+      "num_workers": 2
+    },
+    "evaluation": {
+      "precisions": ["fp32", "fold_fp32_val_clean", "fold_w4a8"],
+      "splits": ["val_clean", "val_spk", "dev_multidomain"],
+      "cpu_latency_bench": {
+        "split": "val_clean",
+        "n_clips": 50,
+        "warmup_clips": 3,
+        "batch_size": 1,
+        "num_threads": 4
+      },
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 2026
+    },
+    "hypotheses": {
+      "H6D_1a_ebranchformer": {
+        "statement": "PROMOTE if 6d_ebranchformer beats 6c_stateless_hainan (52.622% FP32 / 54.327% W4A8) by <= -0.50 pp FP32 AND <= -0.50 pp Folded W4A8 (p < 0.05, 10k bootstrap) at <= +8% CPU B=1 latency (<= 147.1 ms/clip). CONDITIONAL if either FP32 or W4A8 beats by <= -0.50 pp (p < 0.05) with no regression (<= 0.0 pp) on the other. DROP otherwise.",
+        "min_gain_pp": -0.50,
+        "max_p_value": 0.05,
+        "max_cpu_ms_per_clip": 147.10,
+        "max_cpu_overhead_pct": 8.0,
+        "conditional_max_other_regress_pp": 0.0
+      },
+      "H6D_1b_bpedrop_sdistill": {
+        "statement": "PROMOTE if 6d_bpedrop_sdistill beats 6c_stateless_hainan (52.622% FP32 / 54.327% W4A8) by <= -0.45 pp FP32 OR <= -0.45 pp Folded W4A8 (p < 0.05, and no > +0.20 pp regression on the other) at strictly +0 B and +0 ms. CONDITIONAL if -0.20 to -0.45 pp improvement across both precisions. DROP otherwise.",
+        "min_gain_pp": -0.45,
+        "max_other_regress_pp": 0.20,
+        "max_p_value": 0.05,
+        "conditional_gain_hi_pp": -0.20,
+        "conditional_gain_lo_pp": -0.45
+      }
+    }
+  },
+  "track_6d2": {
+    "description": "First-Ever bemtevi v3 Zero-PyTorch ONNX MatMulNBits W4A8 Export + Exact Parity + Stateless TDT Modified Beam Search (K=4) + 5.13 MiB 4-Gram LM + Zero-Encoder ILM + Rollback-Safe Hotword Prefix Trie Proof (STRICTLY on val_clean, val_spk, dev_multidomain; ZERO blind test access)",
+    "checkpoint_selection_rule": "Select best s42 final_ema.pt from Track 6D.1: if exactly one arm is PROMOTE (or beats the other on pooled W4A8 WER among PROMOTE/CONDITIONAL arms), select its s42 final_ema.pt; otherwise select the stronger pooled Folded W4A8 s42 checkpoint between 6d_bpedrop_sdistill_s42 and 6d_ebranchformer_s42.",
+    "zero_pytorch_inference_required": true,
+    "onnx_export": {
+      "files": [
+        "encoder_v3_w4a8.onnx",
+        "predictor_v3_stateless_w4a8.onnx",
+        "joint_v3_tdt_w4a8.onnx"
+      ],
+      "fold_half_width_40ms": 62,
+      "quantizer": "onnxruntime.quantization.matmul_nbits_quantizer.MatMulNBitsQuantizer",
+      "bits": 4,
+      "block_size": 128,
+      "is_symmetric": true,
+      "accuracy_level": 4,
+      "fp16_predictor_embedding": true
+    },
+    "assets": {
+      "tokenizer": "phase4/tokenizer/ptbr_truecase_1536.model",
+      "lm_4gram": "phase4/lm/ptbr_truecase_4gram_lm.bin.gz",
+      "distractor_train_source": "data/train_v5_clean.jsonl"
+    },
+    "splits": ["val_clean", "val_spk", "dev_multidomain"],
+    "strictly_untouched_blind": [
+      "data/fleurs_test.jsonl",
+      "data/cv_test.jsonl"
+    ],
+    "cpu_latency_bench": {
+      "split": "val_clean",
+      "n_clips": 50,
+      "warmup_clips": 3,
+      "batch_size": 1,
+      "threads_tested": [1, 4]
+    },
+    "tdt_beam_lm_config": {
+      "beam_size": 4,
+      "lm_weight": 0.20,
+      "ilm_weight": 0.15,
+      "tok_bonus": 0.0,
+      "max_sym_per_frame": 3,
+      "fast_blank_thresh": 0.98,
+      "prune_margin": 8.0,
+      "dur_prune_margin": 3.0
+    },
+    "hotword_trie_config": {
+      "split": "val_clean",
+      "bias_weight": 1.2,
+      "min_subword_len": 2,
+      "max_phrase_bonus": 12.0,
+      "trie_acoustic_margin": 5.5,
+      "positive_lexicon_sizes_M": [50, 200],
+      "max_targets_by_M": {"50": 15, "200": 50},
+      "unrelated_drift_lexicon_M": 200,
+      "distractor_seed": 20266,
+      "target_selection_rule": "Deterministic mid-sentence capitalized proper nouns / rare entity words (len >= 4) from val_clean sorted rarest-first in train_v5_clean.jsonl, padded with strictly disjoint PT-BR proper-noun distractors from train_v5_clean.jsonl having 0 occurrences in val_clean."
+    },
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 2026,
+    "hypothesis_H6D_2": {
+      "statement": "PASS_READY_FOR_CLOUD if zero-PyTorch ONNX MatMulNBits W4A8 ('torch' not in sys.modules) achieves: (1) Real ORT W4A8 pooled 3-split WER within <= +0.40 pp of PyTorch fake-quant W4A8, (2) Real ORT CPU B=1 (4T) throughput >= 80.0x RT (<= 150.0 ms/clip), (3) ORT TDT Beam-4 + 4-gram LM + ILM beats ORT TDT Greedy by <= -2.00 pp (p < 2e-4) on pooled 3-split WER, AND (4) Rollback-Safe Hotword Trie on TDT cuts val_clean rare-word/entity WER by <= -10.0 pp (p < 2e-4) with < 0.50 pp non-target drift (both non-target words under positive lexicon and overall WER under zero-overlap unrelated M=200 lexicon).",
+      "max_ort_minus_pt_w4a8_pp": 0.40,
+      "min_ort_4t_xrt": 80.0,
+      "max_ort_4t_ms_per_clip": 150.0,
+      "min_lm_beam_gain_pp": -2.00,
+      "max_lm_beam_p_value": 0.0002,
+      "min_trie_rare_wer_cut_pp": -10.0,
+      "max_trie_p_value": 0.0002,
+      "max_nontarget_drift_pp": 0.50
+    }
+  }
+}
