@@ -1,0 +1,70 @@
+{
+  "prereg_sha256": "9997b72a6d1f538e264a32fd49b365c6175b87c33d6b6ac09b32f021348e9d8f",
+  "device": "NVIDIA GeForce GTX 1650",
+  "ebranchformer": {
+    "active_params": 14732069,
+    "anchor_params": 14850853,
+    "param_delta_pct": -0.8,
+    "within_2pct_iso_param": true,
+    "all_qat_linear_divisible_by_128": true,
+    "deployed_w4a8_mib": 8.575,
+    "valid_frame_pad_leak": 0.0,
+    "padded_frame_max_abs": 0.0,
+    "fold_k125_max_diff": 9.5e-07,
+    "gpu_96s_peak_vram_reserved_mib": 1764.0,
+    "pass": true
+  },
+  "bpedrop_sdistill": {
+    "active_params": 14850853,
+    "extra_params_vs_anchor": 0,
+    "deployed_w4a8_mib": 8.616,
+    "step0_forward_max_diff": 0.0,
+    "subword_reg_diversity_pct": 100.0,
+    "subword_reg_len_ratio": 1.0896,
+    "subword_reg_exact_roundtrip_count": "200/200",
+    "subword_reg_pickle_safe": true,
+    "kl_pad_loss_diff": 0.0,
+    "kl_valid_grad_diff": 0.0,
+    "kl_pad_grad_abs": 0.0,
+    "kl_valid_grad_norm": 0.009354,
+    "kl_teacher_grad_is_none": true,
+    "gpu_96s_peak_vram_reserved_mib": 1592.0,
+    "pass": true
+  },
+  "onnx_zero_pytorch": {
+    "variants": {
+      "stateless_hainan": {
+        "w4a8_total_mib": 12.229,
+        "n_nbits_enc": 108,
+        "n_nbits_pred": 2,
+        "n_nbits_joint": 1,
+        "tensor_parity": {
+          "encoder_max_abs_diff": 0.006972,
+          "encoder_mean_abs_diff": 0.001233,
+          "predictor_max_abs_diff": 0.004071,
+          "joint_max_abs_diff": 0.0
+        },
+        "torch_in_subprocess": false,
+        "beam_no_trie_equals_empty_trie": true,
+        "pass": true
+      },
+      "ebranchformer": {
+        "w4a8_total_mib": 12.218,
+        "n_nbits_enc": 116,
+        "n_nbits_pred": 2,
+        "n_nbits_joint": 1,
+        "tensor_parity": {
+          "encoder_max_abs_diff": 0.003945,
+          "encoder_mean_abs_diff": 0.000431,
+          "predictor_max_abs_diff": 0.004071,
+          "joint_max_abs_diff": 0.0
+        },
+        "torch_in_subprocess": false,
+        "beam_no_trie_equals_empty_trie": true,
+        "pass": true
+      }
+    },
+    "pass": true
+  },
+  "all_passed": true
+}
