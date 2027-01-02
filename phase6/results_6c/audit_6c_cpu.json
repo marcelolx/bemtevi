@@ -1,0 +1,183 @@
+{
+  "audit_mode": "read_only_cpu_only",
+  "cuda_visible_devices": "-1",
+  "cuda_available": false,
+  "check_1_prereg_chronology": {
+    "prereg_sha256": "b1522240788e34b45278f346ba623e9adbec509089aa0ac9334664ad5167a3b2",
+    "prereg_commit": "76c7fd68453f028f66d2a7af3442aa55e9abf469",
+    "prereg_commit_iso": "2027-01-01 10:49:54 -0300",
+    "committed_sha_matches_working_lf": true,
+    "n_result_files_checked_chronology": 21,
+    "earliest_result_iso": "2027-01-01T10:58:53",
+    "chronology_strictly_after_prereg": true,
+    "pass": true
+  },
+  "check_2_rfc8259_json": {
+    "n_jsons_validated": 22,
+    "n_invalid_nan_inf": 0,
+    "invalid_files": [],
+    "pass": true
+  },
+  "check_3_live_cpu_math": {
+    "stateless_hainan_cpu": {
+      "active_params": 14850853,
+      "deployed_w4a8_mib": 8.616,
+      "smaller_than_6b_sc_ctc": true,
+      "stream_vs_parallel_fp32_max_diff": 1.43e-06,
+      "stream_vs_parallel_fp64_max_diff": 0.0,
+      "predictor_causal_leak": 0.0,
+      "nar_zero_pred_fp32_diff": 0.0,
+      "nar_zero_pred_w4a8_diff": 0.0,
+      "encoder_valid_pad_leak": 0.0,
+      "encoder_pad_frame_max_abs": 0.0,
+      "fold_k125_max_diff": 9.5e-07,
+      "hainan_tdt_loss_parity_diff": 0.0,
+      "hainan_tdt_grad_parity_diff": 7.7e-07,
+      "gpu_96s_peak_vram_reserved_mib": 0.0,
+      "pass": true
+    },
+    "svformer_canon_cpu": {
+      "active_params": 14768037,
+      "deployed_w4a8_mib": 9.084,
+      "smaller_than_6b_sc_ctc": true,
+      "upper_blocks_wv_removed": true,
+      "valid_frame_pad_leak_nonzero_canon": 0.0,
+      "padded_frame_max_abs_nonzero_canon": 0.0,
+      "fold_k125_max_diff": 9.5e-07,
+      "wv1_shared_grad_norm": 172.17923,
+      "canon0_grad_norm": 0.704578,
+      "grad_checkpoint_max_grad_diff": 0.0,
+      "gpu_96s_peak_vram_reserved_mib": 0.0,
+      "pass": true
+    },
+    "entity_grpo_cpu": {
+      "entity_detector_vocab": 31924,
+      "entity_detector_min_top1000_freq": 30,
+      "lower_upper_split_max_diff": 0.0,
+      "grpo_detached_grad_parity_diff": 1.8e-07,
+      "gpu_stage3_rl_k8_peak_vram_reserved_mib": 0.0,
+      "pass": true
+    },
+    "bidir_320ms_let_vmf_cpu": {
+      "pad_positions_masked": 0,
+      "sample_mask_ratios": [
+        0.5,
+        0.507,
+        0.5,
+        0.526
+      ],
+      "mask_embed_grad_norm": 7.243728,
+      "vmf_initial_nll": 109.1653,
+      "gpu_96s_peak_vram_reserved_mib": 0.0,
+      "pass": true
+    },
+    "pass": true
+  },
+  "check_4_track6c1_recompute": {
+    "peak_vram_max_mib": 3194.0,
+    "vram_under_3200_mib": true,
+    "bootstraps_recomputed": 120,
+    "max_bootstrap_abs_diff": 0.0,
+    "verdicts_verified": {
+      "H6C_1a_stateless_hainan": {
+        "passed": true,
+        "wer_win": true,
+        "decoder_pareto_win": true,
+        "verdict": "PROMOTE",
+        "fp32_vs_6b_sc_ctc_pp": 0.106,
+        "fp32_vs_6b_sc_ctc_p": 0.7696,
+        "w4a8_vs_6b_sc_ctc_pp": -1.211,
+        "w4a8_vs_6b_sc_ctc_p": 0.0012,
+        "cpu_total_ms_per_clip": 136.2,
+        "cpu_dec_ms_per_clip": 23.98,
+        "dec_speedup_pct": 36.09,
+        "deployed_w4a8_mib": 8.616,
+        "nar_fp32_vs_ar_pp": 14.856,
+        "nar_w4a8_vs_ar_pp": 15.819
+      },
+      "H6C_1b_svformer_canon": {
+        "passed": false,
+        "verdict": "DROP",
+        "fp32_vs_6b_sc_ctc_pp": 1.717,
+        "fp32_vs_6b_sc_ctc_p": 0.0,
+        "w4a8_vs_6b_sc_ctc_pp": 1.126,
+        "w4a8_vs_6b_sc_ctc_p": 0.0012,
+        "cpu_total_ms_per_clip": 160.07,
+        "cpu_overhead_pct": 7.79,
+        "active_params": 14768037,
+        "deployed_w4a8_mib": 9.084
+      }
+    },
+    "pass": true
+  },
+  "check_5_track6c2a_recompute": {
+    "zero_overlap_verified": {
+      "train_clips": 18299,
+      "checks": {
+        "val.jsonl": {
+          "clips": 385,
+          "audio_overlap": 0,
+          "text_overlap": 0
+        },
+        "fleurs_test.jsonl": {
+          "clips": 909,
+          "audio_overlap": 0,
+          "text_overlap": 0
+        },
+        "cv_test.jsonl": {
+          "clips": 300,
+          "audio_overlap": 0,
+          "text_overlap": 0
+        }
+      }
+    },
+    "val_lock_precedes_blind": true,
+    "n_blind_clips": 2418,
+    "peak_vram_max_mib": 2336.0,
+    "keep_parens_max_abs_diff": 0.0,
+    "entity_wer_max_abs_diff": 0.0,
+    "bootstraps_recomputed": 96,
+    "max_bootstrap_abs_diff": 0.0,
+    "verdict_H6C_2a_verified": {
+      "passed": false,
+      "verdict": "DROP",
+      "entity_win": false,
+      "overall_win": false,
+      "entity_vs_stage3_beam4_macro_wer_pp": -0.32,
+      "entity_vs_stage3_beam4_macro_wer_p": 0.0658,
+      "entity_vs_stage3_beam4_macro_entity_wer_pp": -0.12,
+      "entity_vs_stage3_beam4_macro_entity_wer_p": 0.6676,
+      "entity_vs_stage3_beam4_pooled_entity_wer_pp": 0.011,
+      "entity_vs_stage3_beam4_pooled_entity_wer_p": 0.968,
+      "entity_vs_uniform_beam4_macro_entity_wer_pp": -0.125,
+      "entity_vs_uniform_beam4_macro_entity_wer_p": 0.3772
+    },
+    "pass": true
+  },
+  "check_6_track6c2b_verify": {
+    "transcripts_read_during_pretrain": false,
+    "peak_vram_max_mib": 3182.0,
+    "gate5w1_ref_exact_match": true,
+    "verdict_H6C_2b_verified": {
+      "verdict": "DROP",
+      "passed": false,
+      "bidir_320ms_ep1_val_clean_wer_pct": 99.46,
+      "bidir_320ms_step300_val_clean_wer_pct": 100.0,
+      "gate5w1_causal_80ms_s42_step300_wer_pct": 99.53,
+      "random_init_ep1_val_clean_wer_pct": 96.03,
+      "random_init_step300_val_clean_wer_pct": 98.42,
+      "diff_ep1_vs_5w1_pp": -0.07,
+      "diff_step300_vs_5w1_pp": 0.47,
+      "diff_ep1_vs_random_init_pp": 3.43,
+      "bc_erank_clean": 4.8,
+      "empty_hyp_pct_ep1": 6.49,
+      "blank_frame_pct_ep1": 99.48,
+      "no_blank_collapse": false
+    },
+    "pass": true
+  },
+  "results_6c_bytes_pre_audit_json": 3683607,
+  "results_6c_mib": 3.513,
+  "results_under_5mb": true,
+  "all_checks_passed": true
+}

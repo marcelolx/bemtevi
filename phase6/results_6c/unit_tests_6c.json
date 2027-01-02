@@ -1,0 +1,56 @@
+{
+  "device": "NVIDIA GeForce GTX 1650",
+  "stateless_hainan": {
+    "active_params": 14850853,
+    "deployed_w4a8_mib": 8.616,
+    "smaller_than_6b_sc_ctc": true,
+    "stream_vs_parallel_fp32_max_diff": 1.43e-06,
+    "stream_vs_parallel_fp64_max_diff": 0.0,
+    "predictor_causal_leak": 0.0,
+    "nar_zero_pred_fp32_diff": 0.0,
+    "nar_zero_pred_w4a8_diff": 0.0,
+    "encoder_valid_pad_leak": 0.0,
+    "encoder_pad_frame_max_abs": 0.0,
+    "fold_k125_max_diff": 9.5e-07,
+    "hainan_tdt_loss_parity_diff": 0.0,
+    "hainan_tdt_grad_parity_diff": 7.7e-07,
+    "gpu_96s_peak_vram_reserved_mib": 1764.0,
+    "pass": true
+  },
+  "svformer_canon": {
+    "active_params": 14768037,
+    "deployed_w4a8_mib": 9.084,
+    "smaller_than_6b_sc_ctc": true,
+    "upper_blocks_wv_removed": true,
+    "valid_frame_pad_leak_nonzero_canon": 0.0,
+    "padded_frame_max_abs_nonzero_canon": 0.0,
+    "fold_k125_max_diff": 9.5e-07,
+    "wv1_shared_grad_norm": 172.17923,
+    "canon0_grad_norm": 0.704578,
+    "grad_checkpoint_max_grad_diff": 0.0,
+    "gpu_96s_peak_vram_reserved_mib": 1760.0,
+    "pass": true
+  },
+  "entity_grpo": {
+    "entity_detector_vocab": 31924,
+    "entity_detector_min_top1000_freq": 30,
+    "lower_upper_split_max_diff": 0.0,
+    "grpo_detached_grad_parity_diff": 6e-08,
+    "gpu_stage3_rl_k8_peak_vram_reserved_mib": 552.0,
+    "pass": true
+  },
+  "bidir_320ms_let_vmf": {
+    "pad_positions_masked": 0,
+    "sample_mask_ratios": [
+      0.5,
+      0.507,
+      0.5,
+      0.526
+    ],
+    "mask_embed_grad_norm": 2.843771,
+    "vmf_initial_nll": 109.0161,
+    "gpu_96s_peak_vram_reserved_mib": 714.0,
+    "pass": true
+  },
+  "all_passed": true
+}
